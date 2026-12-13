@@ -1,5 +1,14 @@
 # Curve matcher interface
 
+Two pages live here:
+
+- `ui/demo.py`, the demo build: dark, space-and-graph-paper look with the equations
+  typeset, on dummy data. Nothing is simulated, so it runs instantly; every score is
+  still computed by the real `thrust_match()`. Start it with
+  `.venv\Scripts\python.exe ui\run_demo.py`.
+- `ui/app.py`, the working tool described below, which runs the real matcher.
+
+
 A local Streamlit page around `design_agent/match_curve.py`. Pick a target, set the
 search, run it, and compare the best design of each grain type and mixed grain stack
 against the target.
