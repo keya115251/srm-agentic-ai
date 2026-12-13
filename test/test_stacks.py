@@ -61,12 +61,12 @@ def test_layouts_and_round_trip():
         parse_layout('bates-moonburner')
     layouts = default_layouts(2)
     assert len(layouts) == 6 and all(len(set(l)) == 2 for l in layouts)
-    env = StackEnvelope(diameter=(0.03, 0.038), max_total_length=0.15)
+    env = StackEnvelope(diameter=(0.03, 0.038), max_total_l_d=4.0)
     for layout in layouts + [('Finocyl', 'Star', 'BATES')]:
         space = StackSpace(layout, env)
         lo, hi = np.array(space.bounds).T
         p = space.decode(lo + 0.63 * (hi - lo))
-        assert sum(s['length'] for s in p['segments']) <= env.max_total_length + 1e-12
+        assert sum(s["length"] for s in p["segments"]) <= env.max_total_l_d * p["diameter"] + 1e-12
         assert 0.03 <= p['diameter'] <= 0.038
         p2 = space.decode(space.encode(p))
         for s1, s2 in zip(p['segments'], p2['segments']):

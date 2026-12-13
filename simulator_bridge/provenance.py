@@ -31,12 +31,16 @@ def write_sweep_meta(csv_path: str, **extra) -> None:
         json.dump({'propellant': current_propellant(), **extra}, f, indent=2)
 
 
-def sweep_propellant(csv_path: str) -> str:
+def read_sweep_meta(csv_path: str) -> dict:
     try:
         with open(meta_path(csv_path)) as f:
-            return json.load(f).get('propellant', LEGACY_PROPELLANT)
+            return json.load(f)
     except FileNotFoundError:
-        return LEGACY_PROPELLANT
+        return {}
+
+
+def sweep_propellant(csv_path: str) -> str:
+    return read_sweep_meta(csv_path).get('propellant', LEGACY_PROPELLANT)
 
 
 _warned = set()

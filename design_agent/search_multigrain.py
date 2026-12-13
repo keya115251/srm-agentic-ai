@@ -41,6 +41,15 @@ available to them.
 Usage:
     python design_agent/search_multigrain.py --target-impulse 1300 --max-pressure 6e6
     python design_agent/search_multigrain.py --target-impulse 1300 --grains Star Finocyl
+    python design_agent/search_multigrain.py --motor-class H --diameter-mm 30 36
+
+Motor class and size: the diameter is searched over --diameter-mm (default
+18-250 mm, F to N) and every other length as a ratio to it. --motor-class
+sets the target impulse to the middle of that class (unless
+--target-impulse is given) and FLAGs a pick whose real impulse falls outside
+it. The surrogates were trained at 60-100 mm; predict() moves any design
+into that range by exact scaling (simulator_bridge/scaling.py), so they
+cover the whole range.
 """
 import argparse
 import json
@@ -67,6 +76,9 @@ from simulator_bridge.bates_motor import run_bates_sim
 from simulator_bridge.finocyl_motor import run_finocyl_sim
 from simulator_bridge.hybrid_motor import run_hybrid_sim
 from simulator_bridge.star_motor import run_star_sim
+from simulator_bridge.motor_class import (DIAMETER_WINDOW, add_class_args, class_of,
+                                          class_target, diameter_window_from_args,
+                                          impulse_window)
 from structural_tools.casing import (DEFAULT_CASE, add_structural_args, case_spec_from_args,
                                      check_structure, describe)
 from surrogate import bates_surrogate, finocyl_surrogate, hybrid_surrogate, star_surrogate
@@ -86,21 +98,34 @@ def _int_bounds(b):
     return (b[0], b[1] + 1 - 1e-9)
 
 
-# --- Decoders: optimizer vector -> wrapper params, mirroring each
-# generator's sample_params() ---
+def ratio_bounds(num, den):
+    """Range of num / den when both vary independently over their bounds,
+    e.g. the L/D range of a generator's length and diameter bounds."""
+    return (num[0] / den[1], num[1] / den[0])
+
+
+# --- Decoders: optimizer vector -> wrapper params ---
+# Every length is searched as a ratio to the grain diameter (L/D, throat/D,
+# core fraction, ...), and the diameter is dimension 0. A design's shape is
+# all but dimension 0, and its size is dimension 0 alone, which is what lets
+# simulator_bridge/scaling.py move a design to any motor class exactly.
+# The ratio ranges are the ones the original absolute generator bounds span
+# (ratio_bounds), so the shapes covered are the same as before.
 
 def decode_bates(x):
-    diameter, length, core_frac, throat, exit_ratio = x
-    return {'diameter': diameter, 'length': length,
+    diameter, l_d, core_frac, throat_frac, exit_ratio = x
+    throat = diameter * throat_frac
+    return {'diameter': diameter, 'length': diameter * l_d,
             'coreDiameter': diameter * core_frac,
             'throat': throat, 'exit': throat * exit_ratio}
 
 
 def decode_finocyl(x):
-    diameter, length, core_frac, num_fins, fin_l_frac, fin_w_frac, throat, exit_ratio = x
+    diameter, l_d, core_frac, num_fins, fin_l_frac, fin_w_frac, throat_frac, exit_ratio = x
     num_fins = int(math.floor(num_fins))
     core = diameter * core_frac
-    return {'diameter': diameter, 'length': length, 'coreDiameter': core,
+    throat = diameter * throat_frac
+    return {'diameter': diameter, 'length': diameter * l_d, 'coreDiameter': core,
             'numFins': num_fins,
             'finWidth': math.pi * core / num_fins * fin_w_frac,
             'finLength': (diameter - core) / 2 * fin_l_frac,
@@ -108,23 +133,25 @@ def decode_finocyl(x):
 
 
 def decode_hybrid(x):
-    (diameter, fin_seg_len, fin_core_frac, num_fins, fin_l_frac, fin_w_frac,
-     bates_len, bates_core_frac, throat, exit_ratio) = x
+    (diameter, fin_seg_l_d, fin_core_frac, num_fins, fin_l_frac, fin_w_frac,
+     bates_l_d, bates_core_frac, throat_frac, exit_ratio) = x
     num_fins = int(math.floor(num_fins))
     fin_core = diameter * fin_core_frac
-    return {'diameter': diameter, 'finocylLength': fin_seg_len,
+    throat = diameter * throat_frac
+    return {'diameter': diameter, 'finocylLength': diameter * fin_seg_l_d,
             'finocylCoreDiameter': fin_core, 'numFins': num_fins,
             'finWidth': math.pi * fin_core / num_fins * fin_w_frac,
             'finLength': (diameter - fin_core) / 2 * fin_l_frac,
-            'batesLength': bates_len,
+            'batesLength': diameter * bates_l_d,
             'batesCoreDiameter': diameter * bates_core_frac,
             'throat': throat, 'exit': throat * exit_ratio}
 
 
 def decode_star(x):
-    diameter, length, num_points, pl_frac, pw_frac, throat, exit_ratio = x
+    diameter, l_d, num_points, pl_frac, pw_frac, throat_frac, exit_ratio = x
     point_length = diameter / 2 * pl_frac
-    return {'diameter': diameter, 'length': length,
+    throat = diameter * throat_frac
+    return {'diameter': diameter, 'length': diameter * l_d,
             'numPoints': int(math.floor(num_points)),
             'pointLength': point_length,
             'pointWidth': point_length * pw_frac,
@@ -136,37 +163,43 @@ class Grain:
     predict: Callable
     simulate: Callable
     decode: Callable
-    bounds: List[Tuple[float, float]]
+    bounds: List[Tuple[float, float]]  # dimension 0 (diameter) = the sweeps' 60-100 mm
     integer_dims: Tuple[int, ...] = ()
 
+    def search_bounds(self, diameter_window=None):
+        """bounds with the diameter dimension replaced by diameter_window
+        (default: the full F to N range)."""
+        return [tuple(diameter_window or DIAMETER_WINDOW)] + list(self.bounds[1:])
 
+
+_B, _F, _H, _S = bates_gen, finocyl_gen, hybrid_gen, star_gen
 GRAINS = {
     'BATES': Grain(
         bates_surrogate.predict, run_bates_sim, decode_bates,
-        [bates_gen.DIAMETER_BOUNDS, bates_gen.LENGTH_BOUNDS,
-         bates_gen.CORE_DIAMETER_FRAC_BOUNDS, bates_gen.THROAT_BOUNDS,
-         bates_gen.EXIT_THROAT_RATIO_BOUNDS]),
+        [_B.DIAMETER_BOUNDS, ratio_bounds(_B.LENGTH_BOUNDS, _B.DIAMETER_BOUNDS),
+         _B.CORE_DIAMETER_FRAC_BOUNDS, ratio_bounds(_B.THROAT_BOUNDS, _B.DIAMETER_BOUNDS),
+         _B.EXIT_THROAT_RATIO_BOUNDS]),
     'Finocyl': Grain(
         finocyl_surrogate.predict, run_finocyl_sim, decode_finocyl,
-        [finocyl_gen.DIAMETER_BOUNDS, finocyl_gen.LENGTH_BOUNDS,
-         finocyl_gen.CORE_DIAMETER_FRAC_BOUNDS, _int_bounds(finocyl_gen.NUM_FINS_BOUNDS),
-         finocyl_gen.FIN_LENGTH_FRAC_BOUNDS, finocyl_gen.FIN_WIDTH_FRAC_BOUNDS,
-         finocyl_gen.THROAT_BOUNDS, finocyl_gen.EXIT_THROAT_RATIO_BOUNDS],
+        [_F.DIAMETER_BOUNDS, ratio_bounds(_F.LENGTH_BOUNDS, _F.DIAMETER_BOUNDS),
+         _F.CORE_DIAMETER_FRAC_BOUNDS, _int_bounds(_F.NUM_FINS_BOUNDS),
+         _F.FIN_LENGTH_FRAC_BOUNDS, _F.FIN_WIDTH_FRAC_BOUNDS,
+         ratio_bounds(_F.THROAT_BOUNDS, _F.DIAMETER_BOUNDS), _F.EXIT_THROAT_RATIO_BOUNDS],
         integer_dims=(3,)),
     'Hybrid': Grain(
         hybrid_surrogate.predict, run_hybrid_sim, decode_hybrid,
-        [hybrid_gen.DIAMETER_BOUNDS, hybrid_gen.FINOCYL_LENGTH_BOUNDS,
-         hybrid_gen.FINOCYL_CORE_FRAC_BOUNDS, _int_bounds(hybrid_gen.NUM_FINS_BOUNDS),
-         hybrid_gen.FIN_LENGTH_FRAC_BOUNDS, hybrid_gen.FIN_WIDTH_FRAC_BOUNDS,
-         hybrid_gen.BATES_LENGTH_BOUNDS, hybrid_gen.BATES_CORE_FRAC_BOUNDS,
-         hybrid_gen.THROAT_BOUNDS, hybrid_gen.EXIT_THROAT_RATIO_BOUNDS],
+        [_H.DIAMETER_BOUNDS, ratio_bounds(_H.FINOCYL_LENGTH_BOUNDS, _H.DIAMETER_BOUNDS),
+         _H.FINOCYL_CORE_FRAC_BOUNDS, _int_bounds(_H.NUM_FINS_BOUNDS),
+         _H.FIN_LENGTH_FRAC_BOUNDS, _H.FIN_WIDTH_FRAC_BOUNDS,
+         ratio_bounds(_H.BATES_LENGTH_BOUNDS, _H.DIAMETER_BOUNDS), _H.BATES_CORE_FRAC_BOUNDS,
+         ratio_bounds(_H.THROAT_BOUNDS, _H.DIAMETER_BOUNDS), _H.EXIT_THROAT_RATIO_BOUNDS],
         integer_dims=(3,)),
     'Star': Grain(
         star_surrogate.predict, run_star_sim, decode_star,
-        [star_gen.DIAMETER_BOUNDS, star_gen.LENGTH_BOUNDS,
-         _int_bounds(star_gen.NUM_POINTS_BOUNDS),
-         star_gen.POINT_LENGTH_FRAC_BOUNDS, star_gen.POINT_WIDTH_FRAC_BOUNDS,
-         star_gen.THROAT_BOUNDS, star_gen.EXIT_THROAT_RATIO_BOUNDS],
+        [_S.DIAMETER_BOUNDS, ratio_bounds(_S.LENGTH_BOUNDS, _S.DIAMETER_BOUNDS),
+         _int_bounds(_S.NUM_POINTS_BOUNDS),
+         _S.POINT_LENGTH_FRAC_BOUNDS, _S.POINT_WIDTH_FRAC_BOUNDS,
+         ratio_bounds(_S.THROAT_BOUNDS, _S.DIAMETER_BOUNDS), _S.EXIT_THROAT_RATIO_BOUNDS],
         integer_dims=(2,)),
 }
 
@@ -231,17 +264,18 @@ def search_grain(name: str, args, pool) -> dict:
     obj = partial(objective, grain_name=name, target_impulse=args.target_impulse,
                   max_pressure=args.max_pressure, max_thrust=args.max_thrust,
                   case_spec=case_spec)
+    bounds = grain.search_bounds(getattr(args, 'diameter_window', None))
     start_sims = _sim_counter.value
     t0 = time.time()
 
     de = differential_evolution(
-        obj, grain.bounds, popsize=args.popsize, maxiter=args.maxiter,
+        obj, bounds, popsize=args.popsize, maxiter=args.maxiter,
         seed=args.seed, tol=1e-6, polish=False,
         updating='deferred', workers=pool.map if pool else 1)
     # Nelder-Mead refinement from DE's answer (see search_v3_hybrid.py for
     # why not a gradient method on a tree surrogate). Integer dimensions are
     # floored by the decoder, so NM moving them continuously is harmless.
-    nm = minimize(obj, x0=de.x, method='Nelder-Mead', bounds=grain.bounds,
+    nm = minimize(obj, x0=de.x, method='Nelder-Mead', bounds=bounds,
                   options={'maxiter': 500, 'xatol': 1e-8, 'fatol': 1e-10})
     x = nm.x if nm.fun <= de.fun else de.x
     params = grain.decode(x)
@@ -259,7 +293,10 @@ def search_grain(name: str, args, pool) -> dict:
         'real': {k: real[k] for k in ('total_impulse', 'peak_thrust',
                                       'peak_pressure', 'peak_kn', 'burn_time')},
         'alerts': real['alerts'], 'structural': structural,
-        'flagged': is_flagged(real['alerts']) or bool(structural and not structural['ok']),
+        'motor_class': class_of(real['total_impulse']),
+        'flagged': (is_flagged(real['alerts']) or bool(structural and not structural['ok'])
+                    or (args.motor_class is not None
+                        and class_of(real['total_impulse']) != args.motor_class)),
         'real_score': real_score,
     }
 
@@ -276,7 +313,8 @@ def print_result(r: dict, target_impulse: float):
     print(f"  Real sim:  impulse={real['total_impulse']:.1f}Ns "
           f"({abs(real['total_impulse'] - target_impulse) / target_impulse:.2%} off target, "
           f"surrogate drift {drift:+.2%}), peak_thrust={real['peak_thrust']:.1f}N, "
-          f"peak_pressure={real['peak_pressure'] / 1e6:.3f}MPa, burn_time={real['burn_time']:.2f}s")
+          f"peak_pressure={real['peak_pressure'] / 1e6:.3f}MPa, burn_time={real['burn_time']:.2f}s, "
+          f"class {r['motor_class']}")
     if r['structural'] is not None:
         print(f"  Case ID {r['structural']['case_inner_diameter'] * 1000:.1f}mm: "
               f"{describe(r['structural'])}")
@@ -285,7 +323,8 @@ def print_result(r: dict, target_impulse: float):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--target-impulse', type=float, required=True)
+    parser.add_argument('--target-impulse', type=float, default=None,
+                        help='Ns; defaults to the middle of --motor-class')
     parser.add_argument('--max-pressure', type=float, default=None)
     parser.add_argument('--max-thrust', type=float, default=None)
     parser.add_argument('--grains', nargs='+', default=list(GRAINS), choices=list(GRAINS))
@@ -296,8 +335,18 @@ def main():
                         help='processes for DE population evaluation (fallback sims are slow)')
     parser.add_argument('--save-json', default=None, help='write per-grain results here')
     add_structural_args(parser)
+    add_class_args(parser)
     args = parser.parse_args()
     args.case_spec = case_spec_from_args(args)
+    args.diameter_window = diameter_window_from_args(args)
+    if args.target_impulse is None:
+        if args.motor_class is None:
+            parser.error('give --target-impulse or --motor-class')
+        args.target_impulse = class_target(args.motor_class)
+    elif args.motor_class is not None:
+        lo, hi = impulse_window(args.motor_class)
+        if not lo < args.target_impulse <= hi:
+            parser.error(f'--target-impulse {args.target_impulse} is not class {args.motor_class}')
 
     global _sim_counter
     _sim_counter = multiprocessing.Value('i', 0)
@@ -305,7 +354,8 @@ def main():
                                  initargs=(_sim_counter,))
             if args.workers > 1 else None)
 
-    print(f"Target impulse {args.target_impulse:.0f}Ns"
+    print(f"Target impulse {args.target_impulse:.0f}Ns (class {class_of(args.target_impulse)}), "
+          f"grain diameter {args.diameter_window[0] * 1000:.0f}-{args.diameter_window[1] * 1000:.0f}mm"
           + (f", max pressure {args.max_pressure / 1e6:.2f}MPa" if args.max_pressure else '')
           + (f", max thrust {args.max_thrust:.0f}N" if args.max_thrust else ''))
     results = []

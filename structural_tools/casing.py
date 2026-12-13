@@ -34,7 +34,7 @@ below are placeholders for a typical 6061-T6 amateur case and should be
 replaced with the mech team's actual hardware.
 """
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 
 @dataclass(frozen=True)
@@ -72,9 +72,32 @@ class CaseSpec:
     bolt_material: Material = field(default=STEEL_8_8)
     safety_factor_yield: float = 1.5
     safety_factor_ultimate: float = 2.0
+    # If set (m), the lengths above (wall, liner, bulkhead, bolt diameter and
+    # edge distance) are for a grain of this diameter, and are scaled in
+    # proportion to each design's grain diameter. Every stress is then the
+    # same at every size for the same pressure, so the placeholder hardware
+    # neither fails every N motor nor is absurdly heavy on an F. None means
+    # the hardware is fixed, whatever the grain size (real hardware).
+    reference_diameter: float = None
+
+    def for_diameter(self, diameter: float) -> 'CaseSpec':
+        if not self.reference_diameter:
+            return self
+        k = diameter / self.reference_diameter
+        return replace(self, wall_thickness=self.wall_thickness * k,
+                       liner_thickness=self.liner_thickness * k,
+                       bulkhead_thickness=self.bulkhead_thickness * k,
+                       bolt_diameter=self.bolt_diameter * k,
+                       bolt_edge_distance=self.bolt_edge_distance * k,
+                       reference_diameter=None)
 
 
 DEFAULT_CASE = CaseSpec()
+# Grain diameter the placeholder hardware is taken to be sized for (the mech
+# team's 3.27 in demo grain). The command-line tools scale the hardware from
+# here by default, since they search F to N; see CaseSpec.reference_diameter.
+REFERENCE_GRAIN_DIAMETER = 0.083058
+SCALED_DEFAULT_CASE = CaseSpec(reference_diameter=REFERENCE_GRAIN_DIAMETER)
 
 
 # --- Stress equations ---
@@ -137,6 +160,7 @@ def check_structure(params: dict, peak_pressure: float,
     'case_inner_diameter'}; each entry of 'checks' holds stress, allowable
     and margin in Pa (pressures for 'case_burst')."""
     p = max(float(peak_pressure), 0.0)
+    spec = spec.for_diameter(params['diameter'])
     r_i = params['diameter'] / 2 + spec.liner_thickness
     t = spec.wall_thickness
     r_o = r_i + t
@@ -192,6 +216,9 @@ def add_structural_args(parser):
                    help='safety factor on yield (burst uses --burst-safety-factor)')
     g.add_argument('--burst-safety-factor', type=float,
                    default=DEFAULT_CASE.safety_factor_ultimate)
+    g.add_argument('--case-reference-mm', type=float, default=REFERENCE_GRAIN_DIAMETER * 1e3,
+                   help='grain diameter the case hardware above is sized for; it is scaled '
+                        'with each design\'s diameter (0 = fixed hardware, no scaling)')
     g.add_argument('--no-structural', action='store_true',
                    help='skip the structural checks entirely')
 
@@ -204,7 +231,9 @@ def case_spec_from_args(args):
                     bulkhead_thickness=args.bulkhead_mm / 1e3,
                     n_bolts=args.n_bolts, bolt_diameter=args.bolt_mm / 1e3,
                     safety_factor_yield=args.safety_factor,
-                    safety_factor_ultimate=args.burst_safety_factor)
+                    safety_factor_ultimate=args.burst_safety_factor,
+                    reference_diameter=(args.case_reference_mm / 1e3
+                                        if getattr(args, 'case_reference_mm', 0) else None))
 
 
 def describe(result: dict) -> str:

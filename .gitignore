@@ -13,3 +13,7 @@ outputs/
 .DS_Store
 design_params.json
 
+data/raw/knsu_archive/
+data/raw/*.json
+data/raw/*.tmp
+data/raw/regenerate_log.txt

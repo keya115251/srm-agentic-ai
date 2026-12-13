@@ -36,6 +36,14 @@ turns stacks off. Their envelope is set with --stack-diameter-mm,
 --stack-segment-length-mm, --stack-max-length-mm, --stack-throat-mm and
 --stack-exit-ratio.
 
+Size: every design's shape is independent of its size (all lengths are
+ratios to the grain diameter), and motor curves scale exactly with size
+(simulator_bridge/scaling.py). So each library curve and each sampled stack
+is first scaled to the target's impulse, keeping the diameter inside
+--diameter-mm (default 18-250 mm, F to N), before it is scored. One set of
+60-100 mm sweeps therefore covers any target from F to N, and a smaller case
+(e.g. --diameter-mm 30 36) just narrows how far designs can be scaled.
+
 The libraries record which propellant they were simulated with
 (simulator_bridge/provenance.py). If that is not the simulator's current
 propellant, the library is screened as usual but its --resim-stale best
@@ -66,7 +74,10 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import design_agent.search_multigrain as sm
 import design_agent.stacks as stacks
 from design_agent.curve_matching import describe_match, thrust_match
+from simulator_bridge.motor_class import (DIAMETER_WINDOW, add_class_args, class_of,
+                                          diameter_window_from_args)
 from simulator_bridge.provenance import current_propellant, sweep_propellant
+from simulator_bridge.scaling import clip_scale, scale_for_impulse, scale_params
 from structural_tools.casing import add_structural_args, case_spec_from_args, check_structure
 
 warnings.filterwarnings('ignore', category=RuntimeWarning, module='motorlib')
@@ -83,29 +94,28 @@ SIM_FAIL_PENALTY = 10.0
 # of their [n, n + 1) interval. ---
 
 def encode_bates(p):
-    d = p['diameter']
-    return [d, p['length'], p['coreDiameter'] / d, p['throat'], p['exit'] / p['throat']]
+    d, t = p['diameter'], p['throat']
+    return [d, p['length'] / d, p['coreDiameter'] / d, t / d, p['exit'] / t]
 
 
 def encode_finocyl(p):
-    d, core, n = p['diameter'], p['coreDiameter'], p['numFins']
-    return [d, p['length'], core / d, n + 0.5,
+    d, core, n, t = p['diameter'], p['coreDiameter'], p['numFins'], p['throat']
+    return [d, p['length'] / d, core / d, n + 0.5,
             p['finLength'] / ((d - core) / 2), p['finWidth'] / (math.pi * core / n),
-            p['throat'], p['exit'] / p['throat']]
+            t / d, p['exit'] / t]
 
 
 def encode_hybrid(p):
-    d, core, n = p['diameter'], p['finocylCoreDiameter'], p['numFins']
-    return [d, p['finocylLength'], core / d, n + 0.5,
+    d, core, n, t = p['diameter'], p['finocylCoreDiameter'], p['numFins'], p['throat']
+    return [d, p['finocylLength'] / d, core / d, n + 0.5,
             p['finLength'] / ((d - core) / 2), p['finWidth'] / (math.pi * core / n),
-            p['batesLength'], p['batesCoreDiameter'] / d,
-            p['throat'], p['exit'] / p['throat']]
+            p['batesLength'] / d, p['batesCoreDiameter'] / d, t / d, p['exit'] / t]
 
 
 def encode_star(p):
-    d, pl = p['diameter'], p['pointLength']
-    return [d, p['length'], p['numPoints'] + 0.5, pl / (d / 2), p['pointWidth'] / pl,
-            p['throat'], p['exit'] / p['throat']]
+    d, pl, t = p['diameter'], p['pointLength'], p['throat']
+    return [d, p['length'] / d, p['numPoints'] + 0.5, pl / (d / 2), p['pointWidth'] / pl,
+            t / d, p['exit'] / t]
 
 
 ENCODERS = {'BATES': encode_bates, 'Finocyl': encode_finocyl,
@@ -114,13 +124,19 @@ ENCODERS = {'BATES': encode_bates, 'Finocyl': encode_finocyl,
 
 class GrainSpace:
     """A single grain type in the interface refine() uses (StackSpace has
-    the same one). Holds only the name, so it pickles to worker processes."""
+    the same one), with the diameter searched over diameter_window. Holds
+    only plain values, so it pickles to worker processes."""
 
-    def __init__(self, name):
+    def __init__(self, name, diameter_window=DIAMETER_WINDOW):
         self.name = name
+        self.diameter_window = tuple(diameter_window)
+
+    @property
+    def bounds(self):
+        return sm.GRAINS[self.name].search_bounds(self.diameter_window)
 
     def __getattr__(self, attr):
-        if attr in ('bounds', 'integer_dims', 'decode', 'simulate'):
+        if attr in ('integer_dims', 'decode', 'simulate'):
             return getattr(sm.GRAINS[self.name], attr)
         raise AttributeError(attr)
 
@@ -181,7 +197,31 @@ def constraint_penalty(params, alerts, peak_pressure, max_pressure, case_spec):
     return s
 
 
-def score_entry(e, target_time, target_thrust, max_pressure, case_spec):
+def curve_impulse(time, thrust) -> float:
+    t, f = np.asarray(time, dtype=float), np.asarray(thrust, dtype=float)
+    return float(np.sum((f[1:] + f[:-1]) / 2 * np.diff(t)))
+
+
+def size_to_target(e, target_impulse, diameter_window):
+    """The same design scaled so its impulse is the target's (as close as
+    diameter_window allows). Exact: curves are self-similar in size
+    (simulator_bridge/scaling.py), so this needs no simulation. Pressure,
+    Kn and alerts do not change with size."""
+    d = e['params']['diameter']
+    s = clip_scale(scale_for_impulse(curve_impulse(e['time'], e['thrust']), target_impulse),
+                   d, diameter_window)
+    if not math.isfinite(s) or abs(s - 1) < 1e-12:
+        return e
+    return {**e, 'params': scale_params(e['params'], s),
+            'time': [t * s for t in e['time']], 'thrust': [f * s * s for f in e['thrust']],
+            'source': f"{e['source']} x{s:.3f}"}
+
+
+def score_entry(e, target_time, target_thrust, max_pressure, case_spec, sizing=None):
+    """sizing = (target_impulse, diameter_window) first scales the design to
+    the target's impulse (size_to_target)."""
+    if sizing is not None:
+        e = size_to_target(e, *sizing)
     e['match'] = thrust_match(e['time'], e['thrust'], target_time, target_thrust)
     e['penalty'] = constraint_penalty(e['params'], e['alerts'], e['peak_pressure'],
                                       max_pressure, case_spec)
@@ -207,8 +247,8 @@ def simulate_entry(job):
 
 
 def screen(grain_name, target_time, target_thrust, max_pressure, case_spec,
-           pool=None, resim_stale=15):
-    scored = [score_entry(e, target_time, target_thrust, max_pressure, case_spec)
+           pool=None, resim_stale=15, sizing=None):
+    scored = [score_entry(e, target_time, target_thrust, max_pressure, case_spec, sizing)
               for e in load_library(grain_name)]
     ranked = _rank(scored)
     stale = [e for e in ranked if e['propellant'] != current_propellant()]
@@ -222,16 +262,18 @@ def screen(grain_name, target_time, target_thrust, max_pressure, case_spec,
         fresh = (pool.map(simulate_entry, jobs) if pool else list(map(simulate_entry, jobs)))
         current = [e for e in ranked if e['propellant'] == current_propellant()]
         ranked = _rank(current + [score_entry(e, target_time, target_thrust, max_pressure,
-                                              case_spec) for e in fresh if e is not None])
+                                              case_spec, sizing)
+                                  for e in fresh if e is not None])
     return ranked
 
 
 def screen_stack(space, n_samples, seed, target_time, target_thrust, max_pressure,
-                 case_spec, pool=None):
-    """Stage 1 for a stack layout: Latin hypercube designs simulated now."""
+                 case_spec, pool=None, sizing=None):
+    """Stage 1 for a stack layout: Latin hypercube shapes simulated now, each
+    then sized to the target impulse."""
     jobs = [(space, p, f'stack-lhs#{i}') for i, p in enumerate(space.sample(n_samples, seed))]
     sims = pool.map(simulate_entry, jobs) if pool else list(map(simulate_entry, jobs))
-    return _rank([score_entry(e, target_time, target_thrust, max_pressure, case_spec)
+    return _rank([score_entry(e, target_time, target_thrust, max_pressure, case_spec, sizing)
                   for e in sims if e is not None])
 
 
@@ -279,7 +321,8 @@ def refine(start: dict, grain, target_time, target_thrust, max_pressure, case_sp
 
 def fmt_entry(e: dict) -> str:
     status = '' if e['penalty'] == 0 else f"  PENALIZED (+{e['penalty']:.4f})"
-    return (f"{describe_match(e['match'])}  peak_pressure={e['peak_pressure'] / 1e6:.2f}MPa"
+    return (f"{describe_match(e['match'])}  class {class_of(e['match']['impulse'])}  "
+            f"peak_pressure={e['peak_pressure'] / 1e6:.2f}MPa"
             f"{status}\n      [{e['source']}] {fmt_params(e['params'])}")
 
 
@@ -326,13 +369,15 @@ def main():
                         help='Latin hypercube designs simulated per stack layout (0 = no stacks)')
     parser.add_argument('--seed', type=int, default=0)
     add_structural_args(parser)
+    add_class_args(parser)
     stacks.add_envelope_args(parser)
     args = parser.parse_args()
     case_spec = case_spec_from_args(args)
-    envelope = stacks.envelope_from_args(args)
+    args.diameter_window = diameter_window_from_args(args)
+    envelope = stacks.envelope_from_args(args, args.diameter_window)
     layouts = ([stacks.parse_layout(l) for l in args.stack_layouts] if args.stack_layouts
                else stacks.default_layouts(2)) if args.stack_samples > 0 else []
-    spaces = {name: GrainSpace(name) for name in args.grains}
+    spaces = {name: GrainSpace(name, args.diameter_window) for name in args.grains}
     spaces.update({s.name: s for s in (stacks.StackSpace(l, envelope) for l in layouts)})
     pool = multiprocessing.Pool(args.workers) if args.workers > 1 else None
     try:
@@ -350,18 +395,26 @@ def run(args, case_spec, spaces, pool):
     print(f"Propellant: {current_propellant()}")
     print(f"Target {args.target_csv}: impulse {ref['target_impulse']:.0f}Ns, "
           f"burn time {ref['target_burn_time']:.2f}s, "
-          f"average thrust {ref['target_avg_thrust']:.0f}N, peak {target_thrust.max():.0f}N")
+          f"average thrust {ref['target_avg_thrust']:.0f}N, peak {target_thrust.max():.0f}N, "
+          f"class {class_of(ref['target_impulse'])}")
+    lo, hi = args.diameter_window
+    print(f"Grain diameter {lo * 1000:.0f}-{hi * 1000:.0f}mm; every design is sized to the "
+          f"target impulse within it")
+    if args.motor_class and args.motor_class != class_of(ref['target_impulse']):
+        print(f"Note: --motor-class {args.motor_class} ignored, the target curve is class "
+              f"{class_of(ref['target_impulse'])}")
+    sizing = (ref['target_impulse'], args.diameter_window)
 
     picks, eligible_by_grain, results = {}, {}, []
     for name, space in spaces.items():
         t0 = time.time()
         if isinstance(space, stacks.StackSpace):
             ranked = screen_stack(space, args.stack_samples, args.seed, target_time,
-                                  target_thrust, args.max_pressure, case_spec, pool)
+                                  target_thrust, args.max_pressure, case_spec, pool, sizing)
             what = 'sampled designs'
         else:
             ranked = screen(name, target_time, target_thrust, args.max_pressure, case_spec,
-                            pool, args.resim_stale)
+                            pool, args.resim_stale, sizing)
             what = 'library curves'
         eligible = eligible_by_grain[name] = [e for e in ranked if e['penalty'] == 0]
         print(f"\n=== {name}: {len(ranked)} {what}, {len(eligible)} eligible, "

@@ -19,7 +19,7 @@ import motorlib.motor
 import motorlib.grains
 import motorlib.propellant
 
-from simulator_bridge.common import DEFAULT_PROPELLANT, DEFAULT_MOTOR_CONFIG
+from simulator_bridge.common import DEFAULT_PROPELLANT, motor_config_for
 
 
 class HybridParams(TypedDict):
@@ -104,7 +104,7 @@ def run_hybrid_sim(params: HybridParams, propellant_props: dict = None,
 
     # Same fix as bates_motor.py: without this, config thresholds default to
     # 0 and every simulation trips every alert regardless of geometry.
-    motor.config.setProperties(DEFAULT_MOTOR_CONFIG)
+    motor.config.setProperties(motor_config_for(params['diameter']))
 
     result = motor.runSimulation()
     channels = result.channels

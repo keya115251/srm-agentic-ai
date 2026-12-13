@@ -15,6 +15,8 @@ features such as initial Kn) before trusting the surrogate:
     in_range      True if every checked value is inside the training range
     out_of_range  {name: (value, (min, max))} for each value outside it
     source        'surrogate' or 'simulator'
+    scale         factor the design was scaled by to reach the training sizes
+                  (see surrogate/guarded.py; any diameter F to N works)
     alerts        (fallback only) the simulator's alert messages
 """
 import os
@@ -24,6 +26,7 @@ import joblib
 import numpy as np
 
 from simulator_bridge.provenance import warn_if_stale
+from surrogate.guarded import guarded_predict
 from surrogate.hybrid_features import PHYSICS_FEATURES, add_physics_features
 
 DEFAULT_MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
@@ -52,19 +55,10 @@ def predict(params: dict, fallback: bool = False,
             model_path: str = DEFAULT_MODEL_PATH) -> dict:
     d = load_model(model_path)
     warn_if_stale(d, 'Hybrid')
-    out_of_range = check_range(params, d['bounds'], d['features'])
-    result = {'in_range': not out_of_range, 'out_of_range': out_of_range}
+    return guarded_predict(d, params, fallback, check_range, _simulate)
 
-    if out_of_range and fallback:
-        # Imported here so surrogate-only callers don't need motorlib.
-        from simulator_bridge.hybrid_motor import run_hybrid_sim
-        summary = run_hybrid_sim(params)
-        result.update({t: summary[t] for t in d['targets']})
-        result['alerts'] = summary['alerts']
-        result['source'] = 'simulator'
-        return result
 
-    x = np.array([[params[f] for f in d['features']]], dtype=float)
-    result.update({t: float(m.predict(x)[0]) for t, m in d['models'].items()})
-    result['source'] = 'surrogate'
-    return result
+def _simulate(params):
+    # Imported here so surrogate-only callers don't need motorlib.
+    from simulator_bridge.hybrid_motor import run_hybrid_sim
+    return run_hybrid_sim(params)

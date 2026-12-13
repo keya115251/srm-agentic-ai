@@ -90,3 +90,35 @@ DEFAULT_MOTOR_CONFIG = {
     'mapDim': 750,                    # grain-map grid resolution
     'sepPressureRatio': 0.4,          # Summerfield criteria flow-separation ratio
 }
+
+
+# --- Size scaling ---
+# With every length of a motor (grain, nozzle) multiplied by s, motorlib's
+# curves are exactly self-similar: chamber pressure, Kn and mass flux are
+# unchanged, time scales by s and thrust by s^2 (so impulse by s^3), as long
+# as the two length/time settings below scale with the motor too. Checked to
+# machine precision for a three-segment stack between 0.25x and 2.5x
+# (test/test_scaling.py). That is what lets one set of sweeps and surrogates,
+# simulated at 60-100 mm, cover every motor class from F to N
+# (simulator_bridge/scaling.py).
+#   - timestep: 0.03 s at 80 mm, as before, so the number of steps per burn
+#     is the same at every size (a 20 mm F motor would otherwise get only a
+#     handful of points, a 200 mm one needlessly many).
+#   - burnoutWebThres: a grain counts as burned out when less web than this
+#     is left. motorlib will not accept less than 0.001 in (2.54e-5 m), so it
+#     is set to that minimum at the smallest motor in the F-N range (18 mm)
+#     and scaled up from there: 0.113 mm at 80 mm instead of the GUI's
+#     0.0254 mm, which can end a burn one timestep sooner (about 1% of
+#     impulse on a BATES test case, 0% on a star).
+REFERENCE_DIAMETER = 0.08       # m, where timestep is 0.03 s
+SMALLEST_DIAMETER = 0.018       # m, where burnoutWebThres is motorlib's minimum
+_MIN_WEB_THRES = 0.001 / 39.37  # m, motorlib's FloatProperty minimum
+
+
+def motor_config_for(diameter: float) -> dict:
+    """DEFAULT_MOTOR_CONFIG with timestep and burnoutWebThres scaled to the
+    grain diameter (see above). Every wrapper uses this."""
+    return {**DEFAULT_MOTOR_CONFIG,
+            'timestep': DEFAULT_MOTOR_CONFIG['timestep'] * diameter / REFERENCE_DIAMETER,
+            'burnoutWebThres': max(_MIN_WEB_THRES,
+                                   _MIN_WEB_THRES * diameter / SMALLEST_DIAMETER)}
