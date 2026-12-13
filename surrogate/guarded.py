@@ -10,8 +10,8 @@ unchanged). The range guard then judges the design's shape, not its size:
 it checks the scaled design against the training ranges of every raw input
 and physics feature. Among the scalings that put the diameter inside the
 training range, the first one that also puts every other value inside it is
-used (the diameter clamped to the range, then the low end, middle and high
-end of the range).
+used: the design's own size if it is a training size, otherwise the
+middle of the range, then its low and high ends.
 
 Outside the ranges, fallback=True runs the real simulator at the design's
 own size, as before.
@@ -22,8 +22,15 @@ from simulator_bridge.scaling import scale_outputs, scale_params
 
 
 def _candidate_scales(diameter: float, lo: float, hi: float):
-    clamped = min(max(diameter, lo), hi)
-    for d in (clamped, lo, (lo + hi) / 2, hi):
+    # A design already inside the training sizes is predicted at its own
+    # size, where the model is most accurate (on the BATES holdout, 1.8%
+    # mean impulse error vs 2.5% when every design is moved to the middle).
+    # Any other design goes to the middle first, so every copy of one shape
+    # outside the training sizes lands on the same scaled design and the
+    # predictions are exactly consistent (impulse ratio s^3).
+    if lo <= diameter <= hi:
+        yield 1.0
+    for d in ((lo + hi) / 2, lo, hi):
         yield d / diameter
 
 

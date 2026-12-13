@@ -127,16 +127,39 @@ test/                Unit tests
       slides, thesis and mech build do: Nakka's strand-burner burn-rate fit, five pressure
       bands (KNSB is a mesa propellant, so n changes sign), taken from openMotor's own
       "Nakka - KNSB" library entry, i.e. the same values the mech team's OpenMotor GUI uses.
-      KNSU is kept as `KNSU_PROPELLANT`. Sweeps and surrogates now record their propellant
-      (`simulator_bridge/provenance.py`); the existing LHS sweeps and all four surrogates were
-      made with KNSU and need regenerating. Until then the surrogates warn when used, and
-      `match_curve.py` re-simulates the best stale library curves with KNSB before picking.
+      KNSU is kept as `KNSU_PROPELLANT`. Sweeps and surrogates record their propellant
+      (`simulator_bridge/provenance.py`); a surrogate or library made with another propellant
+      warns, and `match_curve.py` re-simulates its best curves before picking. All four LHS
+      sweeps and surrogates were regenerated on KNSB on 2026-12-13 (the KNSU ones are kept
+      locally in `data/raw/knsu_archive/`).
+- [x] Motor classes F to N (`simulator_bridge/scaling.py`, `motor_class.py`) - openMotor's
+      curves are exactly self-similar in size once the timestep and burnout web threshold
+      scale with the grain: with every length times s, pressure, Kn and alerts are unchanged,
+      time scales by s and thrust by s^2, so impulse by s^3 (machine precision from 0.25x to
+      2.5x, `test/test_scaling.py`). Every search space is now diameter plus ratios (L/D,
+      throat/D, core fraction...), so the 60-100 mm sweeps cover F (40 Ns) to N (20,480 Ns):
+      the surrogates scale any design into their training range and back
+      (`surrogate/guarded.py`), `match_curve.py` sizes every library curve and sampled stack
+      to the target's impulse, and `search_multigrain.py` takes `--motor-class` and
+      `--diameter-mm` (e.g. `--motor-class H --diameter-mm 30 36` for a 38 mm case). The
+      placeholder case hardware scales with grain diameter (`--case-reference-mm`, 0 for
+      fixed hardware). KNSB surrogates on their 500-sample holdouts, mean impulse error:
+      BATES 1.8%, Finocyl 1.8%, Hybrid 1.1%, Star 1.6% (peak pressure 0.2-1.5%). The error
+      is concentrated in designs peaking below 1.5 MPa, where KNSB's burn rate has a negative
+      exponent (BATES 3.4% there, 1.2-1.5% above it); about a third of the sweep sits there,
+      so narrowing the throat/D range would sharpen the surrogates for realistic designs.
+      Designs outside 60-100 mm are predicted at 80 mm and scaled back; the model is not
+      perfectly scale-free there (BATES holdout moved to 80 mm: 2.5% mean, 1.2% median
+      impulse error; Star 1.7% / 1.1%). Training on size-normalized targets would remove that.
+- [x] Resumable sweeps - `scripts/generate_sweep_data_lhs.py` resumes an interrupted sweep
+      from its last written sample and reports progress; `scripts/regenerate_all.py`
+      regenerates all sweeps and retrains all surrogates in one rerunnable command.
 - [x] Mixed grain stacks (`simulator_bridge/stack_motor.py`, `design_agent/stacks.py`) - one
       motor made of BATES, Finocyl and Star segments in any order (the BATES + Finocyl
       hybrid is the stack [Finocyl, BATES]), simulated as one chamber. `match_curve.py`
       searches every two-segment mixed layout by default (`--stack-layouts` for others,
-      e.g. `Star-BATES-Finocyl`), with a configurable envelope (`--stack-diameter-mm`,
-      `--stack-max-length-mm`, ...). No surrogate: stacks are screened with
+      e.g. `Star-BATES-Finocyl`), with a configurable envelope (`--diameter-mm`,
+      `--stack-max-l-d`, ...). No surrogate: stacks are screened with
       `--stack-samples` Latin hypercube designs on the real simulator, then refined.
 - [ ] Cross-check against mech team's exact G109/G104 parameters - still needed to confirm
       the wrapper's outputs match their known OpenMotor GUI results (~115.04 Ns / ~110.01 Ns).
