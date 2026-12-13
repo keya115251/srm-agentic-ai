@@ -156,11 +156,23 @@ test/                Unit tests
       regenerates all sweeps and retrains all surrogates in one rerunnable command.
 - [x] Mixed grain stacks (`simulator_bridge/stack_motor.py`, `design_agent/stacks.py`) - one
       motor made of BATES, Finocyl and Star segments in any order (the BATES + Finocyl
-      hybrid is the stack [Finocyl, BATES]), simulated as one chamber. `match_curve.py`
-      searches every two-segment mixed layout by default (`--stack-layouts` for others,
-      e.g. `Star-BATES-Finocyl`), with a configurable envelope (`--diameter-mm`,
-      `--stack-max-l-d`, ...). No surrogate: stacks are screened with
-      `--stack-samples` Latin hypercube designs on the real simulator, then refined.
+      hybrid is the stack [Finocyl, BATES]), simulated as one chamber, up to 10 diameters
+      long. `scripts/generate_stack_library.py` pre-simulates 150 shapes for each of the 36
+      two- and three-segment layouts (same-type stacks included), and `match_curve.py`
+      screens them like the single-grain libraries, then refines the best three layouts.
+      `--stack-layouts` picks others (a layout without library shapes is sampled on the
+      spot), `--no-stacks` turns them off.
+- [x] End inhibition - every BATES, Finocyl and Star grain and every stack segment can have
+      0, 1 or 2 inhibited (non-burning) ends, a search dimension in all sweeps, libraries
+      and surrogates. Inhibited ends keep a grain's length from shrinking, so it burns more
+      progressively.
+- [x] Generality benchmark (`scripts/fetch_benchmark.py`, `scripts/run_benchmark.py`) - 23
+      published ThrustCurve.org curves, F to N, picked mechanically (the 20th, 50th and 80th
+      impulse percentile of each class's solid motors), plus K950. Every target goes through
+      the matcher with the same settings. Before stacks and end inhibition: median score
+      0.080, 90th percentile 0.989. After: median 0.073, 90th percentile 0.680; 14 targets
+      better, 3 slightly worse (`docs/benchmark/`). The three long-burn end-burners (F16,
+      G11, K62, 6 to 23 s) are far off: no grain type here burns only on its end face.
 - [ ] Cross-check against mech team's exact G109/G104 parameters - still needed to confirm
       the wrapper's outputs match their known OpenMotor GUI results (~115.04 Ns / ~110.01 Ns).
 
@@ -186,7 +198,8 @@ test/                Unit tests
   the surrogates, which only predict scalars. Refinement is local and capped, so it improves
   the best library design rather than searching globally; a whole-curve surrogate trained on
   the `_curves.jsonl` sidecars would allow a global curve search. No design reproduces
-  K950's ignition spike and dip, and the simulator's propellant (KNSB) differs from K950's
+  K950's ignition spike and dip, which comes from erosive burning in a long, thin APCP motor
+  (openMotor does not model erosive burning), and the simulator's propellant (KNSB) differs from K950's
   (APCP), so a perfect match is not expected. The K950 figures above were measured with KNSU.
 
 ## Setup

@@ -17,7 +17,7 @@ import motorlib.motor
 import motorlib.grains
 import motorlib.propellant
 
-from simulator_bridge.common import DEFAULT_PROPELLANT, motor_config_for
+from simulator_bridge.common import DEFAULT_PROPELLANT, INHIBITED_ENDS, motor_config_for
 
 
 class FinocylParams(TypedDict):
@@ -72,7 +72,7 @@ def run_finocyl_sim(params: FinocylParams, propellant_props: dict = None,
         'finWidth': params['finWidth'],
         'finLength': params['finLength'],
         'invertedFins': inverted_fins,
-        'inhibitedEnds': 'Neither',
+        'inhibitedEnds': INHIBITED_ENDS[int(params.get('inhibitedEnds', 0))],
     })
     motor.grains.append(grain)
 

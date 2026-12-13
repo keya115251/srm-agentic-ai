@@ -58,7 +58,8 @@ def guarded_predict(d: dict, params: dict, fallback: bool, check_range, simulate
         result['source'] = 'simulator'
         return result
 
-    x = np.array([[scaled[f] for f in d['features']]], dtype=float)
+    x = np.array([[scaled.get(f, 0) if f == 'inhibitedEnds' else scaled[f]
+                    for f in d['features']]], dtype=float)
     pred = {t: float(m.predict(x)[0]) for t, m in d['models'].items()}
     result.update(scale_outputs(pred, 1 / s))
     result['source'] = 'surrogate'

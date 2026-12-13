@@ -41,7 +41,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from surrogate.bates_features import PHYSICS_FEATURES, add_physics_features
 from simulator_bridge.provenance import sweep_propellant
 
-FEATURES = ['diameter', 'length', 'coreDiameter', 'throat', 'exit']
+FEATURES = ['diameter', 'length', 'coreDiameter', 'throat', 'exit', 'inhibitedEnds']
 TARGETS = ['peak_thrust', 'total_impulse', 'peak_pressure', 'peak_kn']
 
 

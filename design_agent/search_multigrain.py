@@ -113,15 +113,17 @@ def ratio_bounds(num, den):
 # (ratio_bounds), so the shapes covered are the same as before.
 
 def decode_bates(x):
-    diameter, l_d, core_frac, throat_frac, exit_ratio = x
+    diameter, l_d, core_frac, throat_frac, exit_ratio, inhibited = x
     throat = diameter * throat_frac
     return {'diameter': diameter, 'length': diameter * l_d,
             'coreDiameter': diameter * core_frac,
-            'throat': throat, 'exit': throat * exit_ratio}
+            'throat': throat, 'exit': throat * exit_ratio,
+            'inhibitedEnds': int(math.floor(inhibited))}
 
 
 def decode_finocyl(x):
-    diameter, l_d, core_frac, num_fins, fin_l_frac, fin_w_frac, throat_frac, exit_ratio = x
+    (diameter, l_d, core_frac, num_fins, fin_l_frac, fin_w_frac, throat_frac, exit_ratio,
+     inhibited) = x
     num_fins = int(math.floor(num_fins))
     core = diameter * core_frac
     throat = diameter * throat_frac
@@ -129,7 +131,8 @@ def decode_finocyl(x):
             'numFins': num_fins,
             'finWidth': math.pi * core / num_fins * fin_w_frac,
             'finLength': (diameter - core) / 2 * fin_l_frac,
-            'throat': throat, 'exit': throat * exit_ratio}
+            'throat': throat, 'exit': throat * exit_ratio,
+            'inhibitedEnds': int(math.floor(inhibited))}
 
 
 def decode_hybrid(x):
@@ -148,14 +151,15 @@ def decode_hybrid(x):
 
 
 def decode_star(x):
-    diameter, l_d, num_points, pl_frac, pw_frac, throat_frac, exit_ratio = x
+    diameter, l_d, num_points, pl_frac, pw_frac, throat_frac, exit_ratio, inhibited = x
     point_length = diameter / 2 * pl_frac
     throat = diameter * throat_frac
     return {'diameter': diameter, 'length': diameter * l_d,
             'numPoints': int(math.floor(num_points)),
             'pointLength': point_length,
             'pointWidth': point_length * pw_frac,
-            'throat': throat, 'exit': throat * exit_ratio}
+            'throat': throat, 'exit': throat * exit_ratio,
+            'inhibitedEnds': int(math.floor(inhibited))}
 
 
 @dataclass
@@ -173,19 +177,30 @@ class Grain:
 
 
 _B, _F, _H, _S = bates_gen, finocyl_gen, hybrid_gen, star_gen
+# Number of inhibited (non-burning) grain ends, 0-2: the last dimension of
+# BATES, Finocyl and Star. Inhibiting ends makes a grain more progressive
+# (the ends stop shrinking its length), which some target curves need. The
+# Finocyl + BATES hybrid keeps both ends burning; mixed stacks
+# (design_agent/stacks.py) cover inhibited segments instead.
+INHIBITED_ENDS_BOUNDS = (0, 2)
+# Bumped whenever the search spaces above change, so sweeps made from an
+# older space are recognized as outdated (scripts/generate_sweep_data_lhs.py).
+SPACE_VERSION = 3  # 1: absolute lengths, 2: ratios to diameter, 3: + inhibited ends
 GRAINS = {
     'BATES': Grain(
         bates_surrogate.predict, run_bates_sim, decode_bates,
         [_B.DIAMETER_BOUNDS, ratio_bounds(_B.LENGTH_BOUNDS, _B.DIAMETER_BOUNDS),
          _B.CORE_DIAMETER_FRAC_BOUNDS, ratio_bounds(_B.THROAT_BOUNDS, _B.DIAMETER_BOUNDS),
-         _B.EXIT_THROAT_RATIO_BOUNDS]),
+         _B.EXIT_THROAT_RATIO_BOUNDS, _int_bounds(INHIBITED_ENDS_BOUNDS)],
+        integer_dims=(5,)),
     'Finocyl': Grain(
         finocyl_surrogate.predict, run_finocyl_sim, decode_finocyl,
         [_F.DIAMETER_BOUNDS, ratio_bounds(_F.LENGTH_BOUNDS, _F.DIAMETER_BOUNDS),
          _F.CORE_DIAMETER_FRAC_BOUNDS, _int_bounds(_F.NUM_FINS_BOUNDS),
          _F.FIN_LENGTH_FRAC_BOUNDS, _F.FIN_WIDTH_FRAC_BOUNDS,
-         ratio_bounds(_F.THROAT_BOUNDS, _F.DIAMETER_BOUNDS), _F.EXIT_THROAT_RATIO_BOUNDS],
-        integer_dims=(3,)),
+         ratio_bounds(_F.THROAT_BOUNDS, _F.DIAMETER_BOUNDS), _F.EXIT_THROAT_RATIO_BOUNDS,
+         _int_bounds(INHIBITED_ENDS_BOUNDS)],
+        integer_dims=(3, 8)),
     'Hybrid': Grain(
         hybrid_surrogate.predict, run_hybrid_sim, decode_hybrid,
         [_H.DIAMETER_BOUNDS, ratio_bounds(_H.FINOCYL_LENGTH_BOUNDS, _H.DIAMETER_BOUNDS),
@@ -199,8 +214,9 @@ GRAINS = {
         [_S.DIAMETER_BOUNDS, ratio_bounds(_S.LENGTH_BOUNDS, _S.DIAMETER_BOUNDS),
          _int_bounds(_S.NUM_POINTS_BOUNDS),
          _S.POINT_LENGTH_FRAC_BOUNDS, _S.POINT_WIDTH_FRAC_BOUNDS,
-         ratio_bounds(_S.THROAT_BOUNDS, _S.DIAMETER_BOUNDS), _S.EXIT_THROAT_RATIO_BOUNDS],
-        integer_dims=(2,)),
+         ratio_bounds(_S.THROAT_BOUNDS, _S.DIAMETER_BOUNDS), _S.EXIT_THROAT_RATIO_BOUNDS,
+         _int_bounds(INHIBITED_ENDS_BOUNDS)],
+        integer_dims=(2, 7)),
 }
 
 

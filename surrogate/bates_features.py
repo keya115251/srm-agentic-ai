@@ -12,6 +12,17 @@ PHYSICS_FEATURES = ['At', 'port0', 'Ab0', 'Kn0', 'AbMax', 'KnMax', 'propVol',
 _N_STEPS = 64
 
 
+def _split_inhibited(X, n_base):
+    """The last raw input is the number of inhibited (non-burning) grain
+    ends, 0-2. Callers written before it existed pass only the n_base other
+    columns; it then means 0 and a zero column is added, so the output always
+    has the same columns."""
+    X = np.asarray(X, dtype=float)
+    if X.shape[1] == n_base:
+        X = np.hstack([X, np.zeros((len(X), 1))])
+    return X, X[:, :n_base], X[:, n_base]
+
+
 def add_physics_features(X):
     """Appends geometry quantities computed from the 5 raw inputs (columns in
     FEATURES order: diameter, length, coreDiameter, throat, exit): throat
@@ -24,18 +35,20 @@ def add_physics_features(X):
 
     Peak burning area follows the standard uninhibited BATES regression: after
     burning a distance x, the core is d + 2x across and the grain is L - 2x
-    long, so Ab(x) = pi (d + 2x)(L - 2x) + 2 * pi/4 (D^2 - (d + 2x)^2).
+    long, so Ab(x) = pi (d + 2x)(L - 2x) + 2 * pi/4 (D^2 - (d + 2x)^2); with
+    k ends inhibited, the 2s on the length and end terms become 2 - k.
     """
-    X = np.asarray(X, dtype=float)
-    diameter, length, core, throat, exit_dia = X.T
+    X, base, n_inh = _split_inhibited(X, 5)
+    diameter, length, core, throat, exit_dia = base.T
+    burning_ends = (2 - n_inh)[:, None]
     at = np.pi / 4 * throat ** 2
     port0 = np.pi / 4 * core ** 2
     web = (diameter - core) / 2
 
     x = web[:, None] * np.linspace(0, 1, _N_STEPS)[None, :]
     d_x = core[:, None] + 2 * x
-    l_x = np.maximum(length[:, None] - 2 * x, 0)
-    ab = np.pi * d_x * l_x + 2 * np.pi / 4 * (diameter[:, None] ** 2 - d_x ** 2)
+    l_x = np.maximum(length[:, None] - burning_ends * x, 0)
+    ab = np.pi * d_x * l_x + burning_ends * np.pi / 4 * (diameter[:, None] ** 2 - d_x ** 2)
     ab0 = ab[:, 0]
     ab_max = ab.max(axis=1)
 

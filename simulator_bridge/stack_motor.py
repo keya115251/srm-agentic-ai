@@ -27,8 +27,9 @@ Stack params:
     }
 
 Per-segment keys are the same as the single-grain wrappers' params (minus
-the shared diameter/throat/exit). Every segment burns on both ends
-(inhibitedEnds 'Neither'), as in the other wrappers.
+the shared diameter/throat/exit), plus an optional 'inhibitedEnds': the
+number of the segment's ends that do not burn (0, 1 = head end, 2 = both;
+default 0).
 """
 from typing import List, TypedDict
 
@@ -36,7 +37,7 @@ import motorlib.grains
 import motorlib.motor
 import motorlib.propellant
 
-from simulator_bridge.common import DEFAULT_PROPELLANT, motor_config_for
+from simulator_bridge.common import DEFAULT_PROPELLANT, INHIBITED_ENDS, motor_config_for
 
 # Segment type -> (motorlib grain type name, the segment keys it needs).
 SEGMENT_TYPES = {
@@ -76,7 +77,8 @@ def build_grain(segment: dict, diameter: float, inverted_fins: bool = False):
         raise ValueError(f"unknown segment type {segment.get('type')!r}; "
                          f"use one of {list(SEGMENT_TYPES)}") from None
     grain = motorlib.grains.grainTypes[type_name]()
-    props = {'diameter': diameter, 'inhibitedEnds': 'Neither',
+    props = {'diameter': diameter,
+             'inhibitedEnds': INHIBITED_ENDS[int(segment.get('inhibitedEnds', 0))],
              **{k: segment[k] for k in keys}}
     if segment['type'] == 'Finocyl':
         props['invertedFins'] = inverted_fins

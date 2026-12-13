@@ -38,7 +38,7 @@ from surrogate.finocyl_features import PHYSICS_FEATURES, add_physics_features
 from simulator_bridge.provenance import sweep_propellant
 
 FEATURES = ['diameter', 'length', 'coreDiameter', 'numFins',
-            'finWidth', 'finLength', 'throat', 'exit']
+            'finWidth', 'finLength', 'throat', 'exit', 'inhibitedEnds']
 TARGETS = ['peak_thrust', 'total_impulse', 'peak_pressure', 'peak_kn']
 SEPARATION_ALERT = 'Low exit pressure, nozzle flow may separate'
 def load_data(path: str, drop_separation: bool = False) -> pd.DataFrame:

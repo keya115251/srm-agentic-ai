@@ -26,14 +26,16 @@ curves in two stages:
      full simulation, so this is capped at --refine-evals per start.
      --refine 0 skips it.
 
-Mixed grain stacks have no saved library (there is one search space per
-layout), so stage 1 for a stack layout is --stack-samples Latin hypercube
-designs simulated on the spot; stage 2 is the same refinement. By default
-every two-segment layout that mixes types is searched (Finocyl-BATES,
-BATES-Star, ...); --stack-layouts picks others, e.g.
---stack-layouts Star-BATES-BATES Finocyl-Star-BATES, and --stack-samples 0
-turns stacks off. Their envelope is set with --stack-diameter-mm,
---stack-segment-length-mm, --stack-max-length-mm, --stack-throat-mm and
+Mixed grain stacks are screened from the stack library
+(data/raw/stack_library.jsonl, scripts/generate_stack_library.py: every 2-
+and 3-segment layout of BATES, Finocyl and Star, each segment with 0-2
+inhibited ends), exactly like the single grains; stage 2 is the same
+refinement. --stack-layouts limits the layouts, e.g. --stack-layouts
+Star-BATES-BATES Finocyl-BATES. A layout the library does not have (say a
+4-segment one) is screened with --stack-samples Latin hypercube designs
+simulated on the spot instead. --no-stacks turns stacks off. The stack
+envelope for refinement and on-the-spot sampling is set with --diameter-mm,
+--stack-segment-l-d, --stack-max-l-d, --stack-throat-frac and
 --stack-exit-ratio.
 
 Size: every design's shape is independent of its size (all lengths are
@@ -57,6 +59,7 @@ Usage:
 """
 import argparse
 import csv
+import functools
 import json
 import math
 import multiprocessing
@@ -95,14 +98,15 @@ SIM_FAIL_PENALTY = 10.0
 
 def encode_bates(p):
     d, t = p['diameter'], p['throat']
-    return [d, p['length'] / d, p['coreDiameter'] / d, t / d, p['exit'] / t]
+    return [d, p['length'] / d, p['coreDiameter'] / d, t / d, p['exit'] / t,
+            p.get('inhibitedEnds', 0) + 0.5]
 
 
 def encode_finocyl(p):
     d, core, n, t = p['diameter'], p['coreDiameter'], p['numFins'], p['throat']
     return [d, p['length'] / d, core / d, n + 0.5,
             p['finLength'] / ((d - core) / 2), p['finWidth'] / (math.pi * core / n),
-            t / d, p['exit'] / t]
+            t / d, p['exit'] / t, p.get('inhibitedEnds', 0) + 0.5]
 
 
 def encode_hybrid(p):
@@ -115,7 +119,7 @@ def encode_hybrid(p):
 def encode_star(p):
     d, pl, t = p['diameter'], p['pointLength'], p['throat']
     return [d, p['length'] / d, p['numPoints'] + 0.5, pl / (d / 2), p['pointWidth'] / pl,
-            t / d, p['exit'] / t]
+            t / d, p['exit'] / t, p.get('inhibitedEnds', 0) + 0.5]
 
 
 ENCODERS = {'BATES': encode_bates, 'Finocyl': encode_finocyl,
@@ -156,6 +160,12 @@ def read_target(path):
 
 
 def load_library(grain_name: str) -> list:
+    """Shallow copies of the cached library entries, so scoring can add keys."""
+    return [dict(e) for e in _load_library(grain_name)]
+
+
+@functools.lru_cache(maxsize=None)
+def _load_library(grain_name: str) -> tuple:
     """Every successful LHS simulation for a grain (training and holdout
     files), as dicts with params, scalar outputs, alerts, the full curve and
     the propellant it was simulated with."""
@@ -175,15 +185,17 @@ def load_library(grain_name: str) -> list:
                 r = rows.get(str(c['sample_id']))
                 if r is None:
                     continue
-                params = {k: int(r[k]) if k in ('numFins', 'numPoints') else float(r[k])
-                          for k in param_names}
+                params = {k: int(float(r[k])) if k in ('numFins', 'numPoints', 'inhibitedEnds')
+                          else float(r[k])
+                          for k in param_names if k in r}
+                params.setdefault('inhibitedEnds', 0)  # sweeps before inhibited ends
                 entries.append({
                     'source': f"lhs{suffix or ''}#{c['sample_id']}", 'params': params,
                     'propellant': propellant,
                     'peak_pressure': float(r['peak_pressure']),
                     'alerts': [a for a in r['alerts'].split('; ') if a],
                     'time': c['time'], 'thrust': c['thrust']})
-    return entries
+    return tuple(entries)
 
 
 def constraint_penalty(params, alerts, peak_pressure, max_pressure, case_spec):
@@ -267,14 +279,55 @@ def screen(grain_name, target_time, target_thrust, max_pressure, case_spec,
     return ranked
 
 
+STACK_LIBRARY = os.path.join(RAW_DIR, 'stack_library.jsonl')
+
+
+@functools.lru_cache(maxsize=1)
+def load_stack_library(path: str = STACK_LIBRARY) -> dict:
+    """{layout name: [library-style entries]} from the stack library, or {}."""
+    if not os.path.exists(path):
+        return {}
+    propellant = sweep_propellant(path)
+    out = {}
+    with open(path) as f:
+        for line in f:
+            try:
+                r = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if not r.get('success'):
+                continue
+            out.setdefault(r['layout'], []).append({
+                'source': f"stacklib#{r['sample_id'].split('#')[-1]}", 'params': r['params'],
+                'propellant': propellant, 'peak_pressure': r['peak_pressure'],
+                'alerts': r['alerts'], 'time': r['time'], 'thrust': r['thrust']})
+    return out
+
+
 def screen_stack(space, n_samples, seed, target_time, target_thrust, max_pressure,
-                 case_spec, pool=None, sizing=None):
-    """Stage 1 for a stack layout: Latin hypercube shapes simulated now, each
-    then sized to the target impulse."""
+                 case_spec, pool=None, sizing=None, resim_stale=15):
+    """Stage 1 for a stack layout: its stack-library shapes, or if the
+    library has none, n_samples Latin hypercube shapes simulated now; each
+    sized to the target impulse. Returns (ranked, what)."""
+    layout = '-'.join(space.layout)
+    library = load_stack_library().get(layout)
+    if library:
+        entries = [score_entry(dict(e), target_time, target_thrust, max_pressure, case_spec,
+                               sizing) for e in library]
+        ranked = _rank(entries)
+        stale = [e for e in ranked if e['propellant'] != current_propellant()]
+        if stale:
+            jobs = [(space, e['params'], e['source'] + ' resim') for e in stale[:resim_stale]]
+            fresh = pool.map(simulate_entry, jobs) if pool else list(map(simulate_entry, jobs))
+            ranked = _rank([e for e in ranked if e['propellant'] == current_propellant()]
+                           + [score_entry(e, target_time, target_thrust, max_pressure,
+                                          case_spec, sizing) for e in fresh if e is not None])
+        return ranked, 'library shapes'
     jobs = [(space, p, f'stack-lhs#{i}') for i, p in enumerate(space.sample(n_samples, seed))]
     sims = pool.map(simulate_entry, jobs) if pool else list(map(simulate_entry, jobs))
     return _rank([score_entry(e, target_time, target_thrust, max_pressure, case_spec, sizing)
-                  for e in sims if e is not None])
+                  for e in sims if e is not None]), 'sampled shapes'
+
 
 
 def refine(start: dict, grain, target_time, target_thrust, max_pressure, case_spec,
@@ -345,9 +398,9 @@ def plot_matches(picks, target_time, target_thrust, out_path):
     print(f"Saved plot to {out_path}")
 
 
-def main():
+def build_parser(target_required: bool = True) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser()
-    parser.add_argument('--target-csv', required=True,
+    parser.add_argument('--target-csv', required=target_required,
                         help='CSV with the target thrust curve (columns: time, thrust)')
     parser.add_argument('--grains', nargs='+', default=list(sm.GRAINS), choices=list(sm.GRAINS))
     parser.add_argument('--max-pressure', type=float, default=None)
@@ -363,22 +416,42 @@ def main():
                         help='library curves per grain to re-simulate when the library was '
                              'made with another propellant')
     parser.add_argument('--stack-layouts', nargs='+', default=None,
-                        help='mixed grain stack layouts, head end first, e.g. Finocyl-BATES '
-                             'Star-BATES-BATES (default: every two-segment mixed layout)')
+                        help='stack layouts, head end first, e.g. Finocyl-BATES '
+                             'Star-BATES-BATES (default: every layout in the stack library, '
+                             'or every 2- and 3-segment layout without one)')
     parser.add_argument('--stack-samples', type=int, default=48,
-                        help='Latin hypercube designs simulated per stack layout (0 = no stacks)')
+                        help='shapes simulated on the spot for a layout the stack library '
+                             'does not have')
+    parser.add_argument('--no-stacks', action='store_true')
+    parser.add_argument('--refine-stacks', type=int, default=3,
+                        help='refine only the best this many stack layouts')
     parser.add_argument('--seed', type=int, default=0)
     add_structural_args(parser)
     add_class_args(parser)
     stacks.add_envelope_args(parser)
-    args = parser.parse_args()
+    return parser
+
+
+def prepare(args):
+    """(case_spec, spaces) for parsed args; sets args.diameter_window."""
     case_spec = case_spec_from_args(args)
     args.diameter_window = diameter_window_from_args(args)
     envelope = stacks.envelope_from_args(args, args.diameter_window)
-    layouts = ([stacks.parse_layout(l) for l in args.stack_layouts] if args.stack_layouts
-               else stacks.default_layouts(2)) if args.stack_samples > 0 else []
+    if args.no_stacks:
+        layouts = []
+    elif args.stack_layouts:
+        layouts = [stacks.parse_layout(l) for l in args.stack_layouts]
+    else:
+        layouts = ([stacks.parse_layout(l) for l in sorted(load_stack_library())]
+                   or stacks.default_layouts((2, 3)))
     spaces = {name: GrainSpace(name, args.diameter_window) for name in args.grains}
     spaces.update({s.name: s for s in (stacks.StackSpace(l, envelope) for l in layouts)})
+    return case_spec, spaces
+
+
+def main():
+    args = build_parser().parse_args()
+    case_spec, spaces = prepare(args)
     pool = multiprocessing.Pool(args.workers) if args.workers > 1 else None
     try:
         run(args, case_spec, spaces, pool)
@@ -409,9 +482,9 @@ def run(args, case_spec, spaces, pool):
     for name, space in spaces.items():
         t0 = time.time()
         if isinstance(space, stacks.StackSpace):
-            ranked = screen_stack(space, args.stack_samples, args.seed, target_time,
-                                  target_thrust, args.max_pressure, case_spec, pool, sizing)
-            what = 'sampled designs'
+            ranked, what = screen_stack(space, args.stack_samples, args.seed, target_time,
+                                        target_thrust, args.max_pressure, case_spec, pool,
+                                        sizing, args.resim_stale)
         else:
             ranked = screen(name, target_time, target_thrust, args.max_pressure, case_spec,
                             pool, args.resim_stale, sizing)
@@ -426,7 +499,11 @@ def run(args, case_spec, spaces, pool):
             results.append({'grain': name, 'stage': 'library', **eligible[0]})
 
     if args.refine > 0 and picks:
-        jobs = [(name, e) for name in picks for e in eligible_by_grain[name][:args.refine]]
+        stack_names = sorted((n for n in picks if n.startswith(stacks.STACK_PREFIX)),
+                             key=lambda n: picks[n]['match']['match_error'])
+        to_refine = [n for n in picks if not n.startswith(stacks.STACK_PREFIX)]
+        to_refine += stack_names[:args.refine_stacks]
+        jobs = [(name, e) for name in to_refine for e in eligible_by_grain[name][:args.refine]]
         print(f"\nRefining {len(jobs)} design(s) on the real simulator "
               f"({args.refine_evals} simulations each)...", flush=True)
         work = [partial(refine, e, spaces[name], target_time, target_thrust,
@@ -446,7 +523,7 @@ def run(args, case_spec, spaces, pool):
 
     if not picks:
         print("\nNo eligible design for any grain type.")
-        return
+        return {}
     print("\n=== Best match per grain type (lower error is better) ===")
     for name, e in sorted(picks.items(), key=lambda kv: kv[1]['match']['match_error']):
         print(f"  {name:<8} {fmt_entry(e)}")
@@ -459,6 +536,7 @@ def run(args, case_spec, spaces, pool):
         with open(args.save_json, 'w') as f:
             json.dump(results, f, default=float)
         print(f"Saved results to {args.save_json}")
+    return picks
 
 
 def _call(fn):

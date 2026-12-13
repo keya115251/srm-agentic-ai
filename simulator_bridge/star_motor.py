@@ -19,7 +19,7 @@ import motorlib.motor
 import motorlib.grains
 import motorlib.propellant
 
-from simulator_bridge.common import DEFAULT_PROPELLANT, motor_config_for
+from simulator_bridge.common import DEFAULT_PROPELLANT, INHIBITED_ENDS, motor_config_for
 
 
 class StarParams(TypedDict):
@@ -69,7 +69,7 @@ def run_star_sim(params: StarParams, propellant_props: dict = None,
         'numPoints': int(round(params['numPoints'])),
         'pointLength': params['pointLength'],
         'pointWidth': params['pointWidth'],
-        'inhibitedEnds': 'Neither',
+        'inhibitedEnds': INHIBITED_ENDS[int(params.get('inhibitedEnds', 0))],
     })
     motor.grains.append(grain)
 

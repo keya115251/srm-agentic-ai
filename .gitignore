@@ -17,3 +17,4 @@ data/raw/knsu_archive/
 data/raw/*.json
 data/raw/*.tmp
 data/raw/regenerate_log.txt
+data/raw/archive/

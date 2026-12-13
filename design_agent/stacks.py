@@ -52,11 +52,11 @@ class StackEnvelope:
     diameter range defaults to the full F to N range; the ratios span the
     single-grain sweeps' (throat/D 0.10 to 0.37 covers the single-grain and
     hybrid sweeps, exit ratio 1.2 to 3.5 both) and segments from half a
-    diameter to 3 diameters long, at most 6 diameters in all (the hybrid
-    sweep's longest motor is 4.7)."""
+    diameter to 3 diameters long, at most 10 diameters in all (long, thin
+    multi-grain motors such as the 54 x 492 mm K950 are about 9)."""
     diameter: Tuple[float, float] = DIAMETER_WINDOW
     segment_l_d: Tuple[float, float] = (0.5, 3.0)
-    max_total_l_d: float = 6.0
+    max_total_l_d: float = 10.0
     throat_frac: Tuple[float, float] = (0.10, 0.37)
     exit_ratio: Tuple[float, float] = (1.2, 3.5)
 
@@ -69,6 +69,12 @@ def _int_bounds(b):
 
 
 def segment_dims(seg_type: str, env: StackEnvelope) -> List[Tuple[str, Tuple[float, float]]]:
+    """The segment's own dimensions; the last is always its number of
+    inhibited ends (0-2)."""
+    return _shape_dims(seg_type, env) + [('inhibitedEnds', _int_bounds((0, 2)))]
+
+
+def _shape_dims(seg_type: str, env: StackEnvelope) -> List[Tuple[str, Tuple[float, float]]]:
     if seg_type == 'BATES':
         return [('l_d', env.segment_l_d),
                 ('core_frac', bates_gen.CORE_DIAMETER_FRAC_BOUNDS)]
@@ -98,10 +104,15 @@ def parse_layout(text: str) -> Tuple[str, ...]:
     return tuple(names[p] for p in parts)
 
 
-def default_layouts(n_segments: int = 2) -> List[Tuple[str, ...]]:
-    """Every ordered layout of n_segments that mixes at least two types."""
-    return [l for l in itertools.product(SEGMENT_TYPES, repeat=n_segments)
-            if len(set(l)) > 1]
+def default_layouts(n_segments=(2, 3), mixed_only: bool = False) -> List[Tuple[str, ...]]:
+    """Every ordered layout with each segment count in n_segments (an int or
+    a sequence). Same-type stacks such as BATES-BATES-BATES are included
+    unless mixed_only: a multi-segment stack of one type is how most long
+    real motors are built, and it burns differently from one long grain
+    (every segment has its own ends)."""
+    counts = [n_segments] if isinstance(n_segments, int) else list(n_segments)
+    return [l for n in counts for l in itertools.product(SEGMENT_TYPES, repeat=n)
+            if not mixed_only or len(set(l)) > 1]
 
 
 @dataclass(frozen=True)
@@ -130,7 +141,7 @@ class StackSpace:
     @property
     def integer_dims(self) -> Tuple[int, ...]:
         return tuple(i for i, (n, _) in enumerate(self._dims())
-                     if n.endswith(('numFins', 'numPoints')))
+                     if n.endswith(('numFins', 'numPoints', 'inhibitedEnds')))
 
     def decode(self, x) -> dict:
         x = list(x)
@@ -143,6 +154,8 @@ class StackSpace:
             v = x[k:k + n]
             k += n
             length = v[0] * diameter
+            inhibited = int(math.floor(v[-1]))
+            v = v[:-1]
             if t == 'BATES':
                 _, core_frac = v
                 segments.append({'type': t, 'length': length,
@@ -162,6 +175,7 @@ class StackSpace:
                                  'numPoints': int(math.floor(num_points)),
                                  'pointLength': point_length,
                                  'pointWidth': point_length * pw})
+            segments[-1]['inhibitedEnds'] = inhibited
         total = sum(s['length'] for s in segments)
         if total > self.envelope.max_total_l_d * diameter:
             scale = self.envelope.max_total_l_d * diameter / total
@@ -184,6 +198,7 @@ class StackSpace:
             else:
                 pl = s['pointLength']
                 x += [s['length'] / d, s['numPoints'] + 0.5, pl / (d / 2), s['pointWidth'] / pl]
+            x.append(s.get('inhibitedEnds', 0) + 0.5)
         return x
 
     def simulate(self, params: dict) -> dict:

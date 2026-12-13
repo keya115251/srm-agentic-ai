@@ -59,6 +59,11 @@ KNSU_PROPELLANT = {
 
 DEFAULT_PROPELLANT = KNSB_PROPELLANT
 
+
+# Number of inhibited (non-burning) grain ends -> motorlib's inhibitedEnds.
+# A single grain burns the same whichever end is inhibited, so 1 is 'Top'.
+INHIBITED_ENDS = {0: 'Neither', 1: 'Top', 2: 'Both'}
+
 # The GUI's actual default config values, taken directly from openMotor's
 # uilib/defaults.py (DEFAULT_PREFERENCES['general']). motorlib.Motor.config
 # properties default their `.value` to their *minimum* allowed value unless

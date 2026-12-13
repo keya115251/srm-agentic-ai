@@ -59,7 +59,8 @@ def test_layouts_and_round_trip():
     assert parse_layout('star-BATES,finocyl') == ('Star', 'BATES', 'Finocyl')
     with pytest.raises(ValueError):
         parse_layout('bates-moonburner')
-    layouts = default_layouts(2)
+    assert len(default_layouts(2)) == 9 and len(default_layouts((2, 3))) == 36
+    layouts = default_layouts(2, mixed_only=True)
     assert len(layouts) == 6 and all(len(set(l)) == 2 for l in layouts)
     env = StackEnvelope(diameter=(0.03, 0.038), max_total_l_d=4.0)
     for layout in layouts + [('Finocyl', 'Star', 'BATES')]:
@@ -72,3 +73,17 @@ def test_layouts_and_round_trip():
         for s1, s2 in zip(p['segments'], p2['segments']):
             assert s1['type'] == s2['type']
             assert all(s1[k] == pytest.approx(s2[k]) for k in s1 if k != 'type')
+
+
+def test_inhibited_ends_round_trip_and_change_the_burn():
+    space = StackSpace(('Finocyl', 'BATES', 'BATES'))
+    for p in space.sample(6, seed=3):
+        p2 = space.decode(space.encode(p))
+        assert [s['inhibitedEnds'] for s in p['segments']] == \
+               [s['inhibitedEnds'] for s in p2['segments']]
+    base = {'diameter': 0.08, 'length': 0.24, 'coreDiameter': 0.03, 'throat': 0.02,
+            'exit': 0.04}
+    from simulator_bridge.bates_motor import run_bates_sim
+    t0 = run_bates_sim(base)['burn_time']
+    t2 = run_bates_sim({**base, 'inhibitedEnds': 2})['burn_time']
+    assert t2 != pytest.approx(t0, rel=1e-3)

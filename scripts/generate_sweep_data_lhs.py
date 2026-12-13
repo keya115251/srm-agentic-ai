@@ -48,7 +48,7 @@ import numpy as np
 from scipy.stats import qmc
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from design_agent.search_multigrain import GRAINS
+from design_agent.search_multigrain import GRAINS, SPACE_VERSION
 from simulator_bridge.provenance import current_propellant, read_sweep_meta, write_sweep_meta
 from structural_tools.casing import check_structure
 
@@ -100,6 +100,12 @@ def run_one(job):
         row.update({k: '' for k in OUTPUTS})
         row.update({'success': False, 'error': str(e)})
     return row, curve
+
+
+def sweep_spec(grain_name: str, n: int, seed: int) -> dict:
+    """What a finished sweep must match to be reused or resumed."""
+    return {'grain': grain_name, 'n': n, 'seed': seed, 'space': SPACE_VERSION,
+            'propellant': current_propellant()}
 
 
 def _read_done(out: str, curves_out: str):
@@ -161,8 +167,7 @@ def main():
     stem = os.path.splitext(out)[0]
     curves_out, progress_out = stem + '_curves.jsonl', stem + '_progress.json'
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    spec = {'grain': grain_name, 'n': args.n, 'seed': args.seed,
-            'propellant': current_propellant()}
+    spec = sweep_spec(grain_name, args.n, args.seed)
 
     # The sample list is deterministic in (grain, n, seed), so an interrupted
     # sweep is resumed by running only the sample ids it has not written yet.

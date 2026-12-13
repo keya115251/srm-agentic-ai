@@ -40,7 +40,7 @@ def load_model(path: str = DEFAULT_MODEL_PATH) -> dict:
 def check_range(params: dict, bounds: dict, features: list) -> dict:
     """Returns {name: (value, (min, max))} for every raw input or physics
     feature of `params` that falls outside the training range."""
-    x = np.array([[params[f] for f in features]], dtype=float)
+    x = np.array([[params.get(f, 0) if f == 'inhibitedEnds' else params[f] for f in features]], dtype=float)
     values = add_physics_features(x)[0]
     out = {}
     for name, value in zip(features + PHYSICS_FEATURES, values):

@@ -13,7 +13,7 @@ import motorlib.motor
 import motorlib.grains
 import motorlib.propellant
 
-from simulator_bridge.common import DEFAULT_PROPELLANT, motor_config_for
+from simulator_bridge.common import DEFAULT_PROPELLANT, INHIBITED_ENDS, motor_config_for
 
 
 class BatesParams(TypedDict):
@@ -63,7 +63,7 @@ def run_bates_sim(params: BatesParams, propellant_props: dict = None,
         'diameter': params['diameter'],
         'length': params['length'],
         'coreDiameter': params['coreDiameter'],
-        'inhibitedEnds': 'Neither',
+        'inhibitedEnds': INHIBITED_ENDS[int(params.get('inhibitedEnds', 0))],
     })
     motor.grains.append(grain)
 

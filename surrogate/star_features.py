@@ -32,6 +32,17 @@ def star_polygon(num_points, point_length, point_width):
     return valley_r, area, 2 * n * edge
 
 
+def _split_inhibited(X, n_base):
+    """The last raw input is the number of inhibited (non-burning) grain
+    ends, 0-2. Callers written before it existed pass only the n_base other
+    columns; it then means 0 and a zero column is added, so the output always
+    has the same columns."""
+    X = np.asarray(X, dtype=float)
+    if X.shape[1] == n_base:
+        X = np.hstack([X, np.zeros((len(X), 1))])
+    return X, X[:, :n_base], X[:, n_base]
+
+
 def add_physics_features(X):
     """Appends initial-geometry quantities computed from the 7 raw inputs
     (columns in FEATURES order): throat area, initial port area, burning
@@ -42,12 +53,12 @@ def add_physics_features(X):
     approximate with many small splits. Lives inside the saved pipeline, so
     callers still pass the 7 raw inputs.
     """
-    X = np.asarray(X, dtype=float)
-    diameter, length, num_points, point_length, point_width, throat, exit_dia = X.T
+    X, base, n_inh = _split_inhibited(X, 7)
+    diameter, length, num_points, point_length, point_width, throat, exit_dia = base.T
     at = np.pi / 4 * throat ** 2
     valley_r, port0, perim0 = star_polygon(num_points, point_length, point_width)
     end_area = np.pi / 4 * diameter ** 2 - port0
-    ab0 = perim0 * length + 2 * end_area   # ends uninhibited, as in the wrapper
+    ab0 = perim0 * length + (2 - n_inh) * end_area
     extra = np.column_stack([
         at, port0, perim0, end_area, ab0, ab0 / at, end_area * length,
         port0 / at, (exit_dia / throat) ** 2, diameter / 2 - point_length,
