@@ -35,6 +35,7 @@ from sklearn.preprocessing import FunctionTransformer
 # surrogate.finocyl_features (importable by the Design Agent), not __main__.
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from surrogate.finocyl_features import PHYSICS_FEATURES, add_physics_features
+from simulator_bridge.provenance import sweep_propellant
 
 FEATURES = ['diameter', 'length', 'coreDiameter', 'numFins',
             'finWidth', 'finLength', 'throat', 'exit']
@@ -138,7 +139,7 @@ def main():
               for name, col in zip(FEATURES + PHYSICS_FEATURES, all_feats.T)}
 
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
-    joblib.dump({'models': models, 'features': FEATURES, 'targets': TARGETS,
+    joblib.dump({'propellant': sweep_propellant(args.data), 'models': models, 'features': FEATURES, 'targets': TARGETS,
                  'bounds': bounds, 'grain_type': 'Finocyl'}, args.out)
     print(f"\nSaved trained models to {args.out}")
 

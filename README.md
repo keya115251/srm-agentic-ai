@@ -123,6 +123,21 @@ test/                Unit tests
       FLAGGED pick if the real sim fails) and the K-class sweep, and recorded as columns in
       the LHS sweeps. Case hardware defaults are placeholders until the mech team supplies
       theirs.
+- [x] KNSB propellant (`simulator_bridge/common.py`) - the simulator now uses KNSB, as the
+      slides, thesis and mech build do: Nakka's strand-burner burn-rate fit, five pressure
+      bands (KNSB is a mesa propellant, so n changes sign), taken from openMotor's own
+      "Nakka - KNSB" library entry, i.e. the same values the mech team's OpenMotor GUI uses.
+      KNSU is kept as `KNSU_PROPELLANT`. Sweeps and surrogates now record their propellant
+      (`simulator_bridge/provenance.py`); the existing LHS sweeps and all four surrogates were
+      made with KNSU and need regenerating. Until then the surrogates warn when used, and
+      `match_curve.py` re-simulates the best stale library curves with KNSB before picking.
+- [x] Mixed grain stacks (`simulator_bridge/stack_motor.py`, `design_agent/stacks.py`) - one
+      motor made of BATES, Finocyl and Star segments in any order (the BATES + Finocyl
+      hybrid is the stack [Finocyl, BATES]), simulated as one chamber. `match_curve.py`
+      searches every two-segment mixed layout by default (`--stack-layouts` for others,
+      e.g. `Star-BATES-Finocyl`), with a configurable envelope (`--stack-diameter-mm`,
+      `--stack-max-length-mm`, ...). No surrogate: stacks are screened with
+      `--stack-samples` Latin hypercube designs on the real simulator, then refined.
 - [ ] Cross-check against mech team's exact G109/G104 parameters - still needed to confirm
       the wrapper's outputs match their known OpenMotor GUI results (~115.04 Ns / ~110.01 Ns).
 
@@ -148,8 +163,8 @@ test/                Unit tests
   the surrogates, which only predict scalars. Refinement is local and capped, so it improves
   the best library design rather than searching globally; a whole-curve surrogate trained on
   the `_curves.jsonl` sidecars would allow a global curve search. No design reproduces
-  K950's ignition spike and dip, and the simulator's propellant (KNSU) differs from K950's
-  (APCP), so a perfect match is not expected.
+  K950's ignition spike and dip, and the simulator's propellant (KNSB) differs from K950's
+  (APCP), so a perfect match is not expected. The K950 figures above were measured with KNSU.
 
 ## Setup
 

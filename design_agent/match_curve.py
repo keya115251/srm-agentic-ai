@@ -1,6 +1,7 @@
 """
 Finds the grain design whose thrust curve best matches any target thrust
-curve, for all four grain types, scored by curve_matching.thrust_match()
+curve, for all four grain types and for mixed grain stacks (segments of
+different types in one motor, design_agent/stacks.py), scored by curve_matching.thrust_match()
 (absolute thrust: normalized RMSE plus impulse and burn time error).
 
 Nothing here depends on the target: impulse, burn time and thrust level all
@@ -25,6 +26,22 @@ curves in two stages:
      full simulation, so this is capped at --refine-evals per start.
      --refine 0 skips it.
 
+Mixed grain stacks have no saved library (there is one search space per
+layout), so stage 1 for a stack layout is --stack-samples Latin hypercube
+designs simulated on the spot; stage 2 is the same refinement. By default
+every two-segment layout that mixes types is searched (Finocyl-BATES,
+BATES-Star, ...); --stack-layouts picks others, e.g.
+--stack-layouts Star-BATES-BATES Finocyl-Star-BATES, and --stack-samples 0
+turns stacks off. Their envelope is set with --stack-diameter-mm,
+--stack-segment-length-mm, --stack-max-length-mm, --stack-throat-mm and
+--stack-exit-ratio.
+
+The libraries record which propellant they were simulated with
+(simulator_bridge/provenance.py). If that is not the simulator's current
+propellant, the library is screened as usual but its --resim-stale best
+curves are re-simulated with the current propellant and re-scored before
+any pick is made, so every reported curve comes from the current simulator.
+
 Usage:
     python design_agent/match_curve.py --target-csv data/k950_target_curve.csv
     python design_agent/match_curve.py --target-csv my_curve.csv --grains Star BATES \\
@@ -47,7 +64,9 @@ from scipy.optimize import minimize
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import design_agent.search_multigrain as sm
+import design_agent.stacks as stacks
 from design_agent.curve_matching import describe_match, thrust_match
+from simulator_bridge.provenance import current_propellant, sweep_propellant
 from structural_tools.casing import add_structural_args, case_spec_from_args, check_structure
 
 warnings.filterwarnings('ignore', category=RuntimeWarning, module='motorlib')
@@ -93,6 +112,26 @@ ENCODERS = {'BATES': encode_bates, 'Finocyl': encode_finocyl,
             'Hybrid': encode_hybrid, 'Star': encode_star}
 
 
+class GrainSpace:
+    """A single grain type in the interface refine() uses (StackSpace has
+    the same one). Holds only the name, so it pickles to worker processes."""
+
+    def __init__(self, name):
+        self.name = name
+
+    def __getattr__(self, attr):
+        if attr in ('bounds', 'integer_dims', 'decode', 'simulate'):
+            return getattr(sm.GRAINS[self.name], attr)
+        raise AttributeError(attr)
+
+    def encode(self, params):
+        return ENCODERS[self.name](params)
+
+
+def fmt_params(params: dict) -> str:
+    return stacks.fmt_stack(params) if 'segments' in params else sm.fmt_params(params)
+
+
 def read_target(path):
     with open(path) as f:
         rows = list(csv.DictReader(f))
@@ -102,7 +141,8 @@ def read_target(path):
 
 def load_library(grain_name: str) -> list:
     """Every successful LHS simulation for a grain (training and holdout
-    files), as dicts with params, scalar outputs, alerts and the full curve."""
+    files), as dicts with params, scalar outputs, alerts, the full curve and
+    the propellant it was simulated with."""
     grain = sm.GRAINS[grain_name]
     param_names = list(grain.decode(np.mean(grain.bounds, axis=1)))
     entries = []
@@ -110,6 +150,7 @@ def load_library(grain_name: str) -> list:
         stem = os.path.join(RAW_DIR, f'{grain_name.lower()}_sweep_lhs{suffix}')
         if not os.path.exists(stem + '.csv'):
             continue
+        propellant = sweep_propellant(stem + '.csv')
         with open(stem + '.csv') as f:
             rows = {r['sample_id']: r for r in csv.DictReader(f) if r['success'] == 'True'}
         with open(stem + '_curves.jsonl') as f:
@@ -122,6 +163,7 @@ def load_library(grain_name: str) -> list:
                           for k in param_names}
                 entries.append({
                     'source': f"lhs{suffix or ''}#{c['sample_id']}", 'params': params,
+                    'propellant': propellant,
                     'peak_pressure': float(r['peak_pressure']),
                     'alerts': [a for a in r['alerts'].split('; ') if a],
                     'time': c['time'], 'thrust': c['thrust']})
@@ -139,24 +181,66 @@ def constraint_penalty(params, alerts, peak_pressure, max_pressure, case_spec):
     return s
 
 
-def screen(grain_name, target_time, target_thrust, max_pressure, case_spec):
-    scored = []
-    for e in load_library(grain_name):
-        m = thrust_match(e['time'], e['thrust'], target_time, target_thrust)
-        e['match'] = m
-        e['penalty'] = constraint_penalty(e['params'], e['alerts'], e['peak_pressure'],
-                                          max_pressure, case_spec)
-        scored.append(e)
-    return sorted(scored, key=lambda e: (e['penalty'] > 0, e['match']['match_error']))
+def score_entry(e, target_time, target_thrust, max_pressure, case_spec):
+    e['match'] = thrust_match(e['time'], e['thrust'], target_time, target_thrust)
+    e['penalty'] = constraint_penalty(e['params'], e['alerts'], e['peak_pressure'],
+                                      max_pressure, case_spec)
+    return e
 
 
-def refine(start: dict, grain_name, target_time, target_thrust, max_pressure, case_spec,
+def _rank(entries):
+    return sorted(entries, key=lambda e: (e['penalty'] > 0, e['match']['match_error']))
+
+
+def simulate_entry(job):
+    """(space, params, source) -> library-style entry from a real simulation,
+    or None if motorlib raised."""
+    space, params, source = job
+    warnings.filterwarnings('ignore', category=RuntimeWarning)
+    try:
+        sim = space.simulate(params)
+    except Exception:
+        return None
+    return {'source': source, 'params': params, 'propellant': current_propellant(),
+            'peak_pressure': sim['peak_pressure'], 'alerts': sim['alerts'],
+            'time': sim['time'], 'thrust': sim['thrust']}
+
+
+def screen(grain_name, target_time, target_thrust, max_pressure, case_spec,
+           pool=None, resim_stale=15):
+    scored = [score_entry(e, target_time, target_thrust, max_pressure, case_spec)
+              for e in load_library(grain_name)]
+    ranked = _rank(scored)
+    stale = [e for e in ranked if e['propellant'] != current_propellant()]
+    if stale:
+        print(f"  {grain_name}: {len(stale)} library curves were simulated with "
+              f"{stale[0]['propellant']}, not {current_propellant()}; re-simulating the "
+              f"best {min(resim_stale, len(stale))} with {current_propellant()} "
+              f"(regenerate the sweep to fix this for good)", flush=True)
+        jobs = [(GrainSpace(grain_name), e['params'], e['source'] + ' resim')
+                for e in stale[:resim_stale]]
+        fresh = (pool.map(simulate_entry, jobs) if pool else list(map(simulate_entry, jobs)))
+        current = [e for e in ranked if e['propellant'] == current_propellant()]
+        ranked = _rank(current + [score_entry(e, target_time, target_thrust, max_pressure,
+                                              case_spec) for e in fresh if e is not None])
+    return ranked
+
+
+def screen_stack(space, n_samples, seed, target_time, target_thrust, max_pressure,
+                 case_spec, pool=None):
+    """Stage 1 for a stack layout: Latin hypercube designs simulated now."""
+    jobs = [(space, p, f'stack-lhs#{i}') for i, p in enumerate(space.sample(n_samples, seed))]
+    sims = pool.map(simulate_entry, jobs) if pool else list(map(simulate_entry, jobs))
+    return _rank([score_entry(e, target_time, target_thrust, max_pressure, case_spec)
+                  for e in sims if e is not None])
+
+
+def refine(start: dict, grain, target_time, target_thrust, max_pressure, case_spec,
            max_evals):
     """Nelder-Mead on the real simulator from one library design, over the
-    grain's continuous dimensions."""
+    continuous dimensions of `grain` (a GrainSpace or stacks.StackSpace)."""
     warnings.filterwarnings('ignore', category=RuntimeWarning)
-    grain = sm.GRAINS[grain_name]
-    x0 = np.array(ENCODERS[grain_name](start['params']))
+    x0 = np.array(grain.encode(start['params']), dtype=float)
     free = [i for i in range(len(x0)) if i not in grain.integer_dims]
     lo, hi = np.array(grain.bounds).T
     best = {'objective': math.inf}
@@ -196,7 +280,7 @@ def refine(start: dict, grain_name, target_time, target_thrust, max_pressure, ca
 def fmt_entry(e: dict) -> str:
     status = '' if e['penalty'] == 0 else f"  PENALIZED (+{e['penalty']:.4f})"
     return (f"{describe_match(e['match'])}  peak_pressure={e['peak_pressure'] / 1e6:.2f}MPa"
-            f"{status}\n      [{e['source']}] {sm.fmt_params(e['params'])}")
+            f"{status}\n      [{e['source']}] {fmt_params(e['params'])}")
 
 
 def plot_matches(picks, target_time, target_thrust, out_path):
@@ -232,23 +316,56 @@ def main():
     parser.add_argument('--workers', type=int, default=max(1, (os.cpu_count() or 2) - 2))
     parser.add_argument('--plot', default=None, help='save target vs best-per-grain plot here')
     parser.add_argument('--save-json', default=None)
+    parser.add_argument('--resim-stale', type=int, default=15,
+                        help='library curves per grain to re-simulate when the library was '
+                             'made with another propellant')
+    parser.add_argument('--stack-layouts', nargs='+', default=None,
+                        help='mixed grain stack layouts, head end first, e.g. Finocyl-BATES '
+                             'Star-BATES-BATES (default: every two-segment mixed layout)')
+    parser.add_argument('--stack-samples', type=int, default=48,
+                        help='Latin hypercube designs simulated per stack layout (0 = no stacks)')
+    parser.add_argument('--seed', type=int, default=0)
     add_structural_args(parser)
+    stacks.add_envelope_args(parser)
     args = parser.parse_args()
     case_spec = case_spec_from_args(args)
+    envelope = stacks.envelope_from_args(args)
+    layouts = ([stacks.parse_layout(l) for l in args.stack_layouts] if args.stack_layouts
+               else stacks.default_layouts(2)) if args.stack_samples > 0 else []
+    spaces = {name: GrainSpace(name) for name in args.grains}
+    spaces.update({s.name: s for s in (stacks.StackSpace(l, envelope) for l in layouts)})
+    pool = multiprocessing.Pool(args.workers) if args.workers > 1 else None
+    try:
+        run(args, case_spec, spaces, pool)
+    finally:
+        if pool:
+            pool.close()
+            pool.join()
+
+
+def run(args, case_spec, spaces, pool):
 
     target_time, target_thrust = read_target(args.target_csv)
     ref = thrust_match(target_time, target_thrust, target_time, target_thrust)
+    print(f"Propellant: {current_propellant()}")
     print(f"Target {args.target_csv}: impulse {ref['target_impulse']:.0f}Ns, "
           f"burn time {ref['target_burn_time']:.2f}s, "
           f"average thrust {ref['target_avg_thrust']:.0f}N, peak {target_thrust.max():.0f}N")
 
     picks, eligible_by_grain, results = {}, {}, []
-    for name in args.grains:
+    for name, space in spaces.items():
         t0 = time.time()
-        ranked = screen(name, target_time, target_thrust, args.max_pressure, case_spec)
+        if isinstance(space, stacks.StackSpace):
+            ranked = screen_stack(space, args.stack_samples, args.seed, target_time,
+                                  target_thrust, args.max_pressure, case_spec, pool)
+            what = 'sampled designs'
+        else:
+            ranked = screen(name, target_time, target_thrust, args.max_pressure, case_spec,
+                            pool, args.resim_stale)
+            what = 'library curves'
         eligible = eligible_by_grain[name] = [e for e in ranked if e['penalty'] == 0]
-        print(f"\n=== {name}: {len(ranked)} library curves, {len(eligible)} eligible, "
-              f"{time.time() - t0:.1f}s ===")
+        print(f"\n=== {name}: {len(ranked)} {what}, {len(eligible)} eligible, "
+              f"{time.time() - t0:.1f}s ===", flush=True)
         for i, e in enumerate(eligible[:args.top], 1):
             print(f"  {i}. {fmt_entry(e)}")
         if eligible:
@@ -259,10 +376,9 @@ def main():
         jobs = [(name, e) for name in picks for e in eligible_by_grain[name][:args.refine]]
         print(f"\nRefining {len(jobs)} design(s) on the real simulator "
               f"({args.refine_evals} simulations each)...", flush=True)
-        work = [partial(refine, e, name, target_time, target_thrust, args.max_pressure,
-                        case_spec, args.refine_evals) for name, e in jobs]
-        with multiprocessing.Pool(min(args.workers, len(work))) as pool:
-            refined = pool.map(_call, work)
+        work = [partial(refine, e, spaces[name], target_time, target_thrust,
+                        args.max_pressure, case_spec, args.refine_evals) for name, e in jobs]
+        refined = pool.map(_call, work, chunksize=1) if pool else [w() for w in work]
         for (name, start), r in zip(jobs, refined):
             if r is None:
                 print(f"  {name}: refinement failed (every simulation raised)")
@@ -282,7 +398,7 @@ def main():
     for name, e in sorted(picks.items(), key=lambda kv: kv[1]['match']['match_error']):
         print(f"  {name:<8} {fmt_entry(e)}")
     best_name = min(picks, key=lambda n: picks[n]['match']['match_error'])
-    print(f"\nBest grain type for this curve: {best_name}")
+    print(f"\nBest grain type or stack for this curve: {best_name}")
 
     if args.plot:
         plot_matches(picks, target_time, target_thrust, args.plot)

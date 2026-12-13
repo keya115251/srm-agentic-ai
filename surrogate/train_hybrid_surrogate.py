@@ -37,6 +37,7 @@ from sklearn.preprocessing import FunctionTransformer
 # Design Agent) so the pickled pipeline doesn't reference __main__.
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from surrogate.hybrid_features import PHYSICS_FEATURES, add_physics_features
+from simulator_bridge.provenance import sweep_propellant
 
 FEATURES = ['diameter', 'finocylLength', 'finocylCoreDiameter', 'numFins',
             'finWidth', 'finLength', 'batesLength', 'batesCoreDiameter',
@@ -133,7 +134,7 @@ def main():
               for name, col in zip(FEATURES + PHYSICS_FEATURES, all_feats.T)}
 
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
-    joblib.dump({'models': models, 'features': FEATURES, 'targets': TARGETS,
+    joblib.dump({'propellant': sweep_propellant(args.data), 'models': models, 'features': FEATURES, 'targets': TARGETS,
                  'bounds': bounds, 'grain_type': 'Finocyl+BATES',
                  'physics_features': PHYSICS_FEATURES if physics else []}, args.out)
     print(f"\nSaved trained models to {args.out}")

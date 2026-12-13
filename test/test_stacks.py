@@ -1,0 +1,74 @@
+"""
+Checks of mixed grain stacks: the stack wrapper reproduces the single-grain
+and hybrid wrappers when given the same grains, and the stack search space's
+encode/decode are inverses. Needs openMotor's motorlib on PYTHONPATH (skipped
+otherwise). Run with: python -m pytest test/
+"""
+import os
+import sys
+
+import numpy as np
+import pytest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+pytest.importorskip('motorlib')
+
+from design_agent.stacks import StackEnvelope, StackSpace, default_layouts, parse_layout
+from simulator_bridge.bates_motor import run_bates_sim
+from simulator_bridge.common import DEFAULT_PROPELLANT
+from simulator_bridge.hybrid_motor import run_hybrid_sim
+from simulator_bridge.stack_motor import run_stack_sim
+
+D, THROAT, EXIT = 0.083058, 0.01428, 0.045
+
+
+def same_curve(a, b):
+    assert a['time'] == pytest.approx(b['time'])
+    assert a['thrust'] == pytest.approx(b['thrust'])
+    assert a['alerts'] == b['alerts']
+
+
+def test_one_bates_segment_matches_bates_wrapper():
+    bates = {'diameter': D, 'length': 0.1397, 'coreDiameter': 0.05, 'throat': THROAT, 'exit': EXIT}
+    stack = {'diameter': D, 'throat': THROAT, 'exit': EXIT,
+             'segments': [{'type': 'BATES', 'length': 0.1397, 'coreDiameter': 0.05}]}
+    same_curve(run_stack_sim(stack), run_bates_sim(bates))
+
+
+def test_finocyl_bates_stack_matches_hybrid_wrapper():
+    hybrid = {'diameter': D, 'finocylLength': 0.07, 'finocylCoreDiameter': 0.03, 'numFins': 6,
+              'finWidth': 0.006, 'finLength': 0.012, 'batesLength': 0.0697,
+              'batesCoreDiameter': 0.05, 'throat': 0.017, 'exit': 0.03}
+    stack = {'diameter': D, 'throat': 0.017, 'exit': 0.03, 'segments': [
+        {'type': 'Finocyl', 'length': 0.07, 'coreDiameter': 0.03, 'numFins': 6,
+         'finWidth': 0.006, 'finLength': 0.012},
+        {'type': 'BATES', 'length': 0.0697, 'coreDiameter': 0.05}]}
+    same_curve(run_stack_sim(stack), run_hybrid_sim(hybrid))
+
+
+def test_default_propellant_is_knsb_without_tail_off_alert():
+    assert DEFAULT_PROPELLANT['name'] == 'KNSB'
+    stack = {'diameter': D, 'throat': 0.017, 'exit': 0.03, 'segments': [
+        {'type': 'Star', 'length': 0.07, 'numPoints': 5, 'pointLength': 0.03, 'pointWidth': 0.02},
+        {'type': 'BATES', 'length': 0.09, 'coreDiameter': 0.045}]}
+    s = run_stack_sim(stack)
+    assert not any('propellant' in a for a in s['alerts'])
+
+
+def test_layouts_and_round_trip():
+    assert parse_layout('star-BATES,finocyl') == ('Star', 'BATES', 'Finocyl')
+    with pytest.raises(ValueError):
+        parse_layout('bates-moonburner')
+    layouts = default_layouts(2)
+    assert len(layouts) == 6 and all(len(set(l)) == 2 for l in layouts)
+    env = StackEnvelope(diameter=(0.03, 0.038), max_total_length=0.15)
+    for layout in layouts + [('Finocyl', 'Star', 'BATES')]:
+        space = StackSpace(layout, env)
+        lo, hi = np.array(space.bounds).T
+        p = space.decode(lo + 0.63 * (hi - lo))
+        assert sum(s['length'] for s in p['segments']) <= env.max_total_length + 1e-12
+        assert 0.03 <= p['diameter'] <= 0.038
+        p2 = space.decode(space.encode(p))
+        for s1, s2 in zip(p['segments'], p2['segments']):
+            assert s1['type'] == s2['type']
+            assert all(s1[k] == pytest.approx(s2[k]) for k in s1 if k != 'type')

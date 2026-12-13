@@ -13,6 +13,9 @@ fin length, point length...) are still sampled as fractions of the room
 available to them, and integer dimensions (numFins, numPoints) get an equal
 share of the unit interval each.
 
+The propellant (simulator_bridge/common.py DEFAULT_PROPELLANT) is recorded
+in a <stem>_meta.json sidecar.
+
 Besides the usual summary CSV (same columns as the other generators, plus
 sample_id), each simulation's full time/thrust/pressure/Kn curve is written to
 a sidecar JSON-lines file keyed by sample_id. The surrogates only use the
@@ -38,6 +41,7 @@ from scipy.stats import qmc
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from design_agent.search_multigrain import GRAINS
+from simulator_bridge.provenance import write_sweep_meta
 from structural_tools.casing import check_structure
 
 RAW_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -132,6 +136,9 @@ def main():
                 print(f"  {i}/{args.n} done ({n_ok} ok, {n_fail} failed, {elapsed:.0f}s elapsed, "
                       f"~{elapsed / i * (args.n - i) / 60:.1f} min left)", flush=True)
 
+    # Records the propellant, so match_curve.py and the surrogate trainers can
+    # tell this sweep from one made before a propellant change.
+    write_sweep_meta(out, grain=grain_name, n=args.n, seed=args.seed)
     print(f"\nWrote {n_ok + n_fail} rows to {out} and {n_ok} curves to {curves_out}")
 
 

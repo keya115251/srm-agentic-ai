@@ -22,6 +22,7 @@ from functools import lru_cache
 import joblib
 import numpy as np
 
+from simulator_bridge.provenance import warn_if_stale
 from surrogate.bates_features import PHYSICS_FEATURES, add_physics_features
 
 DEFAULT_MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
@@ -49,6 +50,7 @@ def check_range(params: dict, bounds: dict, features: list) -> dict:
 def predict(params: dict, fallback: bool = False,
             model_path: str = DEFAULT_MODEL_PATH) -> dict:
     d = load_model(model_path)
+    warn_if_stale(d, 'BATES')
     out_of_range = check_range(params, d['bounds'], d['features'])
     result = {'in_range': not out_of_range, 'out_of_range': out_of_range}
 
