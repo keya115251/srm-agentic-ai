@@ -1,27 +1,15 @@
 """
-Starts the demo interface (dummy data, dark theme):
+Opens the demo (ui/demo.html, dummy data) in the default browser:
 
     .venv\\Scripts\\python.exe ui\\run_demo.py
 
-Extra arguments go to streamlit, e.g. ui\\run_demo.py --server.port 8600.
+The page is a single file; double-clicking demo.html works too. It loads
+three.js, KaTeX and its fonts from the web, so it needs an internet connection.
 """
 import os
-import sys
-
-from streamlit.web import cli
-
-APP = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'demo.py')
-
-THEME = [
-    '--theme.base', 'dark',
-    '--theme.primaryColor', '#6fe3ff',
-    '--theme.backgroundColor', '#05070d',
-    '--theme.secondaryBackgroundColor', '#0d1220',
-    '--theme.textColor', '#d7e3f4',
-    '--browser.gatherUsageStats', 'false',
-    '--client.toolbarMode', 'minimal',
-]
+import pathlib
+import webbrowser
 
 if __name__ == '__main__':
-    sys.argv = ['streamlit', 'run', APP, *THEME, *sys.argv[1:]]
-    sys.exit(cli.main())
+    page = pathlib.Path(os.path.dirname(os.path.abspath(__file__)), 'demo.html')
+    webbrowser.open(page.as_uri())

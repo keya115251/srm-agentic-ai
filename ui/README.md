@@ -2,10 +2,13 @@
 
 Two pages live here:
 
-- `ui/demo.py`, the demo build: dark, space-and-graph-paper look with the equations
-  typeset, on dummy data. Nothing is simulated, so it runs instantly; every score is
-  still computed by the real `thrust_match()`. Start it with
-  `.venv\Scripts\python.exe ui\run_demo.py`.
+- `ui/demo.html`, the demo: one self-contained page on dummy data. An exploded 3D
+  motor (forward closure, grain segments with their burnback contours, case, nozzle)
+  you drag to turn and scroll to pull apart, with paper panels for the target, the
+  ranked designs, the thrust, pressure and Kn curves with a burn clock, and the match
+  equation. Nothing is simulated; scores use the same formula as `thrust_match()`.
+  Open it with `.venv\Scripts\python.exe ui\run_demo.py` or by double-clicking it
+  (needs internet for three.js, KaTeX and fonts).
 - `ui/app.py`, the working tool described below, which runs the real matcher.
 
 
