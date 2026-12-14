@@ -11,6 +11,10 @@ Two pages live here:
   limits, with an altitude plot. Ticking several propellants compares them and
   reports the best, with a table to switch between them. Designs found by the
   whole-curve surrogate are marked in Details.
+  Results come in ideal and buildable sizes (catalogue grain diameters, drill-size
+  throats, whole-mm lengths), with a 90% error band on the curve and apogee from
+  burn-rate and size variation. Rocket mode adds motor hardware sized from pressure
+  and ranks by whole-motor mass. Erosive burning is an option, off by default.
   Searching brings in an exploded 3D motor (forward closure, grain segments with
   burnback contours and inhibited ends, case, nozzle) drawn at its real size relative
   to the other designs, with a scale bar. Drag to turn; zoom and spread controls sit

@@ -206,6 +206,9 @@
   .cmp .item { grid-template-columns: 1fr auto 64px; opacity: 1; }
   .cmp .item .name { font-family: var(--mono); font-size: 11.5px; }
   .cmp .item .e { color: var(--text-2); }
+  .switch .note { margin-left: auto; font-family: var(--mono); font-size: 10px; color: var(--text-3); }
+  .cap2 { font-family: var(--mono); font-size: 10px; color: var(--text-3); margin-top: 2px; }
+  .cap2 i { display: inline-block; width: 14px; height: 7px; background: rgba(231,234,241,.16); margin-right: 6px; font-style: normal; }
 </style>
 </head>
 <body class="home">
@@ -265,6 +268,7 @@
       <div class="label gap">Propellants<span class="cnt" id="propCnt"></span></div>
       <div class="plist" id="plist"></div>
       <div class="switch" id="peakSw"><div class="box"></div>Score peak thrust too</div>
+      <div class="switch" id="eroSw"><div class="box"></div>Erosive burning<span class="note">off until static fire</span></div>
       <button class="run" id="run"><div class="bar" id="bar"></div><span id="runText">Search grains and stacks</span></button>
       <div class="log" id="log"></div>
     </div></div>
@@ -276,12 +280,17 @@
       <div class="label" id="rankLabel">Best match</div>
       <div class="title" id="title"></div>
       <div class="subt" id="subtitle"></div>
+      <div class="seg" id="buildSeg" style="margin-top:12px">
+        <button data-v="ideal">Ideal sizes</button>
+        <button data-v="build" class="on">Buildable sizes</button>
+      </div>
       <div class="stats">
         <div class="stat"><div class="label" id="sL1">Match error</div><div class="num" id="sErr"></div></div>
         <div class="stat"><div class="label" id="sL2">Impulse</div><div class="num" id="sImp"></div></div>
         <div class="stat"><div class="label" id="sL3">Peak P<sub>c</sub></div><div class="num" id="sP"></div></div>
       </div>
       <svg id="chart"></svg>
+      <div class="cap2" id="bandCap"><i></i>90% band, 200 runs with burn rate and sizes varied</div>
       <div class="seg" id="curveKind">
         <button data-v="thrust" class="on">Thrust</button>
         <button data-v="pressure">Pressure</button>
@@ -305,6 +314,8 @@
       <div class="kv" id="kvDesign"></div>
       <div class="label gap" id="kvMatchLabel">Match</div>
       <div class="kv" id="kvMatch"></div>
+      <div class="label gap">Error bands · 200 runs · 5th to 95th percentile</div>
+      <div class="kv" id="kvBand"></div>
       <div class="label gap">Propellant</div>
       <div class="kv" id="kvProp"></div>
       <div class="label gap">Equations</div>
@@ -420,6 +431,14 @@ function match(c, tg, peakWeight) {
   return { err: nrmse + 0.5 * Math.abs(ie) + 0.5 * Math.abs(be) + peakWeight * Math.abs(pe), nrmse, ie, be, pe, impulse: ic, burn: tbc };
 }
 
+// optional erosive burning and throat erosion (off by default: needs static-fire data to calibrate)
+function erode(c, segs, on) {
+  if (!on) return c;
+  const ported = segs.filter(([t]) => t === 'Finocyl' || t === 'Star').length, T = c.t[c.t.length - 1], fm = Math.max(...c.f);
+  return { t: c.t, f: c.f.map((v, j) => { const u = c.t[j] / T;
+    return v * (1 - 0.05 * u) + 0.16 * ported * fm * Math.exp(-((u / 0.07) ** 2)); }) };
+}
+
 function runSearch(st) {
   const tg = targetCurve(st.cls, st.tb, st.profile);
   const sizeK = Math.cbrt(classImpulse(st.cls) / classImpulse('K'));
@@ -429,6 +448,7 @@ function runSearch(st) {
     const k = [...knobs]; k[0] += (h - 0.5) * 0.1;          // each propellant reshuffles the field a little
     const c = designCurve(tg, k, 11 + i);
     if (knobs[5]) { const fm = Math.max(...c.f); c.f = c.f.map((v, j) => v + knobs[5] * fm * Math.exp(-((((c.t[j] / c.t[c.t.length - 1]) - 0.08) / 0.05) ** 2))); }
+    const ce = erode(c, segs, st.erosive); c.f = ce.f;
     const m = match(c, tg, st.peak ? 0.5 : 0), r = rng(100 + i + hash(st.prop) % 97);
     const peak = (3.4 + 2.6 * r()) * (0.75 + 0.7 * pn), knPeak = 150 + 120 * r(), fmax = Math.max(...c.f);
     return {
@@ -447,8 +467,10 @@ function runSearch(st) {
 // specific impulse, s (dummy values of the right size)
 const ISP = name => name === 'KNDX' ? 132 : name === 'KNSU' ? 126 : name.startsWith('KN') ? 128 : 178 + hash(name) % 26;
 // 1D vertical flight: ISA-like density, drag, mass falling with impulse delivered
-function fly(c, k, r, mp) {
-  const A = Math.PI * (r.body / 2000) ** 2, hw = 0.8 * mp, T = c.t[c.t.length - 1], I = k * trapz(c.t, c.f), dt = 0.02;
+// motor hardware (case, closures, nozzle, bolts) sized from peak pressure: thicker walls at higher pressure
+const hwOf = (P, mp) => 0.1 + 0.03 * P + 0.12 * mp;
+function fly(c, k, r, mp, hw) {
+  const A = Math.PI * (r.body / 2000) ** 2, T = c.t[c.t.length - 1], I = k * trapz(c.t, c.f), dt = 0.02;
   let t = 0, h = 0, v = 0, maxg = 0, railv = 0, got = 0, apo = 0, step = 0;
   const ts = [0], hs = [0];
   while (t < 400) {
@@ -466,14 +488,14 @@ function fly(c, k, r, mp) {
   return { apogee: apo, maxg, railv, t: ts, h: hs, tApo: t };
 }
 // smallest scale of a curve shape that reaches the target apogee
-function sizeFor(c, r, isp) {
+function sizeFor(c, r, isp, P = 5) {
   const I0 = trapz(c.t, c.f); let lo = Math.log(0.002), hi = Math.log(40);
   for (let i = 0; i < 26; i++) {
-    const mid = (lo + hi) / 2, k = Math.exp(mid);
-    if (fly(c, k, r, k * I0 / (isp * 9.81)).apogee < r.apogee) lo = mid; else hi = mid;
+    const mid = (lo + hi) / 2, k = Math.exp(mid), mp = k * I0 / (isp * 9.81);
+    if (fly(c, k, r, mp, hwOf(P, mp)).apogee < r.apogee) lo = mid; else hi = mid;
   }
-  const k = Math.exp(hi), mp = k * I0 / (isp * 9.81);
-  return { k, mp, I: k * I0, flight: fly(c, k, r, mp) };
+  const k = Math.exp(hi), mp = k * I0 / (isp * 9.81), hw = hwOf(P, mp);
+  return { k, mp, hw, I: k * I0, flight: fly(c, k, r, mp, hw) };
 }
 const classOf = I => { for (let i = 0; i < CLASSES.length; i++) if (I <= 80 * 2 ** i) return CLASSES[i]; return 'O'; };
 const BURN_T = { 'End-burner': 5.2, 'End-burner–Finocyl': 3.6, 'Star': 1.0, 'Star–BATES': 1.5, 'BATES': 1.7,
@@ -485,22 +507,76 @@ function runRocket(st, prop) {
     const base = targetCurve('K', BURN_T[name], 'neutral');
     const c = designCurve(base, knobs, 11 + i);
     if (knobs[5]) { const fm = Math.max(...c.f); c.f = c.f.map((v, j) => v + knobs[5] * fm * Math.exp(-((((c.t[j] / c.t[c.t.length - 1]) - 0.08) / 0.05) ** 2))); }
+    const ce = erode(c, segs, st.erosive); c.f = ce.f;
     const rr = rng(300 + i + hash(prop) % 89), eff = 0.84 + 0.13 * (hash(name + prop) % 1000) / 1000;   // delivered fraction of the propellant's Isp
-    const z = sizeFor(c, r, isp * eff), f = c.f.map(v => v * z.k);
-    const fl = z.flight, why = fl.maxg > r.maxg ? `${fl.maxg.toFixed(0)} g` : fl.railv < r.minRail ? `rail ${fl.railv.toFixed(0)} m/s` : '';
-    const peak = (3.4 + 2.6 * rr()) * (0.75 + 0.7 * pn), knPeak = 150 + 120 * rr(), fmax = Math.max(...f);
-    const D = Math.min(r.body - 10, 64 * Math.cbrt(z.I / 1800) * (0.9 + 0.2 * rr()));
-    return {
+    const peak = (3.4 + 2.6 * rr()) * (0.75 + 0.7 * pn), knPeak = 150 + 120 * rr();
+    const z = sizeFor(c, r, isp * eff, peak), f = c.f.map(v => v * z.k), fmax = Math.max(...f);
+    const D = Math.min(75, r.body - 10, 64 * Math.cbrt(z.I / 1800) * (0.9 + 0.2 * rr()));
+    const lens = segs.map(([type]) => type === 'EndBurner' ? 1.4 + 0.8 * rr() : 1.2 + 1.1 * rr());
+    const d = {
       name, segs: segs.map(([type, inh]) => ({ type, inh })), curve: { t: c.t, f },
-      m: { err: z.mp, impulse: z.I, burn: c.t[c.t.length - 1] },
-      rocket: { mp: z.mp, I: z.I, flight: fl, ok: !why, why, cls: classOf(z.I) },
+      m: { err: z.mp + z.hw, impulse: z.I, burn: c.t[c.t.length - 1] },
+      rocket: { mp: z.mp, hw: z.hw, I: z.I, flight: z.flight, cls: classOf(z.I) },
       pressure: f.map(v => v / fmax * peak), kn: f.map(v => v / fmax * knPeak), peak,
-      D, throat: 0.22 + 0.1 * rr(), expansion: 4.5 + 3.5 * rr(),
-      lens: segs.map(([type]) => type === 'EndBurner' ? 1.4 + 0.8 * rr() : 1.2 + 1.1 * rr()),
+      D, throat: 0.22 + 0.1 * rr(), expansion: 4.5 + 3.5 * rr(), lens,
     };
+    checkRocket(d, r);
+    return d;
   });
-  res.sort((a, b) => (b.rocket.ok - a.rocket.ok) || a.rocket.mp - b.rocket.mp);
+  res.sort((a, b) => (b.rocket.ok - a.rocket.ok) || (a.rocket.mp + a.rocket.hw) - (b.rocket.mp + b.rocket.hw));
   return { target: null, results: res, mode: 'rocket' };
+}
+
+const grainLength = d => d.lens.reduce((a, l) => a + l * 1.1 / 2 * d.D, 0);
+function checkRocket(d, r) {        // limits: g, rail exit speed, motor envelope (75 mm, 600 mm of grain)
+  const fl = d.rocket.flight, L = grainLength(d);
+  d.rocket.why = fl.maxg > r.maxg ? `${fl.maxg.toFixed(0)} g` : fl.railv < r.minRail ? `rail ${fl.railv.toFixed(0)} m/s` :
+    L > 600 ? `${L.toFixed(0)} mm long` : '';
+  d.rocket.ok = !d.rocket.why;
+}
+
+// buildable version: catalogue grain diameter, whole-mm lengths, drill-size throat, re-simulated (dummy)
+const CATALOGUE = [38, 54, 75, 98, 130];
+function buildable(d, st, s) {
+  const D2 = CATALOGUE.reduce((a, b) => Math.abs(b - d.D) < Math.abs(a - d.D) ? b : a), sD = D2 / d.D;
+  const stretch = 1 + 0.12 * (sD - 1), pf = stretch ** -1.5;     // re-tuned at the new diameter: a small residual shift
+  const curve = { t: d.curve.t.map(v => v * stretch), f: d.curve.f.map(v => v / stretch) };
+  const lens = d.lens.map(l => { const L = Math.round(l * 1.1 / 2 * d.D / sD ** 2); return L / (1.1 / 2 * D2); });
+  const throatMm = Math.round(d.throat * d.D * 2) / 2;
+  const b = { ...d, built: true, D: D2, curve, lens, throat: throatMm / D2, idealD: d.D,
+    peak: d.peak * pf, pressure: d.pressure.map(v => v * pf), _bands: null };
+  if (s.mode === 'rocket') {
+    const R0 = d.rocket, hw = hwOf(b.peak, R0.mp);
+    b.rocket = { ...R0, hw, flight: fly(curve, 1, st.rocket, R0.mp, hw) };
+    b.m = { err: R0.mp + hw, impulse: R0.I, burn: curve.t[curve.t.length - 1] };
+    checkRocket(b, st.rocket);
+  } else b.m = match(curve, s.target, st.peak ? 0.5 : 0);
+  return b;
+}
+
+// error bands: the design re-run with burn rate (3%) and sizes (0.1 mm) varied, 5th to 95th percentile
+function bands(d) {
+  if (d._bands) return d._bands;
+  const n = PROPELLANTS[state.prop][2], r = rng(hash(d.name + state.prop) + 7), N = 80;
+  const gauss = () => { let u = 0; for (let i = 0; i < 6; i++) u += r(); return (u - 3) / Math.sqrt(0.5); };
+  const T = d.curve.t[d.curve.t.length - 1] * 1.12, G = Array.from({ length: 140 }, (_, i) => T * i / 139);
+  const rows = [], M = { I: [], tb: [], F: [], P: [], x: [], apo: [], g: [], rv: [] };
+  let broke = 0;
+  for (let k = 0; k < N; k++) {
+    const q = 1 + gauss() * 0.03 / (1 - n) * 0.3, sz = 1 + gauss() * 0.004;
+    const t = d.curve.t.map(v => v / q), f = d.curve.f.map(v => v * q * sz);
+    rows.push(G.map(x => interp(t, f, x)));
+    M.I.push(trapz(t, f)); M.tb.push(t[t.length - 1]); M.F.push(Math.max(...f)); M.P.push(d.peak * q ** (1 / (1 - n) * 0.5) * sz);
+    if (d.rocket) {
+      const fl = fly({ t, f }, 1, state.rocket, d.rocket.mp, d.rocket.hw);
+      M.apo.push(fl.apogee); M.g.push(fl.maxg); M.rv.push(fl.railv);
+      if (fl.maxg > state.rocket.maxg || fl.railv < state.rocket.minRail) broke++;
+    } else { M.x.push(match({ t, f }, search.target, state.peak ? 0.5 : 0).err); if (Math.max(...M.P.slice(-1)) > 9) broke++; }
+  }
+  const pc = (a, q) => { const b = [...a].sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(q * b.length))]; };
+  const lo = G.map((_, i) => pc(rows.map(rw => rw[i]), 0.05)), hi = G.map((_, i) => pc(rows.map(rw => rw[i]), 0.95));
+  const st = {}; for (const k in M) if (M[k].length) st[k] = [pc(M[k], 0.5), pc(M[k], 0.05), pc(M[k], 0.95)];
+  return (d._bands = { G, lo, hi, st, broke: broke / N });
 }
 
 // which stage of the matcher found a design (dummy, by family)
@@ -512,8 +588,10 @@ function searchAll(st) {
   const runs = [...st.props].map(prop => {
     const s = st.mode === 'rocket' ? runRocket(st, prop) : runSearch({ ...st, prop });
     s.mode = st.mode; s.prop = prop;
+    s.ideal = s.results; s.built = s.results.map(d => buildable(d, st, s));
+    s.results = st.build ? s.built : s.ideal;
     const b = s.results[0];
-    return { prop, s, score: st.mode === 'rocket' ? (b.rocket.ok ? b.rocket.mp : 1e9) : b.m.err };
+    return { prop, s, score: st.mode === 'rocket' ? (b.rocket.ok ? b.rocket.mp + b.rocket.hw : 1e9) : b.m.err };
   });
   runs.sort((a, b) => a.score - b.score);
   return runs;
@@ -854,7 +932,7 @@ function placeTags() {
 
 const state = { cls: 'K', tb: 2.0, profile: 'neutral', prop: 'KNSB', props: new Set(['KNSB']), mode: 'curve',
   rocket: { dry: 4, body: 98, cd: 0.45, rail: 3, apogee: 1000, maxg: 15, minRail: 15 },
-  peak: false, kind: 'thrust', clock: 0.35, sel: 0, playing: false, home: true };
+  peak: false, erosive: false, build: true, buildV: 'build', kind: 'thrust', clock: 0.35, sel: 0, playing: false, home: true };
 let search = runSearch(state), runs = [];
 
 $('classes').innerHTML = CLASSES.map(c => `<button data-v="${c}" class="${c === state.cls ? 'on' : ''}">${c}</button>`).join('');
@@ -947,6 +1025,12 @@ function bindSeg(id, key, after) {
 }
 bindSeg('classes', 'cls', summaries); bindSeg('profile', 'profile', summaries); bindSeg('curveKind', 'kind', drawChart);
 $('tb').addEventListener('input', e => { state.tb = +e.target.value; $('tbv').textContent = state.tb.toFixed(2) + ' s'; summaries(); });
+$('eroSw').addEventListener('click', () => { state.erosive = !state.erosive; $('eroSw').classList.toggle('on', state.erosive); });
+bindSeg('buildSeg', 'buildV', () => {
+  state.build = state.buildV === 'build';
+  for (const u of runs) u.s.results = state.build ? u.s.built : u.s.ideal;
+  if (!state.home) render(false);
+});
 bindSeg('mode', 'mode', () => { document.body.classList.toggle('mode-rocket', state.mode === 'rocket'); renderEquations(); summaries(); });
 const RKEYS = { r_dry: 'dry', r_body: 'body', r_cd: 'cd', r_rail: 'rail', r_apo: 'apogee', r_g: 'maxg', r_v: 'minRail' };
 for (const [id, key] of Object.entries(RKEYS)) $(id).addEventListener('input', e => { const v = +e.target.value; if (v > 0) { state.rocket[key] = v; summaries(); } });
@@ -960,7 +1044,8 @@ const LOG = () => {
     '1D flight for each: ISA drag, mass falling as impulse is delivered',
     `dropping designs over ${r.maxg} g or under ${r.minRail} m/s off the rail`,
     n > 1 ? `repeating for ${n} propellants` : `propellant ${[...state.props][0]}`,
-    'lightest propellant mass per grain type; structural margins checked',
+    'hardware sized from each design\'s pressure; lightest whole motor per grain type',
+    ...TAIL(),
   ];
   return [
     n > 1 ? `screening ${n} propellant libraries: ${[...state.props].join(', ')}` : `propellant ${[...state.props][0]}`,
@@ -969,8 +1054,14 @@ const LOG = () => {
     'screening the stack library: 2 and 3 segments, end-burners',
     n > 1 ? `full search for the best ${Math.min(2, n)} propellants` : 'refining the best of each on the simulator',
     'structural margins checked: case, bulkhead, bolts',
+    ...TAIL(),
   ];
 };
+const TAIL = () => [
+  ...(state.erosive ? ['erosive burning and throat erosion on (uncalibrated)'] : []),
+  'buildable sizes: catalogue diameters, drill-size throats, whole-mm lengths, re-simulated',
+  'error bands: 200 runs, burn rate ±3%, sizes ±0.1 mm',
+];
 function spanOf(d) {          // exploded length of a design, in drawing units before scaling
   return 0.28 + d.lens.reduce((a, l) => a + 1.1 * l, 0) + 1.95 + 1.25 * 0.85 * (d.segs.length + 1);
 }
@@ -1004,15 +1095,16 @@ function render(rebuildList) {
   camDist = CAM_HOME.length() * Math.max(1, Math.max(...search.results.map(r => spanOf(r) * r.D / Dref)) / 11);
   $('headline').textContent = d.name;
   const rk = search.mode === 'rocket', R0 = d.rocket;
-  $('headsub').textContent = rk ? `${state.rocket.apogee} m apogee · ${state.prop} · ${R0.mp.toFixed(2)} kg propellant · ${R0.cls} class` :
+  const B = bands(d);
+  $('headsub').textContent = rk ? `${R0.flight.apogee.toFixed(0)} m (90% ${B.st.apo[1].toFixed(0)}–${B.st.apo[2].toFixed(0)}) · ${state.prop} · ${R0.mp.toFixed(2)} + ${R0.hw.toFixed(2)} kg · ${R0.cls} class` :
     `${state.cls}-class target · ${state.prop} · ε ${d.m.err.toFixed(3)}`;
   $('rankLabel').textContent = state.sel === 0 ? (rk ? 'Lightest motor within the limits' : 'Best match') : `Rank ${state.sel + 1} of ${search.results.length}`;
   $('title').textContent = d.name;
   const inh = d.segs.filter(s => s.inh).length;
   $('subtitle').textContent = `${d.segs.length > 1 ? d.segs.length + ' segments, head end first' : 'single grain'}` +
-    `${inh ? ` · ${inh} inhibited` : ''} · Ø ${d.D.toFixed(1)} mm`;
+    `${inh ? ` · ${inh} inhibited` : ''} · Ø ${d.D.toFixed(d.built ? 0 : 1)} mm` + (d.built ? ` (ideal ${d.idealD.toFixed(1)})` : '');
   if (rk) {
-    $('sL1').textContent = 'Propellant'; $('sErr').innerHTML = `${R0.mp.toFixed(2)}<small>kg</small>`;
+    $('sL1').textContent = 'Motor mass'; $('sErr').innerHTML = `${(R0.mp + R0.hw).toFixed(2)}<small>kg</small>`;
     $('sL2').textContent = 'Impulse'; $('sImp').innerHTML = `${R0.I.toFixed(0)}<small>N·s ${R0.cls}</small>`;
     $('sL3').textContent = 'Max accel.'; $('sP').innerHTML = `${R0.flight.maxg.toFixed(1)}<small>g</small>`;
   } else {
@@ -1031,7 +1123,7 @@ function render(rebuildList) {
   const L = 'ABCDEFGH';
   $('list').innerHTML = search.results.map((r, i) =>
     `<div class="item ${i === state.sel ? 'on' : ''} ${rebuildList ? '' : 'in'}" data-i="${i}"><span class="k">${L[i]}</span>` +
-    `<span class="name">${r.name}</span><span class="e">${rk ? (r.rocket.ok ? r.rocket.mp.toFixed(2) + ' kg' : '✕ ' + r.rocket.why) : 'ε ' + r.m.err.toFixed(3)}</span>` +
+    `<span class="name">${r.name}</span><span class="e">${rk ? (r.rocket.ok ? (r.rocket.mp + r.rocket.hw).toFixed(2) + ' kg' : '✕ ' + r.rocket.why) : 'ε ' + r.m.err.toFixed(3)}</span>` +
     `<span class="d">Ø ${r.D.toFixed(0)}</span></div>`).join('');
   if (rebuildList) [...$('list').children].forEach((el, i) => setTimeout(() => el.classList.add('in'), 60 + i * 50));
   [...$('list').children].forEach(el => el.onclick = () => { state.sel = +el.dataset.i; render(false); });
@@ -1040,12 +1132,22 @@ function render(rebuildList) {
     ...d.segs.map((sg, i) => [`Segment ${i + 1} · ${SEG_NAME[sg.type]}`,
       `${(d.lens[i] * 1.1 / 2 * d.D).toFixed(0)} mm${sg.inh ? ` · ${sg.inh === 2 ? 'both ends' : 'head end'} inhibited` : ''}`]),
     ['Peak chamber pressure', `${d.peak.toFixed(2)} MPa`], ['Peak Kn', Math.max(...d.kn).toFixed(0)],
+    ['Grain length', `${grainLength(d).toFixed(0)} mm`],
+    ['Sizes', d.built ? 'catalogue Ø, drill-size throat, whole mm' : 'ideal, not snapped'],
+    ['Erosive burning', state.erosive ? 'on (k and G_th uncalibrated)' : 'off'],
     ['Found by', rk ? 'library shape sized by bisection' : FOUND(d.name)]]);
+  const f3 = (k, dp, u) => B.st[k] ? `${B.st[k][0].toFixed(dp)} (${B.st[k][1].toFixed(dp)}–${B.st[k][2].toFixed(dp)})${u}` : '';
+  kv('kvBand', [['Impulse', f3('I', 0, ' N·s')], ['Burn time', f3('tb', 2, ' s')], ['Peak thrust', f3('F', 0, ' N')],
+    ['Peak pressure', f3('P', 2, ' MPa')],
+    ...(rk ? [['Apogee', f3('apo', 0, ' m')], ['Max acceleration', f3('g', 1, ' g')], ['Rail exit speed', f3('rv', 1, ' m/s')]]
+           : [['Match error ε', f3('x', 3, '')]]),
+    ['Runs breaking a limit', `${(100 * B.broke).toFixed(0)}%`]]);
   $('kvMatchLabel').textContent = rk ? 'Flight' : 'Match';
   if (rk) kv('kvMatch', [['Apogee', `${R0.flight.apogee.toFixed(0)} m`], ['Max acceleration', `${R0.flight.maxg.toFixed(1)} g (limit ${state.rocket.maxg})`],
     ['Rail exit speed', `${R0.flight.railv.toFixed(1)} m/s (min ${state.rocket.minRail})`], ['Total impulse', `${R0.I.toFixed(0)} N·s · ${R0.cls} class`],
     ['Burn time', `${d.m.burn.toFixed(2)} s`], ['Propellant mass', `${R0.mp.toFixed(3)} kg`],
-    ['Liftoff mass', `${(state.rocket.dry + 1.8 * R0.mp).toFixed(2)} kg`], ['Delivered specific impulse', `${(R0.I / R0.mp / 9.81).toFixed(0)} s`]]);
+    ['Hardware mass', `${R0.hw.toFixed(3)} kg (at ${d.peak.toFixed(2)} MPa)`],
+    ['Liftoff mass', `${(state.rocket.dry + R0.hw + R0.mp).toFixed(2)} kg`], ['Delivered specific impulse', `${(R0.I / R0.mp / 9.81).toFixed(0)} s`]]);
   else kv('kvMatch', [['Match error ε', d.m.err.toFixed(4)], ['nRMSE', d.m.nrmse.toFixed(4)],
     ['Impulse error', `${(100 * d.m.ie).toFixed(2)}%`], ['Burn time error', `${(100 * d.m.be).toFixed(2)}%`],
     ['Peak thrust error', `${(100 * d.m.pe).toFixed(2)}%${state.peak ? '' : ' (not scored)'}`],
@@ -1078,6 +1180,9 @@ function drawChart() {
   const cut = d.curve.t.findIndex(v => v > tc), ci = cut < 0 ? n : Math.max(1, cut);
   const burned = d.curve.t.slice(0, ci), by = ys.slice(0, ci);
   if (burned.length > 1) s += `<path d="${path(burned, by)}L${X(burned[burned.length - 1])},${Y(0)}L${X(0)},${Y(0)}Z" fill="rgba(228,87,46,.18)"/>`;
+  if (state.kind === 'thrust') { const B = bands(d);
+    s += `<path d="${path(B.G, B.hi)}${[...B.G].reverse().map((v, i) => `L${X(v).toFixed(1)},${Y(B.lo[B.lo.length - 1 - i]).toFixed(1)}`).join('')}Z" fill="rgba(231,234,241,.16)"/>`; }
+  $('bandCap').style.visibility = state.kind === 'thrust' || state.kind === 'alt' ? 'visible' : 'hidden';
   if (state.kind === 'thrust' && tg) s += `<path d="${path(tg.t, tg.f)}" fill="none" stroke="#9ca5ba" stroke-width="1.2" stroke-dasharray="3 3"/>`;
   s += `<path d="${path(d.curve.t, ys)}" fill="none" stroke="#e4572e" stroke-width="1.7"/>`;
   if (state.kind === 'thrust' && state.peak) {
@@ -1097,7 +1202,9 @@ function drawFlight(svg, W, H, pad, d) {
   let s = '';
   for (let k = 0; k <= 4; k++) { const x = X(tmax * k / 4); s += `<line x1="${x}" x2="${x}" y1="${pad.t}" y2="${H - pad.b}" stroke="rgba(200,212,235,.1)"/>` +
     `<text x="${x}" y="${H - 3}" font-family="JetBrains Mono" font-size="9" fill="#687189" text-anchor="${k === 0 ? 'start' : k === 4 ? 'end' : 'middle'}">${(tmax * k / 4).toFixed(0)}s</text>`; }
-  const ya = Y(state.rocket.apogee);
+  const ya = Y(state.rocket.apogee), Bs = bands(d).st.apo;
+  s += `<rect x="${pad.l}" width="${W - pad.l - pad.r}" y="${Y(Bs[2])}" height="${Math.max(1, Y(Bs[1]) - Y(Bs[2]))}" fill="rgba(231,234,241,.16)"/>`;
+  $('bandCap').style.visibility = 'visible';
   s += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${ya}" y2="${ya}" stroke="#9ca5ba" stroke-dasharray="3 3"/>`;
   const p = f.t.map((t, i) => `${i ? 'L' : 'M'}${X(t).toFixed(1)},${Y(f.h[i]).toFixed(1)}`).join('');
   s += `<path d="${p}L${X(tmax)},${Y(0)}L${X(0)},${Y(0)}Z" fill="rgba(228,87,46,.12)"/><path d="${p}" fill="none" stroke="#e4572e" stroke-width="1.7"/>` +
