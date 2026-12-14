@@ -2,15 +2,17 @@
 
 Two pages live here:
 
-- `ui/demo.html`, the poster demo: one self-contained page on dummy data. An exploded
-  3D motor (forward closure, grain segments with burnback contours and inhibited
-  ends, case, nozzle) you drag to turn and scroll to pull apart. Panels hold the
-  target (class, profile, burn time, any of the 20 propellants with their real
-  density and burn-rate constants, optional peak-thrust term), the ranked designs
-  (single grains, 2 and 3 segment stacks, end-burners), the thrust, pressure and Kn
-  curves with a burn clock, and the score equations. Fire plays the burn with a
-  nozzle plume; Hide panels and Save image (3x PNG with tags) are for the poster.
-  Nothing is simulated; scores use the same formula as `thrust_match()`. Open it with
+- `ui/demo.html`, the poster demo: one self-contained page on dummy data. It opens on a
+  home screen that draws the target thrust curve as you set the class, shape, burn
+  time and propellant (any of the 20, with real density and burn-rate constants).
+  Searching brings in an exploded 3D motor (forward closure, grain segments with
+  burnback contours and inhibited ends, case, nozzle) drawn at its real size relative
+  to the other designs, with a scale bar. Drag to turn; zoom and spread controls sit
+  on the left (scroll also zooms). The right rail has Input, Output (ranked designs,
+  thrust, pressure and Kn with a burn clock) and Details (dimensions, error breakdown,
+  equations). Fire plays the burn with a nozzle plume; Hide panels and Save image
+  (3x PNG with tags and scale bar) are for the poster. Nothing is simulated; scores
+  use the same formula as `thrust_match()`. Open it with
   `.venv\Scripts\python.exe ui\run_demo.py` or by double-clicking it (needs
   internet for three.js, KaTeX and fonts).
 - `ui/app.py`, the working tool described below, which runs the real matcher.
