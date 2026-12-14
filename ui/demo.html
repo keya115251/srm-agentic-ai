@@ -142,6 +142,28 @@
     box-shadow: 0 4px 14px rgba(0,0,0,.3); }
   footer button.ghost { background: rgba(18,21,31,.55); color: #c9d0df; }
   footer span { color: #aab3c7; font-size: 12px; margin-left: 4px; }
+
+  #stack { overflow-y: auto; scrollbar-width: none; padding: 6px 12px 28px; margin-right: -12px; overscroll-behavior: contain; }
+  #stack::-webkit-scrollbar { display: none; }
+  .sec { background: var(--paper); border-radius: 6px; flex: none;
+    box-shadow: 0 14px 30px rgba(5, 8, 20, .35), 0 1px 0 rgba(255,255,255,.6) inset; }
+  .sec .head { width: 100%; display: flex; align-items: baseline; gap: 12px; border: 0; background: transparent;
+    padding: 11px 14px; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+  .sec .head .label { font-size: 11px; color: var(--ink); width: 64px; flex: none; }
+  .sec .head .sum { flex: 1; font-family: var(--mono); font-size: 11px; color: var(--ink-3);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sec .chev { width: 8px; height: 8px; border-right: 1.5px solid var(--ink-2); border-bottom: 1.5px solid var(--ink-2);
+    transform: rotate(45deg) translate(-2px, -2px); transition: transform .3s; flex: none; align-self: center; }
+  .sec.open .chev { transform: rotate(225deg) translate(-2px, -2px); }
+  .sec .body { overflow: hidden; position: relative; display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s ease; }
+  .sec.open .body { grid-template-rows: 1fr; }
+  .sec .inner { overflow: hidden; position: relative; min-height: 0; padding: 0 14px; }
+  .sec.open .inner { padding-bottom: 12px; }
+  .rule { height: 1px; background: var(--rule); margin: 12px 0 8px; }
+  .kv { display: grid; grid-template-columns: 1fr auto; font-family: var(--mono); font-size: 11.5px; margin-top: 3px; }
+  .kv div { padding: 3px 0; border-bottom: 1px solid var(--paper-2); }
+  .kv div:nth-child(odd) { color: var(--ink-2); font-family: var(--sans); font-size: 12px; }
+  .kv div:nth-child(even) { text-align: right; }
 </style>
 </head>
 <body>
@@ -155,57 +177,67 @@
 </header>
 
 <div id="stack">
-  <div class="panel">
-    <div class="label">Target curve</div>
-    <div class="classes" id="classes"></div>
-    <div class="seg" id="profile">
-      <button data-v="neutral" class="on">Neutral</button>
-      <button data-v="progressive">Progressive</button>
-      <button data-v="regressive">Regressive</button>
-    </div>
-    <div class="row"><span class="label">Burn time</span>
-      <input type="range" id="tb" min="0.6" max="4" step="0.05" value="2"><span class="val" id="tbv">2.00 s</span></div>
-    <div class="row"><span class="label">Propellant</span><select id="prop"></select></div>
-    <div class="prop" id="propInfo"></div>
-    <div class="switch" id="peakSw"><div class="knob"></div>Score peak thrust too</div>
-    <button class="run" id="run"><div class="bar" id="bar"></div><span id="runText">Search all grains and stacks</span></button>
-    <div class="log" id="log"></div>
-  </div>
+  <section class="sec" id="secIn">
+    <button class="head"><span class="label">Input</span><span class="sum" id="sumIn"></span><span class="chev"></span></button>
+    <div class="body"><div class="inner">
+      <div class="label">Target class</div>
+      <div class="classes" id="classes"></div>
+      <div class="seg" id="profile">
+        <button data-v="neutral" class="on">Neutral</button>
+        <button data-v="progressive">Progressive</button>
+        <button data-v="regressive">Regressive</button>
+      </div>
+      <div class="row"><span class="label">Burn time</span>
+        <input type="range" id="tb" min="0.6" max="4" step="0.05" value="2"><span class="val" id="tbv">2.00 s</span></div>
+      <div class="row"><span class="label">Propellant</span><select id="prop"></select></div>
+      <div class="switch" id="peakSw"><div class="knob"></div>Score peak thrust too</div>
+      <button class="run" id="run"><div class="bar" id="bar"></div><span id="runText">Search all grains and stacks</span></button>
+      <div class="log" id="log"></div>
+    </div></div>
+  </section>
 
-  <div class="panel">
-    <div class="label" id="rankLabel">Best match</div>
-    <div class="title" id="title"></div>
-    <div class="sub" id="subtitle"></div>
-  </div>
+  <section class="sec open" id="secOut">
+    <button class="head"><span class="label">Output</span><span class="sum" id="sumOut"></span><span class="chev"></span></button>
+    <div class="body"><div class="inner">
+      <div class="label" id="rankLabel">Best match</div>
+      <div class="title" id="title"></div>
+      <div class="sub" id="subtitle"></div>
+      <div class="stats">
+        <div class="stat"><div class="label">Match error</div><div class="num" id="sErr"></div></div>
+        <div class="stat"><div class="label">Impulse</div><div class="num" id="sImp"></div></div>
+        <div class="stat"><div class="label">Peak P<sub>c</sub></div><div class="num" id="sP"></div></div>
+      </div>
+      <svg id="chart"></svg>
+      <div class="seg" id="curveKind">
+        <button data-v="thrust" class="on">Thrust</button>
+        <button data-v="pressure">Pressure</button>
+        <button data-v="kn">Kn</button>
+      </div>
+      <div class="row">
+        <button class="play" id="play" title="Fire"><svg viewBox="0 0 10 10" id="playIcon"></svg></button>
+        <span class="label" style="width:auto">Burn clock</span>
+        <input type="range" id="clock" min="0" max="1" step="0.001" value="0.35"><span class="val" id="clockv"></span></div>
+      <div class="rule"></div>
+      <div class="label">Other designs</div>
+      <div class="list" id="list"></div>
+    </div></div>
+  </section>
 
-  <div class="panel">
-    <div class="stats">
-      <div class="stat"><div class="label">Match error</div><div class="num" id="sErr"></div></div>
-      <div class="stat"><div class="label">Impulse</div><div class="num" id="sImp"></div></div>
-      <div class="stat"><div class="label">Peak P<sub>c</sub></div><div class="num" id="sP"></div></div>
-    </div>
-    <svg id="chart"></svg>
-    <div class="seg" id="curveKind">
-      <button data-v="thrust" class="on">Thrust</button>
-      <button data-v="pressure">Pressure</button>
-      <button data-v="kn">Kn</button>
-    </div>
-    <div class="row">
-      <button class="play" id="play" title="Fire"><svg viewBox="0 0 10 10" id="playIcon"></svg></button>
-      <span class="label" style="width:auto">Burn clock</span>
-      <input type="range" id="clock" min="0" max="1" step="0.001" value="0.35"><span class="val" id="clockv"></span></div>
-  </div>
-
-  <div class="panel">
-    <div class="label">Ranked designs</div>
-    <div class="list" id="list"></div>
-  </div>
-
-  <div class="panel">
-    <div class="eq" id="eq1"></div>
-    <div class="eq" id="eq2"></div>
-    <div class="eq" id="eq3"></div>
-  </div>
+  <section class="sec" id="secInfo">
+    <button class="head"><span class="label">Details</span><span class="sum">dimensions, errors, equations</span><span class="chev"></span></button>
+    <div class="body"><div class="inner">
+      <div class="label">Design</div>
+      <div class="kv" id="kvDesign"></div>
+      <div class="label" style="margin-top:10px">Match</div>
+      <div class="kv" id="kvMatch"></div>
+      <div class="label" style="margin-top:10px">Propellant</div>
+      <div class="kv" id="kvProp"></div>
+      <div class="label" style="margin-top:10px">Equations</div>
+      <div class="eq" id="eq1"></div>
+      <div class="eq" id="eq2"></div>
+      <div class="eq" id="eq3"></div>
+    </div></div>
+  </section>
 </div>
 
 <footer>
@@ -670,10 +702,23 @@ let search = runSearch(state);
 $('classes').innerHTML = CLASSES.map(c => `<button data-v="${c}" class="${c === state.cls ? 'on' : ''}">${c}</button>`).join('');
 $('prop').innerHTML = Object.keys(PROPELLANTS).map(n => `<option${n === state.prop ? ' selected' : ''}>${n}</option>`).join('');
 function propInfo() {
-  const [rho, a, n] = PROPELLANTS[state.prop];
-  const ae = a.toExponential(2).split('e');
-  $('propInfo').innerHTML = `ρ ${rho} kg/m³ &nbsp; a ${ae[0]}·10<sup>${+ae[1]}</sup> &nbsp; n ${n.toFixed(3)}`;
+  const [rho, a, n] = PROPELLANTS[state.prop], ae = a.toExponential(3).split('e');
+  kv('kvProp', [['Name', state.prop], ['Density ρ', `${rho} kg/m³`],
+    ['Burn-rate coefficient a', `${ae[0]}·10<sup>${+ae[1]}</sup>`], ['Pressure exponent n', n.toFixed(3)]]);
 }
+function kv(id, rows) { $(id).innerHTML = rows.map(([k, v]) => `<div>${k}</div><div>${v}</div>`).join(''); }
+function summaries() {
+  $('sumIn').textContent = `${state.cls} · ${state.profile} · ${state.tb.toFixed(2)} s · ${state.prop}`;
+  const d = search.results[state.sel];
+  $('sumOut').textContent = `${d.name} · ε ${d.m.err.toFixed(3)}`;
+}
+function openSection(id) {
+  document.querySelectorAll('.sec').forEach(x => x.classList.toggle('open', x.id === id));
+  if (id) setTimeout(() => $('stack').scrollTo({ top: $(id).offsetTop - 6, behavior: 'smooth' }), 360);
+}
+document.querySelectorAll('.sec .head').forEach(h => h.addEventListener('click', () => {
+  const sec = h.parentElement; openSection(sec.classList.contains('open') ? '' : sec.id);
+}));
 propInfo();
 function bindSeg(id, key, after) {
   $(id).addEventListener('click', e => {
@@ -682,10 +727,10 @@ function bindSeg(id, key, after) {
     state[key] = b.dataset.v; after && after();
   });
 }
-bindSeg('classes', 'cls'); bindSeg('profile', 'profile'); bindSeg('curveKind', 'kind', drawChart);
-$('tb').addEventListener('input', e => { state.tb = +e.target.value; $('tbv').textContent = state.tb.toFixed(2) + ' s'; });
-$('prop').addEventListener('change', e => { state.prop = e.target.value; propInfo(); renderEquations(); });
-$('peakSw').addEventListener('click', () => { state.peak = !state.peak; $('peakSw').classList.toggle('on', state.peak); renderEquations(); });
+bindSeg('classes', 'cls', summaries); bindSeg('profile', 'profile', summaries); bindSeg('curveKind', 'kind', drawChart);
+$('tb').addEventListener('input', e => { state.tb = +e.target.value; $('tbv').textContent = state.tb.toFixed(2) + ' s'; summaries(); });
+$('prop').addEventListener('change', e => { state.prop = e.target.value; propInfo(); renderEquations(); summaries(); });
+$('peakSw').addEventListener('click', () => { state.peak = !state.peak; $('peakSw').classList.toggle('on', state.peak); renderEquations(); summaries(); });
 $('clock').addEventListener('input', e => { state.clock = +e.target.value; setPlaying(false); onClock(); });
 
 const LOG = () => [
@@ -709,6 +754,7 @@ $('run').addEventListener('click', async () => {
   $('runText').textContent = 'Search all grains and stacks'; $('bar').style.width = '0';
   $('run').disabled = false;
   render(true);
+  openSection('secOut');
   explodeTarget = 0.85;
 });
 
@@ -730,6 +776,16 @@ function render(rebuildList) {
     `<div><div class="name">${r.name}</div><div class="meta">ε ${r.m.err.toFixed(3)} · Ø ${r.D.toFixed(0)} mm</div></div></div>`).join('');
   if (rebuildList) [...$('list').children].forEach((el, i) => setTimeout(() => el.classList.add('in'), 60 + i * 60));
   [...$('list').children].forEach(el => el.onclick = () => { state.sel = +el.dataset.i; render(false); });
+  kv('kvDesign', [['Grain diameter', `${d.D.toFixed(1)} mm`], ['Throat', `${(d.throat * d.D).toFixed(1)} mm`],
+    ['Expansion ratio', d.expansion.toFixed(2)],
+    ...d.segs.map((sg, i) => [`Segment ${i + 1} · ${SEG_NAME[sg.type]}`,
+      `${(d.lens[i] * 1.1 / 2 * d.D).toFixed(0)} mm${sg.inh ? ` · ${sg.inh === 2 ? 'both ends' : 'head end'} inhibited` : ''}`]),
+    ['Peak chamber pressure', `${d.peak.toFixed(2)} MPa`], ['Peak Kn', Math.max(...d.kn).toFixed(0)]]);
+  kv('kvMatch', [['Match error ε', d.m.err.toFixed(4)], ['nRMSE', d.m.nrmse.toFixed(4)],
+    ['Impulse error', `${(100 * d.m.ie).toFixed(2)}%`], ['Burn time error', `${(100 * d.m.be).toFixed(2)}%`],
+    ['Peak thrust error', `${(100 * d.m.pe).toFixed(2)}%${state.peak ? '' : ' (not scored)'}`],
+    ['Total impulse', `${d.m.impulse.toFixed(0)} N·s`], ['Burn time', `${d.m.burn.toFixed(2)} s`]]);
+  summaries();
   buildMotor(d);
   onClock();
 }
