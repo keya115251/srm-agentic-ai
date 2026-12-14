@@ -125,3 +125,15 @@ def test_propellant_choice(monkeypatch):
     assert pr.library_dir().endswith('RCS-Blue-Thunder')
     apcp = run_bates_sim(base)['total_impulse']
     assert apcp > 1.3 * knsb  # APCP's higher specific impulse
+
+
+def test_several_propellants_parse(monkeypatch):
+    import argparse
+    from simulator_bridge import propellants as pr
+    monkeypatch.delenv(pr.ENV, raising=False)
+    p = argparse.ArgumentParser()
+    pr.add_propellant_arg(p, multiple=True)
+    args = p.parse_args(['--propellant', 'kndx', 'white lightning'])
+    assert args.propellant == ['kndx', 'white lightning']
+    assert pr.apply_propellant_arg(args) == 'KNDX'
+    assert [pr.resolve(n) for n in args.propellant] == ['KNDX', 'RCS-White-Lightning']

@@ -58,6 +58,8 @@ Usage:
         --max-pressure 6e6 --refine 2 --refine-evals 60 --plot outputs/match.png
 """
 import argparse
+import contextlib
+import io
 import csv
 import functools
 import json
@@ -79,7 +81,8 @@ import design_agent.stacks as stacks
 from design_agent.curve_matching import PEAK_WEIGHT_ENV, describe_match, thrust_match
 from simulator_bridge.motor_class import (DIAMETER_WINDOW, add_class_args, class_of,
                                           diameter_window_from_args)
-from simulator_bridge.propellants import add_propellant_arg, apply_propellant_arg, library_dir
+from simulator_bridge.propellants import (add_propellant_arg, apply_propellant_arg, library_dir,
+                                          resolve, set_propellant)
 from simulator_bridge.provenance import current_propellant, sweep_propellant
 from simulator_bridge.scaling import clip_scale, scale_for_impulse, scale_params
 from structural_tools.casing import add_structural_args, case_spec_from_args, check_structure
@@ -441,7 +444,10 @@ def build_parser(target_required: bool = True) -> argparse.ArgumentParser:
                         help='weight of |peak thrust error| in the score (default 0)')
     add_structural_args(parser)
     add_class_args(parser)
-    add_propellant_arg(parser)
+    add_propellant_arg(parser, multiple=True)
+    parser.add_argument('--propellant-finalists', type=int, default=2,
+                        help='with several --propellant: how many of the best-screening '
+                             'propellants get the full search with refinement')
     stacks.add_envelope_args(parser)
     return parser
 
@@ -466,16 +472,78 @@ def prepare(args):
     return case_spec, spaces
 
 
-def main():
-    args = build_parser().parse_args()
-    case_spec, spaces = prepare(args)
+def _run_with(args, case_spec, spaces, propellant: str, quiet: bool = False):
+    """run() with one propellant, in a fresh worker pool (workers read the
+    propellant when they start)."""
+    set_propellant(propellant)
     pool = multiprocessing.Pool(args.workers) if args.workers > 1 else None
     try:
-        run(args, case_spec, spaces, pool)
+        if quiet:
+            with contextlib.redirect_stdout(io.StringIO()):
+                return run(args, case_spec, spaces, pool)
+        return run(args, case_spec, spaces, pool)
     finally:
         if pool:
             pool.close()
             pool.join()
+
+
+def compare_propellants(args, case_spec, spaces):
+    """Several --propellant: screen the libraries with each (no refinement,
+    fast), then run the full search for the --propellant-finalists best and
+    report which propellant matches the target best. The propellant stays a
+    choice among those given: list only what the team can make."""
+    names = list(dict.fromkeys(resolve(p) for p in args.propellant))
+    screen_args = argparse.Namespace(**{**vars(args), 'refine': 0, 'plot': None,
+                                        'save_json': None})
+    print(f"Comparing {len(names)} propellants: {', '.join(names)}")
+    screened = {}
+    for name in names:
+        t0 = time.time()
+        picks = _run_with(screen_args, case_spec, spaces, name, quiet=True)
+        if picks:
+            best = min(picks, key=lambda n: picks[n]['match']['match_error'])
+            screened[name] = (picks[best]['match']['match_error'], best)
+            print(f"  {name:<28} library best {screened[name][0]:.4f} ({best}), "
+                  f"{time.time() - t0:.0f}s", flush=True)
+        else:
+            print(f"  {name:<28} no eligible design", flush=True)
+    finalists = sorted(screened, key=lambda n: screened[n][0])[:max(1, args.propellant_finalists)]
+    final = {}
+    for name in finalists:
+        print(f"\n##### Full search with {name} #####")
+        run_args = argparse.Namespace(**vars(args))
+        if len(finalists) > 1:
+            for key in ('plot', 'save_json'):
+                if getattr(args, key):
+                    stem, ext = os.path.splitext(getattr(args, key))
+                    setattr(run_args, key, f"{stem}_{name}{ext}")
+        picks = _run_with(run_args, case_spec, spaces, name)
+        if picks:
+            best = min(picks, key=lambda n: picks[n]['match']['match_error'])
+            final[name] = (picks[best], best)
+    print("\n=== Best match per propellant (lower error is better) ===")
+    for name in sorted(screened, key=lambda n: final[n][0]['match']['match_error']
+                       if n in final else 9 + screened[n][0]):
+        if name in final:
+            e, best = final[name]
+            print(f"  {name:<28} {e['match']['match_error']:.4f}  {best}  (full search)")
+        else:
+            print(f"  {name:<28} {screened[name][0]:.4f}  {screened[name][1]}  "
+                  f"(library only)")
+    if final:
+        winner = min(final, key=lambda n: final[n][0]['match']['match_error'])
+        print(f"\nBest propellant for this curve: {winner} ({final[winner][1]})")
+    return final
+
+
+def main():
+    args = build_parser().parse_args()
+    case_spec, spaces = prepare(args)
+    if args.propellant and len(args.propellant) > 1:
+        compare_propellants(args, case_spec, spaces)
+        return
+    _run_with(args, case_spec, spaces, current_propellant())
 
 
 def run(args, case_spec, spaces, pool):

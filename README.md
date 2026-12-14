@@ -184,7 +184,12 @@ test/                Unit tests
       own library. Each propellant has its own design library (`data/raw/propellants/<name>`,
       built with `regenerate_all.py --propellant X`); without one the matcher re-simulates
       the best KNSB designs with the chosen propellant. A propellant is an input (what the
-      team can make), not a search variable. More refinement does not help on L851 (5 starts
+      team can make), not a search variable. Several names (`--propellant KNSB KNDX
+      "white lightning"`) compare them: each propellant's library is screened (seconds),
+      the best `--propellant-finalists` (default 2) get the full search, and the best
+      propellant for the curve is reported. Screening the benchmark with each library
+      (`docs/benchmark/propellants.md`): no propellant is best overall, but the best one
+      per motor lowers the mean score from 0.131 (KNSB only) to 0.103. More refinement does not help on L851 (5 starts
       x 100 sims: 0.058 -> 0.056): KNSB's near-zero pressure exponent between 0.8 and 3.8 MPa
       flattens curves, so progressive APCP curves need an APCP library.
 - [x] Optional peak-thrust term in the match score (`--peak-weight`, default 0). Tried at

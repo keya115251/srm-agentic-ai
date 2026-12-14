@@ -123,11 +123,16 @@ def library_dir(name: str = None) -> str:
     return raw if name == DEFAULT else os.path.join(raw, 'propellants', name)
 
 
-def add_propellant_arg(parser):
-    parser.add_argument('--propellant', default=None,
-                        help=f"simulator propellant (default {DEFAULT}); one of: "
-                             f"{', '.join(propellants())}")
+def add_propellant_arg(parser, multiple: bool = False):
+    parser.add_argument('--propellant', default=None, nargs='+' if multiple else None,
+                        help=f"simulator propellant (default {DEFAULT})"
+                             + ('; several to compare them' if multiple else '')
+                             + f"; one of: {', '.join(propellants())}")
 
 
 def apply_propellant_arg(args) -> str:
-    return set_propellant(args.propellant) if args.propellant else active_name()
+    """Selects args.propellant (the first one, if several were given)."""
+    p = args.propellant
+    if isinstance(p, (list, tuple)):
+        p = p[0] if p else None
+    return set_propellant(p) if p else active_name()
