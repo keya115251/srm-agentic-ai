@@ -20,6 +20,7 @@ import motorlib.grains
 import motorlib.propellant
 
 from simulator_bridge.propellants import active_propellant
+from simulator_bridge import physics
 from simulator_bridge.common import motor_config_for
 
 
@@ -107,6 +108,7 @@ def run_hybrid_sim(params: HybridParams, propellant_props: dict = None,
     # 0 and every simulation trips every alert regardless of geometry.
     motor.config.setProperties(motor_config_for(params['diameter']))
 
+    physics.apply(motor)  # optional erosive burning, throat erosion
     result = motor.runSimulation()
     channels = result.channels
 

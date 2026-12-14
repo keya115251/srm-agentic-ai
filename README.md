@@ -210,6 +210,15 @@ test/                Unit tests
       Benchmark: 4 of 24 motors better (F45 0.072 -> 0.063, H100 0.127 -> 0.109, J270,
       M1665), none worse; median 0.073 -> 0.071. On by default (`--surrogate-samples 0`
       turns it off). The dense LHS libraries already cover most shapes, which limits it.
+- [x] Optional erosive burning and throat erosion (`simulator_bridge/physics.py`,
+      `--erosive-k`, `--erosive-g`, `--throat-erosion`, or `SRM_PHYSICS`). Throat erosion
+      uses motorlib's own model, which the bridges had left at 0. Erosive burning is a
+      threshold model (burn rate x (1 + k (G/G_th - 1)) above onset flux G_th, capped at
+      4x), coupled to chamber pressure through an effective Kn. Both keep exact size
+      scaling. Off by default: k and G_th need a static fire to calibrate. Libraries made
+      without them count as stale and their best designs are re-simulated; a library
+      simulated with them goes in data/raw/physics/. On K950 with re-simulation only
+      (k=0.3), 0.071 vs 0.062 without.
 - [x] Optional peak-thrust term in the match score (`--peak-weight`, default 0). Tried at
       0.5 on the benchmark: median peak error 4.4% -> 1.2%, but the standard score got
       worse (median 0.073 -> 0.081), and on K950 the matcher met the peak at 1.2 s instead

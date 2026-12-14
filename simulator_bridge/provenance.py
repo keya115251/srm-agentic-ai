@@ -18,9 +18,12 @@ LEGACY_PROPELLANT = 'KNSU'
 
 
 def current_propellant() -> str:
-    """The simulator's propellant now (simulator_bridge/propellants.py)."""
+    """The simulator's propellant now (simulator_bridge/propellants.py),
+    with any optional physics on (simulator_bridge/physics.py), so data
+    simulated without them counts as stale."""
+    from simulator_bridge import physics
     from simulator_bridge.propellants import active_name
-    return active_name()
+    return active_name() + physics.label()
 
 
 def meta_path(csv_path: str) -> str:

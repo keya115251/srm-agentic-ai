@@ -79,6 +79,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import design_agent.search_multigrain as sm
 import design_agent.stacks as stacks
 from design_agent import curve_search
+from simulator_bridge import physics, propellants
 from design_agent.curve_matching import PEAK_WEIGHT_ENV, describe_match, thrust_match
 from simulator_bridge.motor_class import (DIAMETER_WINDOW, add_class_args, class_of,
                                           diameter_window_from_args)
@@ -448,6 +449,7 @@ def build_parser(target_required: bool = True) -> argparse.ArgumentParser:
     parser.add_argument('--seed', type=int, default=0)
     parser.add_argument('--peak-weight', type=float, default=None,
                         help='weight of |peak thrust error| in the score (default 0)')
+    physics.add_physics_args(parser)
     add_structural_args(parser)
     add_class_args(parser)
     add_propellant_arg(parser, multiple=True)
@@ -461,6 +463,7 @@ def build_parser(target_required: bool = True) -> argparse.ArgumentParser:
 def prepare(args):
     """(case_spec, spaces) for parsed args; sets args.diameter_window."""
     apply_propellant_arg(args)  # before any worker process starts
+    physics.apply_physics_args(args)
     if args.peak_weight is not None:
         os.environ[PEAK_WEIGHT_ENV] = str(args.peak_weight)
     case_spec = case_spec_from_args(args)
@@ -549,7 +552,7 @@ def main():
     if args.propellant and len(args.propellant) > 1:
         compare_propellants(args, case_spec, spaces)
         return
-    _run_with(args, case_spec, spaces, current_propellant())
+    _run_with(args, case_spec, spaces, propellants.active_name())
 
 
 def run(args, case_spec, spaces, pool):
@@ -582,7 +585,7 @@ def run(args, case_spec, spaces, pool):
             what = 'library curves'
             if args.surrogate_samples > 0:
                 proposals = curve_search.propose(
-                    space, target_time, target_thrust, current_propellant(),
+                    space, target_time, target_thrust, propellants.active_name(),
                     args.surrogate_samples, args.surrogate_designs, args.max_pressure, args.seed)
                 if proposals:
                     jobs = [(space, p['params'], f'curve-model#{i}')

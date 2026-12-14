@@ -72,6 +72,7 @@ import scripts.generate_sweep_data_random as bates_gen
 import scripts.generate_sweep_data_finocyl as finocyl_gen
 import scripts.generate_sweep_data_hybrid as hybrid_gen
 import scripts.generate_sweep_data_star as star_gen
+from simulator_bridge import physics
 from simulator_bridge.bates_motor import run_bates_sim
 from simulator_bridge.finocyl_motor import run_finocyl_sim
 from simulator_bridge.hybrid_motor import run_hybrid_sim
@@ -266,7 +267,7 @@ def objective(x, grain_name, target_impulse, max_pressure, max_thrust, case_spec
 
 
 def is_flagged(alerts: List[str]) -> bool:
-    return any(a != SEPARATION_ALERT for a in alerts)
+    return any(a != SEPARATION_ALERT for a in physics.filter_alerts(alerts))
 
 
 def fmt_params(params: dict) -> str:

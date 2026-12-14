@@ -38,6 +38,7 @@ import motorlib.motor
 import motorlib.propellant
 
 from simulator_bridge.propellants import active_propellant
+from simulator_bridge import physics
 from simulator_bridge.common import INHIBITED_ENDS, motor_config_for
 
 # Segment type -> (motorlib grain type name, the segment keys it needs).
@@ -126,6 +127,7 @@ def run_stack_sim(params: dict, propellant_props: dict = None,
     # trips every alert regardless of geometry (see common.py).
     motor.config.setProperties(motor_config_for(params['diameter']))
 
+    physics.apply(motor)  # optional erosive burning, throat erosion
     result = motor.runSimulation()
     channels = result.channels
     time = list(channels['time'].getData())

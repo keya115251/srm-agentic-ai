@@ -118,8 +118,15 @@ def set_propellant(name: str) -> str:
 
 
 def library_dir(name: str = None) -> str:
-    name = name or active_name()
+    """Where a propellant's design libraries live. With optional physics on
+    (simulator_bridge/physics.py) and no name given, a separate folder, so
+    those libraries never overwrite the plain ones."""
     raw = os.path.join(ROOT, 'data', 'raw')
+    if name is None:
+        from simulator_bridge import physics
+        if physics.label():
+            return os.path.join(raw, 'physics', active_name() + physics.label())
+    name = name or active_name()
     return raw if name == DEFAULT else os.path.join(raw, 'propellants', name)
 
 
