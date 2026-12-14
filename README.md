@@ -178,8 +178,12 @@ test/                Unit tests
       segment of a stack (e.g. EndBurner-BATES for boost-sustain). openMotor cannot put
       one behind another grain. Layouts with one get throat/D down to 0.04. The long-burn
       benchmark motors (F16, G11, K62, 6 to 23 s) went from scores of 0.9-1.7 to 0.26-0.36.
-- [x] Optional peak-thrust term in the match score (`--peak-weight`, default 0), for
-      targets with a short ignition spike that the time-averaged nRMSE barely weighs.
+- [x] Optional peak-thrust term in the match score (`--peak-weight`, default 0). Tried at
+      0.5 on the benchmark: median peak error 4.4% -> 1.2%, but the standard score got
+      worse (median 0.073 -> 0.081), and on K950 the matcher met the peak at 1.2 s instead
+      of at ignition (`docs/benchmark/k950_peak_compare.png`). Left off by default: no
+      eligible KNSB design reproduces an ignition spike (the ones that do trip the
+      port/throat limit, which is the regime where APCP motors burn erosively).
 - [ ] Cross-check against mech team's exact G109/G104 parameters - still needed to confirm
       the wrapper's outputs match their known OpenMotor GUI results (~115.04 Ns / ~110.01 Ns).
 
