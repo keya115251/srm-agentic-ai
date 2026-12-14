@@ -5,6 +5,12 @@ Two pages live here:
 - `ui/demo.html`, the poster demo: one self-contained page on dummy data. It opens on a
   home screen that draws the target thrust curve as you set the class, shape, burn
   time and propellant (any of the 20, with real density and burn-rate constants).
+  A second input mode starts from the rocket instead (dry mass, body diameter, drag
+  coefficient, rail length, target apogee, g limit, rail exit speed) and previews the
+  flight; its search lists the lightest motor per grain type that stays within the
+  limits, with an altitude plot. Ticking several propellants compares them and
+  reports the best, with a table to switch between them. Designs found by the
+  whole-curve surrogate are marked in Details.
   Searching brings in an exploded 3D motor (forward closure, grain segments with
   burnback contours and inhibited ends, case, nozzle) drawn at its real size relative
   to the other designs, with a scale bar. Drag to turn; zoom and spread controls sit

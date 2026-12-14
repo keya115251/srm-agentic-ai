@@ -184,6 +184,28 @@
   footer button:hover { color: var(--text); border-color: var(--text-2); }
   footer button.primary { color: var(--text); border-color: var(--accent); }
   footer span { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--text-3); }
+  .nin { flex: 1; min-width: 0; font-family: var(--mono); font-size: 12px; color: var(--text); background: transparent;
+    border: 1px solid var(--line-2); border-radius: 0; padding: 5px 8px; outline: none; }
+  .nin:focus { border-color: var(--text-2); }
+  .unit { width: 34px; flex: none; font-family: var(--mono); font-size: 11px; color: var(--text-3); }
+  #rocketIn .row .label { width: 104px; }
+  body:not(.mode-rocket) #rocketIn, body.mode-rocket #curveIn, body.mode-rocket #peakSw { display: none; }
+  body:not(.mode-rocket) #altBtn { display: none; }
+  .plist { margin-top: 8px; border: 1px solid var(--line-2); max-height: 158px; overflow-y: auto; scrollbar-width: thin;
+    scrollbar-color: var(--line-2) transparent; }
+  .pi { display: flex; align-items: center; gap: 10px; padding: 5px 9px; border-bottom: 1px solid var(--line); cursor: pointer;
+    font-family: var(--mono); font-size: 11.5px; color: var(--text-2); user-select: none; }
+  .pi:last-child { border-bottom: 0; }
+  .pi:hover { color: var(--text); }
+  .pi .box { width: 11px; height: 11px; border: 1px solid var(--line-2); flex: none; }
+  .pi.on { color: var(--text); }
+  .pi.on .box { background: var(--accent); border-color: var(--accent); }
+  .pi .n { margin-left: auto; color: var(--text-3); font-size: 10.5px; }
+  .label .cnt { color: var(--text-2); margin-left: 6px; letter-spacing: .04em; }
+  .cmp { margin-top: 8px; border-top: 1px solid var(--line); }
+  .cmp .item { grid-template-columns: 1fr auto 64px; opacity: 1; }
+  .cmp .item .name { font-family: var(--mono); font-size: 11.5px; }
+  .cmp .item .e { color: var(--text-2); }
 </style>
 </head>
 <body class="home">
@@ -215,7 +237,12 @@
   <section class="sec open" id="secIn">
     <button class="head"><span class="no">01</span><span class="name">Input</span><span class="sum" id="sumIn"></span><span class="ind"></span></button>
     <div class="body"><div class="inner">
-      <div class="label">Motor class</div>
+      <div class="seg" id="mode" style="margin-top:0">
+        <button data-v="curve" class="on">From a thrust curve</button>
+        <button data-v="rocket">From a rocket</button>
+      </div>
+      <div id="curveIn">
+      <div class="label gap">Motor class</div>
       <div class="classes" id="classes"></div>
       <div class="label gap">Curve shape</div>
       <div class="seg" id="profile">
@@ -225,7 +252,18 @@
       </div>
       <div class="row"><span class="label">Burn time</span>
         <input type="range" id="tb" min="0.6" max="4" step="0.05" value="2"><span class="val" id="tbv">2.00 s</span></div>
-      <div class="row"><span class="label">Propellant</span><select id="prop"></select></div>
+      </div>
+      <div id="rocketIn">
+        <div class="row"><span class="label">Dry mass</span><input class="nin" id="r_dry" type="number" value="4" step="0.1" min="0.2"><span class="unit">kg</span></div>
+        <div class="row"><span class="label">Body diameter</span><input class="nin" id="r_body" type="number" value="98" step="1" min="30"><span class="unit">mm</span></div>
+        <div class="row"><span class="label">Drag coeff.</span><input class="nin" id="r_cd" type="number" value="0.45" step="0.01" min="0.1"><span class="unit">C<sub>D</sub></span></div>
+        <div class="row"><span class="label">Rail length</span><input class="nin" id="r_rail" type="number" value="3" step="0.5" min="0.5"><span class="unit">m</span></div>
+        <div class="row"><span class="label">Target apogee</span><input class="nin" id="r_apo" type="number" value="1000" step="50" min="100"><span class="unit">m</span></div>
+        <div class="row"><span class="label">Max accel.</span><input class="nin" id="r_g" type="number" value="15" step="1" min="2"><span class="unit">g</span></div>
+        <div class="row"><span class="label">Min rail speed</span><input class="nin" id="r_v" type="number" value="15" step="1" min="5"><span class="unit">m/s</span></div>
+      </div>
+      <div class="label gap">Propellants<span class="cnt" id="propCnt"></span></div>
+      <div class="plist" id="plist"></div>
       <div class="switch" id="peakSw"><div class="box"></div>Score peak thrust too</div>
       <button class="run" id="run"><div class="bar" id="bar"></div><span id="runText">Search grains and stacks</span></button>
       <div class="log" id="log"></div>
@@ -239,21 +277,23 @@
       <div class="title" id="title"></div>
       <div class="subt" id="subtitle"></div>
       <div class="stats">
-        <div class="stat"><div class="label">Match error</div><div class="num" id="sErr"></div></div>
-        <div class="stat"><div class="label">Impulse</div><div class="num" id="sImp"></div></div>
-        <div class="stat"><div class="label">Peak P<sub>c</sub></div><div class="num" id="sP"></div></div>
+        <div class="stat"><div class="label" id="sL1">Match error</div><div class="num" id="sErr"></div></div>
+        <div class="stat"><div class="label" id="sL2">Impulse</div><div class="num" id="sImp"></div></div>
+        <div class="stat"><div class="label" id="sL3">Peak P<sub>c</sub></div><div class="num" id="sP"></div></div>
       </div>
       <svg id="chart"></svg>
       <div class="seg" id="curveKind">
         <button data-v="thrust" class="on">Thrust</button>
         <button data-v="pressure">Pressure</button>
         <button data-v="kn">Kn</button>
+        <button data-v="alt" id="altBtn">Altitude</button>
       </div>
       <div class="row">
         <button class="play" id="play" title="Fire"><svg viewBox="0 0 10 10" id="playIcon"></svg></button>
         <span class="label" style="width:auto">Burn clock</span>
         <input type="range" id="clock" min="0" max="1" step="0.001" value="0.35"><span class="val" id="clockv"></span></div>
-      <div class="label gap">All designs, ranked</div>
+      <div id="cmpWrap"><div class="label gap">Propellants compared</div><div class="cmp" id="cmp"></div></div>
+      <div class="label gap" id="listLabel">All designs, ranked</div>
       <div class="list" id="list"></div>
     </div></div>
   </section>
@@ -263,7 +303,7 @@
     <div class="body"><div class="inner">
       <div class="label">Design</div>
       <div class="kv" id="kvDesign"></div>
-      <div class="label gap">Match</div>
+      <div class="label gap" id="kvMatchLabel">Match</div>
       <div class="kv" id="kvMatch"></div>
       <div class="label gap">Propellant</div>
       <div class="kv" id="kvProp"></div>
@@ -271,6 +311,7 @@
       <div class="eq" id="eq1"></div>
       <div class="eq" id="eq2"></div>
       <div class="eq" id="eq3"></div>
+      <div class="eq" id="eq4"></div>
     </div></div>
   </section>
 </aside>
@@ -333,7 +374,7 @@ function targetCurve(cls, tb, profile) {
     const ti = tb * i / (n - 1), u = ti / tb;
     const shape = profile === 'progressive' ? 0.8 + 0.4 * u : profile === 'regressive' ? 1.2 - 0.4 * u : 1;
     const rise = 1 - Math.exp(-ti / (0.015 * tb));
-    const tail = Math.min(1, (tb - ti) / (0.12 * tb)) ** 1.5;
+    const tail = Math.max(0, Math.min(1, (tb - ti) / (0.12 * tb))) ** 1.5;
     t.push(ti); f.push(i === 0 ? 0 : shape * rise * tail);
   }
   const k = classImpulse(cls) / trapz(t, f);
@@ -399,6 +440,83 @@ function runSearch(st) {
   });
   res.sort((a, b) => a.m.err - b.m.err);
   return { target: tg, results: res };
+}
+
+/* ---------------- rocket-first (dummy): size each shape to reach an apogee ---------------- */
+
+// specific impulse, s (dummy values of the right size)
+const ISP = name => name === 'KNDX' ? 132 : name === 'KNSU' ? 126 : name.startsWith('KN') ? 128 : 178 + hash(name) % 26;
+// 1D vertical flight: ISA-like density, drag, mass falling with impulse delivered
+function fly(c, k, r, mp) {
+  const A = Math.PI * (r.body / 2000) ** 2, hw = 0.8 * mp, T = c.t[c.t.length - 1], I = k * trapz(c.t, c.f), dt = 0.02;
+  let t = 0, h = 0, v = 0, maxg = 0, railv = 0, got = 0, apo = 0, step = 0;
+  const ts = [0], hs = [0];
+  while (t < 400) {
+    const F = t <= T ? k * interp(c.t, c.f, t) : 0, m = r.dry + hw + mp * (1 - Math.min(1, got / I));
+    const D = 0.5 * 1.225 * Math.exp(-h / 8500) * v * Math.abs(v) * r.cd * A;
+    let a = (F - D) / m - 9.81;
+    if (h <= 0 && a < 0 && t < T) a = 0;                     // still on the pad
+    if (F > 0) maxg = Math.max(maxg, (F - D) / m / 9.81);
+    v += a * dt; h += v * dt; t += dt; got += F * dt;
+    if (!railv && h >= r.rail) railv = v;
+    apo = Math.max(apo, h);
+    if (++step % 5 === 0) { ts.push(t); hs.push(h); }
+    if (t > T && v < 0) break;
+  }
+  return { apogee: apo, maxg, railv, t: ts, h: hs, tApo: t };
+}
+// smallest scale of a curve shape that reaches the target apogee
+function sizeFor(c, r, isp) {
+  const I0 = trapz(c.t, c.f); let lo = Math.log(0.002), hi = Math.log(40);
+  for (let i = 0; i < 26; i++) {
+    const mid = (lo + hi) / 2, k = Math.exp(mid);
+    if (fly(c, k, r, k * I0 / (isp * 9.81)).apogee < r.apogee) lo = mid; else hi = mid;
+  }
+  const k = Math.exp(hi), mp = k * I0 / (isp * 9.81);
+  return { k, mp, I: k * I0, flight: fly(c, k, r, mp) };
+}
+const classOf = I => { for (let i = 0; i < CLASSES.length; i++) if (I <= 80 * 2 ** i) return CLASSES[i]; return 'O'; };
+const BURN_T = { 'End-burner': 5.2, 'End-burner–Finocyl': 3.6, 'Star': 1.0, 'Star–BATES': 1.5, 'BATES': 1.7,
+  'Finocyl': 1.9, 'Finocyl–BATES': 2.2, 'Star–BATES–BATES': 2.0 };
+
+function runRocket(st, prop) {
+  const r = st.rocket, isp = ISP(prop), [, , pn] = PROPELLANTS[prop];
+  const res = DESIGNS.map(([name, segs, knobs], i) => {
+    const base = targetCurve('K', BURN_T[name], 'neutral');
+    const c = designCurve(base, knobs, 11 + i);
+    if (knobs[5]) { const fm = Math.max(...c.f); c.f = c.f.map((v, j) => v + knobs[5] * fm * Math.exp(-((((c.t[j] / c.t[c.t.length - 1]) - 0.08) / 0.05) ** 2))); }
+    const rr = rng(300 + i + hash(prop) % 89), eff = 0.84 + 0.13 * (hash(name + prop) % 1000) / 1000;   // delivered fraction of the propellant's Isp
+    const z = sizeFor(c, r, isp * eff), f = c.f.map(v => v * z.k);
+    const fl = z.flight, why = fl.maxg > r.maxg ? `${fl.maxg.toFixed(0)} g` : fl.railv < r.minRail ? `rail ${fl.railv.toFixed(0)} m/s` : '';
+    const peak = (3.4 + 2.6 * rr()) * (0.75 + 0.7 * pn), knPeak = 150 + 120 * rr(), fmax = Math.max(...f);
+    const D = Math.min(r.body - 10, 64 * Math.cbrt(z.I / 1800) * (0.9 + 0.2 * rr()));
+    return {
+      name, segs: segs.map(([type, inh]) => ({ type, inh })), curve: { t: c.t, f },
+      m: { err: z.mp, impulse: z.I, burn: c.t[c.t.length - 1] },
+      rocket: { mp: z.mp, I: z.I, flight: fl, ok: !why, why, cls: classOf(z.I) },
+      pressure: f.map(v => v / fmax * peak), kn: f.map(v => v / fmax * knPeak), peak,
+      D, throat: 0.22 + 0.1 * rr(), expansion: 4.5 + 3.5 * rr(),
+      lens: segs.map(([type]) => type === 'EndBurner' ? 1.4 + 0.8 * rr() : 1.2 + 1.1 * rr()),
+    };
+  });
+  res.sort((a, b) => (b.rocket.ok - a.rocket.ok) || a.rocket.mp - b.rocket.mp);
+  return { target: null, results: res, mode: 'rocket' };
+}
+
+// which stage of the matcher found a design (dummy, by family)
+const FOUND = name => name.includes('–') ? 'stack library, refined' :
+  name === 'Finocyl' || name === 'Star' ? 'whole-curve surrogate, simulated' : 'library screen, refined';
+
+// several propellants: each one searched, the best reported first
+function searchAll(st) {
+  const runs = [...st.props].map(prop => {
+    const s = st.mode === 'rocket' ? runRocket(st, prop) : runSearch({ ...st, prop });
+    s.mode = st.mode; s.prop = prop;
+    const b = s.results[0];
+    return { prop, s, score: st.mode === 'rocket' ? (b.rocket.ok ? b.rocket.mp : 1e9) : b.m.err };
+  });
+  runs.sort((a, b) => a.score - b.score);
+  return runs;
 }
 
 /* ---------------- grain ports and burnback contours ---------------- */
@@ -734,11 +852,26 @@ function placeTags() {
 
 /* ---------------- panels ---------------- */
 
-const state = { cls: 'K', tb: 2.0, profile: 'neutral', prop: 'KNSB', peak: false, kind: 'thrust', clock: 0.35, sel: 0, playing: false, home: true };
-let search = runSearch(state);
+const state = { cls: 'K', tb: 2.0, profile: 'neutral', prop: 'KNSB', props: new Set(['KNSB']), mode: 'curve',
+  rocket: { dry: 4, body: 98, cd: 0.45, rail: 3, apogee: 1000, maxg: 15, minRail: 15 },
+  peak: false, kind: 'thrust', clock: 0.35, sel: 0, playing: false, home: true };
+let search = runSearch(state), runs = [];
 
 $('classes').innerHTML = CLASSES.map(c => `<button data-v="${c}" class="${c === state.cls ? 'on' : ''}">${c}</button>`).join('');
-$('prop').innerHTML = Object.keys(PROPELLANTS).map(n => `<option${n === state.prop ? ' selected' : ''}>${n}</option>`).join('');
+function drawPlist() {
+  $('plist').innerHTML = Object.keys(PROPELLANTS).map(n => `<div class="pi ${state.props.has(n) ? 'on' : ''}" data-p="${n}"><div class="box"></div>${n}` +
+    `<span class="n">n ${PROPELLANTS[n][2].toFixed(2)}</span></div>`).join('');
+  const k = state.props.size; $('propCnt').textContent = k > 1 ? `${k} to compare` : '';
+}
+drawPlist();
+$('plist').addEventListener('click', e => {
+  const el = e.target.closest('.pi'); if (!el) return;
+  const n = el.dataset.p;
+  if (state.props.has(n)) { if (state.props.size > 1) state.props.delete(n); } else state.props.add(n);
+  if (state.home) { state.prop = [...state.props][0]; propInfo(); renderEquations(); }
+  drawPlist(); summaries();
+});
+const propTxt = () => { const a = [...state.props]; return a.length > 2 ? `${a[0]} +${a.length - 1}` : a.join(', '); };
 function propInfo() {
   const [rho, a, n] = PROPELLANTS[state.prop], ae = a.toExponential(3).split('e');
   kv('kvProp', [['Name', state.prop], ['Density ρ', `${rho} kg/m³`],
@@ -746,17 +879,31 @@ function propInfo() {
 }
 function kv(id, rows) { $(id).innerHTML = rows.map(([k, v]) => `<div>${k}</div><div>${v}</div>`).join(''); }
 function summaries() {
-  $('sumIn').textContent = `${state.cls} · ${state.profile} · ${state.tb.toFixed(2)} s · ${state.prop}`;
+  const r = state.rocket;
+  $('sumIn').textContent = state.mode === 'rocket' ? `${r.apogee} m · ≤${r.maxg} g · ${propTxt()}` :
+    `${state.cls} · ${state.profile} · ${state.tb.toFixed(2)} s · ${propTxt()}`;
   const d = search.results[state.sel];
-  $('sumOut').textContent = `${d.name} · ε ${d.m.err.toFixed(3)}`;
+  $('sumOut').textContent = search.mode === 'rocket' ? `${d.name} · ${d.rocket.mp.toFixed(2)} kg` : `${d.name} · ε ${d.m.err.toFixed(3)}`;
   if (state.home) drawHome();
 }
 
 // home screen: the target curve, redrawn as the inputs change
 function drawHome() {
-  const tg = targetCurve(state.cls, state.tb, state.profile), svg = $('homeChart');
+  const rocket = state.mode === 'rocket';
+  let tg, xl = 'time, s', yl = 'thrust, N', stats;
+  if (rocket) {
+    const r = state.rocket, isp = ISP([...state.props][0]), z = sizeFor(targetCurve('K', 1.6, 'neutral'), r, isp);
+    tg = { t: z.flight.t, f: z.flight.h }; yl = 'altitude, m';
+    stats = [['Impulse needed', z.I.toFixed(0), `N·s · ${classOf(z.I)}`], ['Propellant', z.mp.toFixed(2), 'kg'],
+      ['Max accel.', z.flight.maxg.toFixed(1), 'g'], ['Off the rail', z.flight.railv.toFixed(1), 'm/s']];
+    $('homeChart').previousElementSibling.textContent = 'Flight with a reference 1.6 s motor';
+  } else {
+    tg = targetCurve(state.cls, state.tb, state.profile);
+    $('homeChart').previousElementSibling.textContent = 'Target thrust curve';
+  }
+  const svg = $('homeChart');
   const W = svg.clientWidth || 700, H = 300, pad = { l: 52, r: 6, t: 8, b: 30 };
-  const fmax = Math.max(...tg.f), tmax = state.tb * 1.1;
+  const fmax = Math.max(...tg.f), tmax = tg.t[tg.t.length - 1] * (rocket ? 1.02 : 1.1);
   const nice = v => { const e = 10 ** Math.floor(Math.log10(v)), m = v / e; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * e; };
   const fs = nice(fmax / 3.5), ts = nice(tmax / 5), ytop = Math.ceil(fmax * 1.12 / fs) * fs;
   const X = t => pad.l + t / tmax * (W - pad.l - pad.r), Y = f => H - pad.b - f / ytop * (H - pad.t - pad.b);
@@ -765,18 +912,23 @@ function drawHome() {
     `<text x="${pad.l - 10}" y="${Y(f) + 3.5}" text-anchor="end" font-family="JetBrains Mono" font-size="10.5" fill="#687189">${f.toFixed(0)}</text>`;
   for (let t = 0; t <= tmax + 1e-9; t += ts) g += `<line x1="${X(t)}" x2="${X(t)}" y1="${pad.t}" y2="${H - pad.b}" stroke="rgba(200,212,235,${t ? .1 : .35})"/>` +
     `<text x="${X(t)}" y="${H - pad.b + 17}" text-anchor="middle" font-family="JetBrains Mono" font-size="10.5" fill="#687189">${t.toFixed(ts < 1 ? 1 : 0)}</text>`;
-  g += `<text x="${W - pad.r}" y="${H - 1}" text-anchor="end" font-family="JetBrains Mono" font-size="10.5" fill="#9ca5ba">time, s</text>` +
-       `<text x="${pad.l}" y="${pad.t - 14}" font-family="JetBrains Mono" font-size="10.5" fill="#9ca5ba">thrust, N</text>`;
+  g += `<text x="${W - pad.r}" y="${H - 1}" text-anchor="end" font-family="JetBrains Mono" font-size="10.5" fill="#9ca5ba">${xl}</text>` +
+       `<text x="${pad.l}" y="${pad.t - 14}" font-family="JetBrains Mono" font-size="10.5" fill="#9ca5ba">${yl}</text>`;
+  if (rocket) { const y = Y(state.rocket.apogee);
+    g += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y}" y2="${y}" stroke="#e7eaf1" stroke-opacity=".5" stroke-dasharray="4 4"/>` +
+         `<text x="${W - pad.r}" y="${y - 6}" text-anchor="end" font-family="JetBrains Mono" font-size="10.5" fill="#e7eaf1">target ${state.rocket.apogee} m</text>`; }
   const d = tg.t.map((t, i) => `${i ? 'L' : 'M'}${X(t).toFixed(1)},${Y(tg.f[i]).toFixed(1)}`).join('');
   g += `<path d="${d}L${X(tg.t[tg.t.length - 1])},${Y(0)}L${X(0)},${Y(0)}Z" fill="rgba(228,87,46,.12)"/>` +
        `<path d="${d}" fill="none" stroke="#e4572e" stroke-width="2"/>`;
   svg.innerHTML = g;
-  const I = trapz(tg.t, tg.f), lo = 40 * 2 ** CLASSES.indexOf(state.cls);
-  $('homeStats').innerHTML = [['Total impulse', I.toFixed(0), 'N·s'], ['Average thrust', (I / state.tb).toFixed(0), 'N'],
-    ['Peak thrust', fmax.toFixed(0), 'N'], [`${state.cls} class`, `${lo}–${2 * lo}`, 'N·s']]
-    .map(([k, v, u]) => `<div><span class="label">${k}</span><b>${v}<small>${u}</small></b></div>`).join('');
-  $('headline').textContent = 'New target';
-  $('headsub').textContent = `${state.cls} class · ${state.profile} · ${state.tb.toFixed(2)} s · ${state.prop}`;
+  if (!rocket) { const I = trapz(tg.t, tg.f), lo = 40 * 2 ** CLASSES.indexOf(state.cls);
+    stats = [['Total impulse', I.toFixed(0), 'N·s'], ['Average thrust', (I / state.tb).toFixed(0), 'N'],
+      ['Peak thrust', fmax.toFixed(0), 'N'], [`${state.cls} class`, `${lo}–${2 * lo}`, 'N·s']]; }
+  $('homeStats').innerHTML = stats.map(([k, v, u]) => `<div><span class="label">${k}</span><b>${v}<small>${u}</small></b></div>`).join('');
+  const r = state.rocket;
+  $('headline').textContent = rocket ? 'New rocket' : 'New target';
+  $('headsub').textContent = rocket ? `${r.dry} kg dry · Ø ${r.body} mm · Cd ${r.cd} · ${r.apogee} m apogee · ${propTxt()}` :
+    `${state.cls} class · ${state.profile} · ${state.tb.toFixed(2)} s · ${propTxt()}`;
 }
 function openSection(id) {
   document.querySelectorAll('.sec').forEach(x => x.classList.toggle('open', x.id === id));
@@ -795,17 +947,30 @@ function bindSeg(id, key, after) {
 }
 bindSeg('classes', 'cls', summaries); bindSeg('profile', 'profile', summaries); bindSeg('curveKind', 'kind', drawChart);
 $('tb').addEventListener('input', e => { state.tb = +e.target.value; $('tbv').textContent = state.tb.toFixed(2) + ' s'; summaries(); });
-$('prop').addEventListener('change', e => { state.prop = e.target.value; propInfo(); renderEquations(); summaries(); if (!state.home) buildMotor(search.results[state.sel]); });
+bindSeg('mode', 'mode', () => { document.body.classList.toggle('mode-rocket', state.mode === 'rocket'); renderEquations(); summaries(); });
+const RKEYS = { r_dry: 'dry', r_body: 'body', r_cd: 'cd', r_rail: 'rail', r_apo: 'apogee', r_g: 'maxg', r_v: 'minRail' };
+for (const [id, key] of Object.entries(RKEYS)) $(id).addEventListener('input', e => { const v = +e.target.value; if (v > 0) { state.rocket[key] = v; summaries(); } });
 $('peakSw').addEventListener('click', () => { state.peak = !state.peak; $('peakSw').classList.toggle('on', state.peak); renderEquations(); summaries(); });
 $('clock').addEventListener('input', e => { state.clock = +e.target.value; setPlaying(false); onClock(); });
 
-const LOG = () => [
-  `propellant ${state.prop}`,
-  'screening BATES · Finocyl · Hybrid · Star libraries',
-  'screening the stack library: 2 and 3 segments, end-burners',
-  'refining the best of each on the simulator',
-  'structural margins checked: case, bulkhead, bolts',
-];
+const LOG = () => {
+  const n = state.props.size, r = state.rocket;
+  if (state.mode === 'rocket') return [
+    `sizing ~29,000 library shapes to reach ${r.apogee} m`,
+    '1D flight for each: ISA drag, mass falling as impulse is delivered',
+    `dropping designs over ${r.maxg} g or under ${r.minRail} m/s off the rail`,
+    n > 1 ? `repeating for ${n} propellants` : `propellant ${[...state.props][0]}`,
+    'lightest propellant mass per grain type; structural margins checked',
+  ];
+  return [
+    n > 1 ? `screening ${n} propellant libraries: ${[...state.props].join(', ')}` : `propellant ${[...state.props][0]}`,
+    'screening BATES · Finocyl · Hybrid · Star libraries',
+    'whole-curve surrogate: 20,000 shapes per grain type, best 4 simulated',
+    'screening the stack library: 2 and 3 segments, end-burners',
+    n > 1 ? `full search for the best ${Math.min(2, n)} propellants` : 'refining the best of each on the simulator',
+    'structural margins checked: case, bulkhead, bolts',
+  ];
+};
 function spanOf(d) {          // exploded length of a design, in drawing units before scaling
   return 0.28 + d.lens.reduce((a, l) => a + 1.1 * l, 0) + 1.95 + 1.25 * 0.85 * (d.segs.length + 1);
 }
@@ -816,11 +981,14 @@ $('run').addEventListener('click', async () => {
   for (let i = 0; i < lines.length; i++) {
     $('log').textContent = $('homeLog').textContent = '› ' + lines[i]; $('runText').textContent = 'Searching…';
     $('bar').style.width = `${100 * (i + 1) / lines.length}%`;
-    await new Promise(r => setTimeout(r, 380));
+    await new Promise(r => setTimeout(r, 360));
   }
-  search = runSearch(state); state.sel = 0;
-  $('log').textContent = `› ${search.results.length} designs ranked`;
-  $('runText').textContent = 'Search all grains and stacks'; $('bar').style.width = '0';
+  runs = searchAll(state); search = runs[0].s; state.prop = runs[0].prop; state.sel = 0;
+  if (state.kind === 'alt' && search.mode !== 'rocket') state.kind = 'thrust';
+  [...$('curveKind').children].forEach(x => x.classList.toggle('on', x.dataset.v === state.kind));
+  propInfo(); renderEquations();
+  $('log').textContent = `› ${search.results.length} designs ranked` + (runs.length > 1 ? `, best propellant ${runs[0].prop}` : '');
+  $('runText').textContent = 'Search grains and stacks'; $('bar').style.width = '0';
   $('run').disabled = false; $('homeLog').textContent = '';
   const first = state.home;
   state.home = false; document.body.classList.remove('home');
@@ -835,27 +1003,50 @@ function render(rebuildList) {
   Dref = Math.max(...search.results.map(r => r.D));
   camDist = CAM_HOME.length() * Math.max(1, Math.max(...search.results.map(r => spanOf(r) * r.D / Dref)) / 11);
   $('headline').textContent = d.name;
-  $('headsub').textContent = `${state.cls}-class target · ${state.prop} · ε ${d.m.err.toFixed(3)}`;
-  $('rankLabel').textContent = state.sel === 0 ? 'Best match' : `Rank ${state.sel + 1} of ${search.results.length}`;
+  const rk = search.mode === 'rocket', R0 = d.rocket;
+  $('headsub').textContent = rk ? `${state.rocket.apogee} m apogee · ${state.prop} · ${R0.mp.toFixed(2)} kg propellant · ${R0.cls} class` :
+    `${state.cls}-class target · ${state.prop} · ε ${d.m.err.toFixed(3)}`;
+  $('rankLabel').textContent = state.sel === 0 ? (rk ? 'Lightest motor within the limits' : 'Best match') : `Rank ${state.sel + 1} of ${search.results.length}`;
   $('title').textContent = d.name;
   const inh = d.segs.filter(s => s.inh).length;
   $('subtitle').textContent = `${d.segs.length > 1 ? d.segs.length + ' segments, head end first' : 'single grain'}` +
     `${inh ? ` · ${inh} inhibited` : ''} · Ø ${d.D.toFixed(1)} mm`;
-  $('sErr').innerHTML = d.m.err.toFixed(3);
-  $('sImp').innerHTML = `${d.m.impulse.toFixed(0)}<small>N·s</small>`;
-  $('sP').innerHTML = `${d.peak.toFixed(2)}<small>MPa</small>`;
+  if (rk) {
+    $('sL1').textContent = 'Propellant'; $('sErr').innerHTML = `${R0.mp.toFixed(2)}<small>kg</small>`;
+    $('sL2').textContent = 'Impulse'; $('sImp').innerHTML = `${R0.I.toFixed(0)}<small>N·s ${R0.cls}</small>`;
+    $('sL3').textContent = 'Max accel.'; $('sP').innerHTML = `${R0.flight.maxg.toFixed(1)}<small>g</small>`;
+  } else {
+    $('sL1').textContent = 'Match error'; $('sErr').innerHTML = d.m.err.toFixed(3);
+    $('sL2').textContent = 'Impulse'; $('sImp').innerHTML = `${d.m.impulse.toFixed(0)}<small>N·s</small>`;
+    $('sL3').innerHTML = 'Peak P<sub>c</sub>'; $('sP').innerHTML = `${d.peak.toFixed(2)}<small>MPa</small>`;
+  }
+  $('cmpWrap').style.display = runs.length > 1 ? '' : 'none';
+  $('cmp').innerHTML = runs.map(u => `<div class="item ${u.prop === state.prop ? 'on' : ''}" data-p="${u.prop}"><span class="name">${u.prop}</span>` +
+    `<span class="e">${u.s.results[0].name}</span><span class="d">${rk ? (u.score < 1e8 ? u.score.toFixed(2) + ' kg' : 'none') : 'ε ' + u.score.toFixed(3)}</span></div>`).join('');
+  [...$('cmp').children].forEach(el => el.onclick = () => {
+    const u = runs.find(x => x.prop === el.dataset.p); search = u.s; state.prop = u.prop; state.sel = 0;
+    propInfo(); renderEquations(); render(false);
+  });
+  $('listLabel').textContent = rk ? 'Lightest per grain type' : 'All designs, ranked';
   const L = 'ABCDEFGH';
   $('list').innerHTML = search.results.map((r, i) =>
     `<div class="item ${i === state.sel ? 'on' : ''} ${rebuildList ? '' : 'in'}" data-i="${i}"><span class="k">${L[i]}</span>` +
-    `<span class="name">${r.name}</span><span class="e">ε ${r.m.err.toFixed(3)}</span><span class="d">Ø ${r.D.toFixed(0)}</span></div>`).join('');
+    `<span class="name">${r.name}</span><span class="e">${rk ? (r.rocket.ok ? r.rocket.mp.toFixed(2) + ' kg' : '✕ ' + r.rocket.why) : 'ε ' + r.m.err.toFixed(3)}</span>` +
+    `<span class="d">Ø ${r.D.toFixed(0)}</span></div>`).join('');
   if (rebuildList) [...$('list').children].forEach((el, i) => setTimeout(() => el.classList.add('in'), 60 + i * 50));
   [...$('list').children].forEach(el => el.onclick = () => { state.sel = +el.dataset.i; render(false); });
   kv('kvDesign', [['Grain diameter', `${d.D.toFixed(1)} mm`], ['Throat', `${(d.throat * d.D).toFixed(1)} mm`],
     ['Expansion ratio', d.expansion.toFixed(2)],
     ...d.segs.map((sg, i) => [`Segment ${i + 1} · ${SEG_NAME[sg.type]}`,
       `${(d.lens[i] * 1.1 / 2 * d.D).toFixed(0)} mm${sg.inh ? ` · ${sg.inh === 2 ? 'both ends' : 'head end'} inhibited` : ''}`]),
-    ['Peak chamber pressure', `${d.peak.toFixed(2)} MPa`], ['Peak Kn', Math.max(...d.kn).toFixed(0)]]);
-  kv('kvMatch', [['Match error ε', d.m.err.toFixed(4)], ['nRMSE', d.m.nrmse.toFixed(4)],
+    ['Peak chamber pressure', `${d.peak.toFixed(2)} MPa`], ['Peak Kn', Math.max(...d.kn).toFixed(0)],
+    ['Found by', rk ? 'library shape sized by bisection' : FOUND(d.name)]]);
+  $('kvMatchLabel').textContent = rk ? 'Flight' : 'Match';
+  if (rk) kv('kvMatch', [['Apogee', `${R0.flight.apogee.toFixed(0)} m`], ['Max acceleration', `${R0.flight.maxg.toFixed(1)} g (limit ${state.rocket.maxg})`],
+    ['Rail exit speed', `${R0.flight.railv.toFixed(1)} m/s (min ${state.rocket.minRail})`], ['Total impulse', `${R0.I.toFixed(0)} N·s · ${R0.cls} class`],
+    ['Burn time', `${d.m.burn.toFixed(2)} s`], ['Propellant mass', `${R0.mp.toFixed(3)} kg`],
+    ['Liftoff mass', `${(state.rocket.dry + 1.8 * R0.mp).toFixed(2)} kg`], ['Delivered specific impulse', `${(R0.I / R0.mp / 9.81).toFixed(0)} s`]]);
+  else kv('kvMatch', [['Match error ε', d.m.err.toFixed(4)], ['nRMSE', d.m.nrmse.toFixed(4)],
     ['Impulse error', `${(100 * d.m.ie).toFixed(2)}%`], ['Burn time error', `${(100 * d.m.be).toFixed(2)}%`],
     ['Peak thrust error', `${(100 * d.m.pe).toFixed(2)}%${state.peak ? '' : ' (not scored)'}`],
     ['Total impulse', `${d.m.impulse.toFixed(0)} N·s`], ['Burn time', `${d.m.burn.toFixed(2)} s`]]);
@@ -873,9 +1064,10 @@ function onClock() {
 function drawChart() {
   const svg = $('chart'), W = svg.clientWidth || 320, H = 96, pad = { l: 4, r: 4, t: 8, b: 16 };
   const d = search.results[state.sel], tg = search.target;
+  if (state.kind === 'alt' && d.rocket) return drawFlight(svg, W, H, pad, d);
   const ys = state.kind === 'thrust' ? d.curve.f : state.kind === 'pressure' ? d.pressure : d.kn;
-  const tmax = Math.max(tg.t[tg.t.length - 1], d.curve.t[d.curve.t.length - 1]);
-  const ymax = Math.max(...ys, state.kind === 'thrust' ? Math.max(...tg.f) : 0) * 1.12;
+  const tmax = Math.max(tg ? tg.t[tg.t.length - 1] : 0, d.curve.t[d.curve.t.length - 1]);
+  const ymax = Math.max(...ys, state.kind === 'thrust' && tg ? Math.max(...tg.f) : 0) * 1.12;
   const X = t => pad.l + t / tmax * (W - pad.l - pad.r), Y = y => H - pad.b - y / ymax * (H - pad.t - pad.b);
   const path = (t, y) => t.map((v, i) => `${i ? 'L' : 'M'}${X(v).toFixed(1)},${Y(y[i]).toFixed(1)}`).join('');
   let s = '';
@@ -886,7 +1078,7 @@ function drawChart() {
   const cut = d.curve.t.findIndex(v => v > tc), ci = cut < 0 ? n : Math.max(1, cut);
   const burned = d.curve.t.slice(0, ci), by = ys.slice(0, ci);
   if (burned.length > 1) s += `<path d="${path(burned, by)}L${X(burned[burned.length - 1])},${Y(0)}L${X(0)},${Y(0)}Z" fill="rgba(228,87,46,.18)"/>`;
-  if (state.kind === 'thrust') s += `<path d="${path(tg.t, tg.f)}" fill="none" stroke="#9ca5ba" stroke-width="1.2" stroke-dasharray="3 3"/>`;
+  if (state.kind === 'thrust' && tg) s += `<path d="${path(tg.t, tg.f)}" fill="none" stroke="#9ca5ba" stroke-width="1.2" stroke-dasharray="3 3"/>`;
   s += `<path d="${path(d.curve.t, ys)}" fill="none" stroke="#e4572e" stroke-width="1.7"/>`;
   if (state.kind === 'thrust' && state.peak) {
     const i = ys.indexOf(Math.max(...ys));
@@ -899,10 +1091,31 @@ function drawChart() {
   $('clockv').textContent = `${tc.toFixed(2)} s`;
 }
 
+function drawFlight(svg, W, H, pad, d) {
+  const f = d.rocket.flight, tmax = f.t[f.t.length - 1], ymax = Math.max(f.apogee, state.rocket.apogee) * 1.15;
+  const X = t => pad.l + t / tmax * (W - pad.l - pad.r), Y = y => H - pad.b - y / ymax * (H - pad.t - pad.b);
+  let s = '';
+  for (let k = 0; k <= 4; k++) { const x = X(tmax * k / 4); s += `<line x1="${x}" x2="${x}" y1="${pad.t}" y2="${H - pad.b}" stroke="rgba(200,212,235,.1)"/>` +
+    `<text x="${x}" y="${H - 3}" font-family="JetBrains Mono" font-size="9" fill="#687189" text-anchor="${k === 0 ? 'start' : k === 4 ? 'end' : 'middle'}">${(tmax * k / 4).toFixed(0)}s</text>`; }
+  const ya = Y(state.rocket.apogee);
+  s += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${ya}" y2="${ya}" stroke="#9ca5ba" stroke-dasharray="3 3"/>`;
+  const p = f.t.map((t, i) => `${i ? 'L' : 'M'}${X(t).toFixed(1)},${Y(f.h[i]).toFixed(1)}`).join('');
+  s += `<path d="${p}L${X(tmax)},${Y(0)}L${X(0)},${Y(0)}Z" fill="rgba(228,87,46,.12)"/><path d="${p}" fill="none" stroke="#e4572e" stroke-width="1.7"/>` +
+       `<text x="${W - pad.r}" y="${ya - 4}" text-anchor="end" font-family="JetBrains Mono" font-size="9" fill="#9ca5ba">${f.apogee.toFixed(0)} m</text>`;
+  svg.innerHTML = s;
+  $('clockv').textContent = `${(state.clock * d.m.burn).toFixed(2)} s`;
+}
+
 function renderEquations() {
   const peak = state.peak ? String.raw` + \tfrac12\left|\tfrac{\Delta F_{\max}}{F_{\max}}\right|` : '';
-  katex.render(String.raw`\varepsilon = \mathrm{nRMSE} + \tfrac12\left|\tfrac{\Delta I_t}{I_t}\right| + \tfrac12\left|\tfrac{\Delta t_b}{t_b}\right|` + peak, $('eq1'));
-  katex.render(String.raw`\mathrm{nRMSE} = \tfrac{1}{\bar F}\sqrt{\tfrac{1}{T}\textstyle\int_0^T (F - F^{*})^2\,dt}`, $('eq2'));
+  if (state.mode === 'rocket') {
+    katex.render(String.raw`m\,\dot v = F - \tfrac12\rho(h)\,v^2 C_D A - m g, \quad \rho = \rho_0 e^{-h/H}`, $('eq1'));
+    katex.render(String.raw`m = m_{dry} + m_{hw} + m_p\!\left(1 - \tfrac{I(t)}{I_t}\right), \quad m_p = \tfrac{I_t}{I_{sp}\,g_0}`, $('eq2'));
+  } else {
+    katex.render(String.raw`\varepsilon = \mathrm{nRMSE} + \tfrac12\left|\tfrac{\Delta I_t}{I_t}\right| + \tfrac12\left|\tfrac{\Delta t_b}{t_b}\right|` + peak, $('eq1'));
+    katex.render(String.raw`\mathrm{nRMSE} = \tfrac{1}{\bar F}\sqrt{\tfrac{1}{T}\textstyle\int_0^T (F - F^{*})^2\,dt}`, $('eq2'));
+  }
+  katex.render(state.props.size > 1 ? String.raw`\text{best propellant} = \arg\min_{p}\ ${state.mode === 'rocket' ? 'm_p' : '\\varepsilon'}(p)` : String.raw`\,`, $('eq4'));
   const [, a, n] = PROPELLANTS[state.prop], ae = a.toExponential(2).split('e');
   katex.render(String.raw`\dot r = ${ae[0]}\!\times\!10^{${+ae[1]}}\,P_c^{\,${n.toFixed(3)}}, \quad K_n = \tfrac{A_b}{A_t}, \quad F = C_F P_c A_t`, $('eq3'));
 }
