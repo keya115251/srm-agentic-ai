@@ -79,6 +79,7 @@ import design_agent.stacks as stacks
 from design_agent.curve_matching import PEAK_WEIGHT_ENV, describe_match, thrust_match
 from simulator_bridge.motor_class import (DIAMETER_WINDOW, add_class_args, class_of,
                                           diameter_window_from_args)
+from simulator_bridge.propellants import add_propellant_arg, apply_propellant_arg, library_dir
 from simulator_bridge.provenance import current_propellant, sweep_propellant
 from simulator_bridge.scaling import clip_scale, scale_for_impulse, scale_params
 from structural_tools.casing import add_structural_args, case_spec_from_args, check_structure
@@ -160,12 +161,14 @@ def read_target(path):
 
 
 def load_library(grain_name: str) -> list:
-    """Shallow copies of the cached library entries, so scoring can add keys."""
-    return [dict(e) for e in _load_library(grain_name)]
+    """Shallow copies of the cached library entries, so scoring can add keys.
+    The library is the active propellant's, or KNSB's if it has none (its
+    best designs are then re-simulated with the active propellant)."""
+    return [dict(e) for e in _load_library(grain_name, current_propellant())]
 
 
 @functools.lru_cache(maxsize=None)
-def _load_library(grain_name: str) -> tuple:
+def _load_library(grain_name: str, propellant: str) -> tuple:
     """Every successful LHS simulation for a grain (training and holdout
     files), as dicts with params, scalar outputs, alerts, the full curve and
     the propellant it was simulated with."""
@@ -173,7 +176,9 @@ def _load_library(grain_name: str) -> tuple:
     param_names = list(grain.decode(np.mean(grain.bounds, axis=1)))
     entries = []
     for suffix in ('', '_holdout'):
-        stem = os.path.join(RAW_DIR, f'{grain_name.lower()}_sweep_lhs{suffix}')
+        stem = os.path.join(library_dir(), f'{grain_name.lower()}_sweep_lhs{suffix}')
+        if not os.path.exists(stem + '.csv'):  # no library for this propellant yet
+            stem = os.path.join(RAW_DIR, f'{grain_name.lower()}_sweep_lhs{suffix}')
         if not os.path.exists(stem + '.csv'):
             continue
         propellant = sweep_propellant(stem + '.csv')
@@ -279,12 +284,18 @@ def screen(grain_name, target_time, target_thrust, max_pressure, case_spec,
     return ranked
 
 
-STACK_LIBRARY = os.path.join(RAW_DIR, 'stack_library.jsonl')
+def load_stack_library(path: str = None) -> dict:
+    """{layout name: [library-style entries]} from the active propellant's
+    stack library (KNSB's if it has none), or {}."""
+    if path is None:
+        path = os.path.join(library_dir(), 'stack_library.jsonl')
+        if not os.path.exists(path):
+            path = os.path.join(RAW_DIR, 'stack_library.jsonl')
+    return _load_stack_library(path)
 
 
-@functools.lru_cache(maxsize=1)
-def load_stack_library(path: str = STACK_LIBRARY) -> dict:
-    """{layout name: [library-style entries]} from the stack library, or {}."""
+@functools.lru_cache(maxsize=4)
+def _load_stack_library(path: str) -> dict:
     if not os.path.exists(path):
         return {}
     propellant = sweep_propellant(path)
@@ -430,13 +441,15 @@ def build_parser(target_required: bool = True) -> argparse.ArgumentParser:
                         help='weight of |peak thrust error| in the score (default 0)')
     add_structural_args(parser)
     add_class_args(parser)
+    add_propellant_arg(parser)
     stacks.add_envelope_args(parser)
     return parser
 
 
 def prepare(args):
     """(case_spec, spaces) for parsed args; sets args.diameter_window."""
-    if args.peak_weight is not None:  # before any worker process starts
+    apply_propellant_arg(args)  # before any worker process starts
+    if args.peak_weight is not None:
         os.environ[PEAK_WEIGHT_ENV] = str(args.peak_weight)
     case_spec = case_spec_from_args(args)
     args.diameter_window = diameter_window_from_args(args)

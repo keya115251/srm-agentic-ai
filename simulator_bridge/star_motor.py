@@ -19,7 +19,8 @@ import motorlib.motor
 import motorlib.grains
 import motorlib.propellant
 
-from simulator_bridge.common import DEFAULT_PROPELLANT, INHIBITED_ENDS, motor_config_for
+from simulator_bridge.propellants import active_propellant
+from simulator_bridge.common import INHIBITED_ENDS, motor_config_for
 
 
 class StarParams(TypedDict):
@@ -85,7 +86,7 @@ def run_star_sim(params: StarParams, propellant_props: dict = None,
     })
 
     motor.propellant = motorlib.propellant.Propellant()
-    motor.propellant.setProperties(propellant_props or DEFAULT_PROPELLANT)
+    motor.propellant.setProperties(propellant_props or active_propellant())
 
     # Same fix as bates_motor.py: without this, config thresholds default to
     # 0 and every simulation trips every alert regardless of geometry.

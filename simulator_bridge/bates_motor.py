@@ -13,7 +13,8 @@ import motorlib.motor
 import motorlib.grains
 import motorlib.propellant
 
-from simulator_bridge.common import DEFAULT_PROPELLANT, INHIBITED_ENDS, motor_config_for
+from simulator_bridge.propellants import active_propellant
+from simulator_bridge.common import INHIBITED_ENDS, motor_config_for
 
 
 class BatesParams(TypedDict):
@@ -79,7 +80,7 @@ def run_bates_sim(params: BatesParams, propellant_props: dict = None,
     })
 
     motor.propellant = motorlib.propellant.Propellant()
-    motor.propellant.setProperties(propellant_props or DEFAULT_PROPELLANT)
+    motor.propellant.setProperties(propellant_props or active_propellant())
 
     # Without this, config thresholds default to 0 (their FloatProperty
     # minimum) and every simulation trips every alert regardless of geometry.

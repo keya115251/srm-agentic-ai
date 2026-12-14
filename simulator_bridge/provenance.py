@@ -13,13 +13,14 @@ import json
 import os
 import warnings
 
-from simulator_bridge.common import DEFAULT_PROPELLANT
 
 LEGACY_PROPELLANT = 'KNSU'
 
 
 def current_propellant() -> str:
-    return DEFAULT_PROPELLANT['name']
+    """The simulator's propellant now (simulator_bridge/propellants.py)."""
+    from simulator_bridge.propellants import active_name
+    return active_name()
 
 
 def meta_path(csv_path: str) -> str:

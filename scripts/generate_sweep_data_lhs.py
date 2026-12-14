@@ -49,6 +49,7 @@ from scipy.stats import qmc
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from design_agent.search_multigrain import GRAINS, SPACE_VERSION
+from simulator_bridge.propellants import add_propellant_arg, apply_propellant_arg, library_dir
 from simulator_bridge.provenance import current_propellant, read_sweep_meta, write_sweep_meta
 from structural_tools.casing import check_structure
 
@@ -154,16 +155,19 @@ def main():
     parser.add_argument('--seed', type=int, default=42)
     parser.add_argument('--workers', type=int, default=max(1, (os.cpu_count() or 2) - 2))
     parser.add_argument('--out', default=None,
-                        help='CSV path (default data/raw/<grain>_sweep_lhs.csv); the '
+                        help='CSV path (default <propellant library dir>/<grain>_sweep_lhs.csv; '
+                             'data/raw for KNSB); the '
                              'curves go next to it with a _curves.jsonl suffix')
     parser.add_argument('--restart', action='store_true',
                         help='discard an unfinished sweep at --out and start over (by default '
                              'an unfinished sweep with the same grain, n, seed and propellant '
                              'is resumed where it stopped)')
+    add_propellant_arg(parser)
     args = parser.parse_args()
+    apply_propellant_arg(args)
 
     grain_name = GRAIN_NAMES[args.grain]
-    out = args.out or os.path.join(RAW_DIR, f'{args.grain}_sweep_lhs.csv')
+    out = args.out or os.path.join(library_dir(), f'{args.grain}_sweep_lhs.csv')
     stem = os.path.splitext(out)[0]
     curves_out, progress_out = stem + '_curves.jsonl', stem + '_progress.json'
     os.makedirs(os.path.dirname(out), exist_ok=True)

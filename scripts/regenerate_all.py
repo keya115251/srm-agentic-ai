@@ -86,12 +86,26 @@ def main():
     parser.add_argument('--stack-n', type=int, default=150,
                         help='shapes per stack layout in the stack library (0 = skip it)')
     parser.add_argument('--skip-training', action='store_true')
+    parser.add_argument('--propellant', default=None,
+                        help='build this propellant\'s design library (default KNSB). Only '
+                             'KNSB\'s sweeps train the surrogates; for any other propellant '
+                             'the sweeps and stack library are built and training is skipped')
     args = parser.parse_args()
+    global RAW
+    sys.path.insert(0, ROOT)
+    from simulator_bridge.propellants import DEFAULT, library_dir, set_propellant
+    if args.propellant:
+        prop = set_propellant(args.propellant)  # inherited by every subprocess
+        RAW = library_dir(prop)
+        if prop != DEFAULT:
+            args.skip_training = True
+        log(f"=== Propellant {prop}: library in {os.path.relpath(RAW, ROOT)} ===")
     os.makedirs(RAW, exist_ok=True)
     py, gen = sys.executable, os.path.join(ROOT, 'scripts', 'generate_sweep_data_lhs.py')
     sys.path.insert(0, ROOT)
     from scripts.generate_sweep_data_lhs import GRAIN_NAMES, sweep_spec
-    from scripts.generate_stack_library import DEFAULT_OUT as STACK_OUT, library_spec
+    from scripts.generate_stack_library import library_spec
+    STACK_OUT = os.path.join(RAW, 'stack_library.jsonl')
 
     log(f"=== Regenerating sweeps for {', '.join(args.grains)} ===")
     for grain in args.grains:
@@ -104,7 +118,7 @@ def main():
     if args.stack_n > 0:
         archive_if_outdated(STACK_OUT, library_spec(args.stack_n, [1, 2, 3], 7))
         run([py, os.path.join(ROOT, 'scripts', 'generate_stack_library.py'),
-             '--n', str(args.stack_n), '--workers', str(args.workers)])
+             '--n', str(args.stack_n), '--workers', str(args.workers), '--out', STACK_OUT])
 
     if args.skip_training:
         return

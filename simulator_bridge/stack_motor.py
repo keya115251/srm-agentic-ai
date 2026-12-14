@@ -37,7 +37,8 @@ import motorlib.grains
 import motorlib.motor
 import motorlib.propellant
 
-from simulator_bridge.common import DEFAULT_PROPELLANT, INHIBITED_ENDS, motor_config_for
+from simulator_bridge.propellants import active_propellant
+from simulator_bridge.common import INHIBITED_ENDS, motor_config_for
 
 # Segment type -> (motorlib grain type name, the segment keys it needs).
 SEGMENT_TYPES = {
@@ -120,7 +121,7 @@ def run_stack_sim(params: dict, propellant_props: dict = None,
     })
 
     motor.propellant = motorlib.propellant.Propellant()
-    motor.propellant.setProperties(propellant_props or DEFAULT_PROPELLANT)
+    motor.propellant.setProperties(propellant_props or active_propellant())
     # Without this, config thresholds default to 0 and every simulation
     # trips every alert regardless of geometry (see common.py).
     motor.config.setProperties(motor_config_for(params['diameter']))

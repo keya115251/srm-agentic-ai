@@ -178,6 +178,15 @@ test/                Unit tests
       segment of a stack (e.g. EndBurner-BATES for boost-sustain). openMotor cannot put
       one behind another grain. Layouts with one get throat/D down to 0.04. The long-burn
       benchmark motors (F16, G11, K62, 6 to 23 s) went from scores of 0.9-1.7 to 0.26-0.36.
+- [x] Propellant choice (`simulator_bridge/propellants.py`) - `--propellant` on the matcher,
+      sweeps, stack library, `regenerate_all.py` and the benchmark: KNSB (default), KNSU,
+      and openMotor's built-in KNDX and 17 MIT/RCS APCP formulations, read from openMotor's
+      own library. Each propellant has its own design library (`data/raw/propellants/<name>`,
+      built with `regenerate_all.py --propellant X`); without one the matcher re-simulates
+      the best KNSB designs with the chosen propellant. A propellant is an input (what the
+      team can make), not a search variable. More refinement does not help on L851 (5 starts
+      x 100 sims: 0.058 -> 0.056): KNSB's near-zero pressure exponent between 0.8 and 3.8 MPa
+      flattens curves, so progressive APCP curves need an APCP library.
 - [x] Optional peak-thrust term in the match score (`--peak-weight`, default 0). Tried at
       0.5 on the benchmark: median peak error 4.4% -> 1.2%, but the standard score got
       worse (median 0.073 -> 0.081), and on K950 the matcher met the peak at 1.2 s instead

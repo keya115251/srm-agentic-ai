@@ -29,11 +29,16 @@ from multiprocessing import Pool
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import design_agent.stacks as stacks
+from simulator_bridge.propellants import add_propellant_arg, apply_propellant_arg, library_dir
 from simulator_bridge.provenance import current_propellant, read_sweep_meta, write_sweep_meta
 
 RAW_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                        'data', 'raw')
-DEFAULT_OUT = os.path.join(RAW_DIR, 'stack_library.jsonl')
+DEFAULT_OUT = os.path.join(RAW_DIR, 'stack_library.jsonl')  # KNSB's
+
+
+def default_out() -> str:
+    return os.path.join(library_dir(), 'stack_library.jsonl')
 # Shapes are simulated at the single-grain sweeps' sizes.
 LIBRARY_DIAMETER = (0.06, 0.10)
 
@@ -92,9 +97,13 @@ def main():
     parser.add_argument('--segments', nargs='+', type=int, default=[1, 2, 3])
     parser.add_argument('--seed', type=int, default=7)
     parser.add_argument('--workers', type=int, default=max(1, (os.cpu_count() or 2) - 2))
-    parser.add_argument('--out', default=DEFAULT_OUT)
+    parser.add_argument('--out', default=None,
+                        help='default: <propellant library dir>/stack_library.jsonl')
     parser.add_argument('--restart', action='store_true')
+    add_propellant_arg(parser)
     args = parser.parse_args()
+    apply_propellant_arg(args)
+    args.out = args.out or default_out()
 
     layouts = stacks.default_layouts(tuple(args.segments))
     spec = library_spec(args.n, args.segments, args.seed)

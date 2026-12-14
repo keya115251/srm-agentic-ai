@@ -109,3 +109,19 @@ def test_end_burner_burns_neutrally():
     t, f = np.array(s['time']), np.array(s['thrust'])
     mid = f[(t > 0.2 * t[-1]) & (t < 0.8 * t[-1])]
     assert s['burn_time'] > 10 and mid.std() / mid.mean() < 0.05
+
+
+def test_propellant_choice(monkeypatch):
+    from simulator_bridge import propellants as pr
+    from simulator_bridge.bates_motor import run_bates_sim
+    names = pr.propellants()
+    assert {'KNSB', 'KNSU', 'KNDX', 'RCS-Blue-Thunder'} <= set(names)
+    assert pr.resolve('blue thunder') == 'RCS-Blue-Thunder'
+    assert all(p['tabs'][0]['minPressure'] == 0 for p in names.values())
+    base = {'diameter': 0.05, 'length': 0.1, 'coreDiameter': 0.02, 'throat': 0.012,
+            'exit': 0.025}
+    knsb = run_bates_sim(base)['total_impulse']
+    monkeypatch.setenv(pr.ENV, 'RCS-Blue-Thunder')
+    assert pr.library_dir().endswith('RCS-Blue-Thunder')
+    apcp = run_bates_sim(base)['total_impulse']
+    assert apcp > 1.3 * knsb  # APCP's higher specific impulse
