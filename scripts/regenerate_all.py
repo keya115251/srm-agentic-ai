@@ -102,7 +102,7 @@ def main():
                  '--workers', str(args.workers), '--out', out])
 
     if args.stack_n > 0:
-        archive_if_outdated(STACK_OUT, library_spec(args.stack_n, [2, 3], 7))
+        archive_if_outdated(STACK_OUT, library_spec(args.stack_n, [1, 2, 3], 7))
         run([py, os.path.join(ROOT, 'scripts', 'generate_stack_library.py'),
              '--n', str(args.stack_n), '--workers', str(args.workers)])
 

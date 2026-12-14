@@ -44,6 +44,10 @@ SEGMENT_TYPES = {
     'BATES': ('BATES', ('length', 'coreDiameter')),
     'Finocyl': ('Finocyl', ('length', 'coreDiameter', 'numFins', 'finWidth', 'finLength')),
     'Star': ('Star Grain', ('length', 'numPoints', 'pointLength', 'pointWidth')),
+    # A solid cylinder burning only on its aft face: constant burning area, so
+    # long, flat (neutral) burns. It has no port, so it must be the head-end
+    # segment; motorlib cannot simulate one with grains ahead of it.
+    'EndBurner': ('End Burner', ('length',)),
 }
 
 
@@ -98,6 +102,8 @@ def run_stack_sim(params: dict, propellant_props: dict = None,
     non-eroding, zero-length throat); see bates_motor.run_bates_sim()."""
     if not params.get('segments'):
         raise ValueError('a stack needs at least one segment')
+    if any(s['type'] == 'EndBurner' for s in params['segments'][1:]):
+        raise ValueError('an EndBurner segment can only be the head-end (first) segment')
     motor = motorlib.motor.Motor()
     for segment in params['segments']:
         motor.grains.append(build_grain(segment, params['diameter'], inverted_fins))

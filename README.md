@@ -171,8 +171,15 @@ test/                Unit tests
       impulse percentile of each class's solid motors), plus K950. Every target goes through
       the matcher with the same settings. Before stacks and end inhibition: median score
       0.080, 90th percentile 0.989. After: median 0.073, 90th percentile 0.680; 14 targets
-      better, 3 slightly worse (`docs/benchmark/`). The three long-burn end-burners (F16,
-      G11, K62, 6 to 23 s) are far off: no grain type here burns only on its end face.
+      better, 3 slightly worse (`docs/benchmark/`). Adding end burners (below): median
+      0.073, mean 0.110, 90th percentile 0.238, worst 0.356.
+- [x] End burners - a solid cylinder burning only on its aft face (long, neutral burns),
+      as a grain type of its own (the lone 'EndBurner' stack layout) or as the head-end
+      segment of a stack (e.g. EndBurner-BATES for boost-sustain). openMotor cannot put
+      one behind another grain. Layouts with one get throat/D down to 0.04. The long-burn
+      benchmark motors (F16, G11, K62, 6 to 23 s) went from scores of 0.9-1.7 to 0.26-0.36.
+- [x] Optional peak-thrust term in the match score (`--peak-weight`, default 0), for
+      targets with a short ignition spike that the time-averaged nRMSE barely weighs.
 - [ ] Cross-check against mech team's exact G109/G104 parameters - still needed to confirm
       the wrapper's outputs match their known OpenMotor GUI results (~115.04 Ns / ~110.01 Ns).
 

@@ -10,6 +10,9 @@ optimizer vector holds the shared dimensions and then each segment's own:
     BATES:    L/D, core fraction of diameter
     Finocyl:  L/D, core fraction, numFins, fin length and width fractions
     Star:     L/D, numPoints, point length and width fractions
+    EndBurner: L/D (head end only; burns on its aft face, no ends to inhibit)
+
+BATES, Finocyl and Star segments also have a number of inhibited ends.
 
 The fractions and their bounds are the single-grain generators' own
 (scripts/generate_sweep_data_*.py), so a segment covers the same geometry
@@ -59,6 +62,10 @@ class StackEnvelope:
     max_total_l_d: float = 10.0
     throat_frac: Tuple[float, float] = (0.10, 0.37)
     exit_ratio: Tuple[float, float] = (1.2, 3.5)
+    # An end burner burns only its cross-section, so it needs a much smaller
+    # throat for the same pressure: layouts with one use this lower bound.
+    end_burner_throat_min: float = 0.04
+    end_burner_l_d: Tuple[float, float] = (0.5, 6.0)
 
 
 DEFAULT_ENVELOPE = StackEnvelope()
@@ -69,8 +76,10 @@ def _int_bounds(b):
 
 
 def segment_dims(seg_type: str, env: StackEnvelope) -> List[Tuple[str, Tuple[float, float]]]:
-    """The segment's own dimensions; the last is always its number of
-    inhibited ends (0-2)."""
+    """The segment's own dimensions; for every type but EndBurner the last
+    is its number of inhibited ends (0-2)."""
+    if seg_type == 'EndBurner':
+        return [('l_d', env.end_burner_l_d)]
     return _shape_dims(seg_type, env) + [('inhibitedEnds', _int_bounds((0, 2)))]
 
 
@@ -101,18 +110,34 @@ def parse_layout(text: str) -> Tuple[str, ...]:
     bad = [p for p in parts if p not in names]
     if bad:
         raise ValueError(f"unknown segment type(s) {bad} in {text!r}; use {list(SEGMENT_TYPES)}")
-    return tuple(names[p] for p in parts)
+    layout = tuple(names[p] for p in parts)
+    if not valid_layout(layout):
+        raise ValueError(f"{text!r}: an EndBurner can only be the head-end (first) segment")
+    return layout
 
 
-def default_layouts(n_segments=(2, 3), mixed_only: bool = False) -> List[Tuple[str, ...]]:
-    """Every ordered layout with each segment count in n_segments (an int or
-    a sequence). Same-type stacks such as BATES-BATES-BATES are included
-    unless mixed_only: a multi-segment stack of one type is how most long
-    real motors are built, and it burns differently from one long grain
-    (every segment has its own ends)."""
+def valid_layout(layout) -> bool:
+    """An EndBurner segment can only be the head-end segment."""
+    return 'EndBurner' not in layout[1:]
+
+
+def default_layouts(n_segments=(1, 2, 3), mixed_only: bool = False) -> List[Tuple[str, ...]]:
+    """Every valid ordered layout with each segment count in n_segments (an
+    int or a sequence). A one-segment layout is only the lone EndBurner (the
+    other types have their own single-grain sweeps). Same-type stacks such as
+    BATES-BATES-BATES are included unless mixed_only: a multi-segment stack
+    of one type is how most long real motors are built, and it burns
+    differently from one long grain (every segment has its own ends)."""
     counts = [n_segments] if isinstance(n_segments, int) else list(n_segments)
-    return [l for n in counts for l in itertools.product(SEGMENT_TYPES, repeat=n)
-            if not mixed_only or len(set(l)) > 1]
+    out = []
+    for n in counts:
+        for l in itertools.product(SEGMENT_TYPES, repeat=n):
+            if not valid_layout(l) or (n == 1 and l != ('EndBurner',)):
+                continue
+            if mixed_only and len(set(l)) < 2:
+                continue
+            out.append(l)
+    return out
 
 
 @dataclass(frozen=True)
@@ -122,13 +147,24 @@ class StackSpace:
     layout: Tuple[str, ...]
     envelope: StackEnvelope = field(default=DEFAULT_ENVELOPE)
 
+    def __post_init__(self):
+        if not valid_layout(self.layout):
+            raise ValueError(f"{'-'.join(self.layout)}: an EndBurner can only be the head-end "
+                             f"(first) segment")
+
     @property
     def name(self) -> str:
+        # A lone end burner is a grain type of its own, not a stack.
+        if self.layout == ('EndBurner',):
+            return 'EndBurner'
         return STACK_PREFIX + '-'.join(self.layout)
 
     def _dims(self):
         env = self.envelope
-        dims = [('diameter', env.diameter), ('throat_frac', env.throat_frac),
+        throat = env.throat_frac
+        if 'EndBurner' in self.layout:
+            throat = (min(throat[0], env.end_burner_throat_min), throat[1])
+        dims = [('diameter', env.diameter), ('throat_frac', throat),
                 ('exit_ratio', env.exit_ratio)]
         for i, t in enumerate(self.layout):
             dims += [(f'{i}.{n}', b) for n, b in segment_dims(t, env)]
@@ -154,6 +190,9 @@ class StackSpace:
             v = x[k:k + n]
             k += n
             length = v[0] * diameter
+            if t == 'EndBurner':
+                segments.append({'type': t, 'length': length})
+                continue
             inhibited = int(math.floor(v[-1]))
             v = v[:-1]
             if t == 'BATES':
@@ -189,6 +228,9 @@ class StackSpace:
         d = p['diameter']
         x = [d, p['throat'] / d, p['exit'] / p['throat']]
         for s in p['segments']:
+            if s['type'] == 'EndBurner':
+                x.append(s['length'] / d)
+                continue
             if s['type'] == 'BATES':
                 x += [s['length'] / d, s['coreDiameter'] / d]
             elif s['type'] == 'Finocyl':

@@ -3,8 +3,9 @@ Pre-simulated library of mixed grain stacks, the stack counterpart of the
 single-grain LHS sweeps, so design_agent/match_curve.py can screen stacks
 against any target in seconds instead of simulating them per target.
 
-For every layout (default: every 2- and 3-segment ordering of BATES, Finocyl
-and Star, 36 layouts) --n Latin hypercube shapes are drawn from
+For every layout (default: the lone EndBurner and every 2- and 3-segment
+ordering of BATES, Finocyl, Star and EndBurner with an EndBurner only at the
+head end, 49 layouts) --n Latin hypercube shapes are drawn from
 design_agent/stacks.py's StackSpace and simulated at 60-100 mm. Size does not
 matter: a curve scales exactly to any diameter (simulator_bridge/scaling.py),
 and the matcher sizes each one to the target's impulse.
@@ -37,7 +38,7 @@ DEFAULT_OUT = os.path.join(RAW_DIR, 'stack_library.jsonl')
 LIBRARY_DIAMETER = (0.06, 0.10)
 
 
-SPACE_VERSION = 1  # bump when design_agent/stacks.py's space changes
+SPACE_VERSION = 2  # 2: + EndBurner segments; bump when design_agent/stacks.py's space changes
 
 
 def library_spec(n, segments, seed) -> dict:
@@ -88,7 +89,7 @@ def read_done(path):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--n', type=int, default=150, help='shapes per layout')
-    parser.add_argument('--segments', nargs='+', type=int, default=[2, 3])
+    parser.add_argument('--segments', nargs='+', type=int, default=[1, 2, 3])
     parser.add_argument('--seed', type=int, default=7)
     parser.add_argument('--workers', type=int, default=max(1, (os.cpu_count() or 2) - 2))
     parser.add_argument('--out', default=DEFAULT_OUT)

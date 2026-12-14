@@ -59,9 +59,9 @@ def test_layouts_and_round_trip():
     assert parse_layout('star-BATES,finocyl') == ('Star', 'BATES', 'Finocyl')
     with pytest.raises(ValueError):
         parse_layout('bates-moonburner')
-    assert len(default_layouts(2)) == 9 and len(default_layouts((2, 3))) == 36
+    assert len(default_layouts(2)) == 12 and len(default_layouts((2, 3))) == 48
     layouts = default_layouts(2, mixed_only=True)
-    assert len(layouts) == 6 and all(len(set(l)) == 2 for l in layouts)
+    assert len(layouts) == 9 and all(len(set(l)) == 2 for l in layouts)
     env = StackEnvelope(diameter=(0.03, 0.038), max_total_l_d=4.0)
     for layout in layouts + [('Finocyl', 'Star', 'BATES')]:
         space = StackSpace(layout, env)
@@ -87,3 +87,25 @@ def test_inhibited_ends_round_trip_and_change_the_burn():
     t0 = run_bates_sim(base)['burn_time']
     t2 = run_bates_sim({**base, 'inhibitedEnds': 2})['burn_time']
     assert t2 != pytest.approx(t0, rel=1e-3)
+
+
+def test_end_burner_layouts():
+    layouts = default_layouts()
+    assert ('EndBurner',) in layouts and len(layouts) == 49
+    assert all('EndBurner' not in l[1:] for l in layouts)
+    with pytest.raises(ValueError):
+        parse_layout('BATES-EndBurner')
+    space = StackSpace(('EndBurner', 'BATES'))
+    assert space.name == 'Stack EndBurner-BATES' and StackSpace(('EndBurner',)).name == 'EndBurner'
+    p = space.sample(1, seed=2)[0]
+    p2 = space.decode(space.encode(p))
+    assert p2['segments'][0]['length'] == pytest.approx(p['segments'][0]['length'])
+
+
+def test_end_burner_burns_neutrally():
+    from simulator_bridge.stack_motor import run_stack_sim
+    s = run_stack_sim({'diameter': 0.08, 'throat': 0.004, 'exit': 0.008,
+                       'segments': [{'type': 'EndBurner', 'length': 0.16}]})
+    t, f = np.array(s['time']), np.array(s['thrust'])
+    mid = f[(t > 0.2 * t[-1]) & (t < 0.8 * t[-1])]
+    assert s['burn_time'] > 10 and mid.std() / mid.mean() < 0.05

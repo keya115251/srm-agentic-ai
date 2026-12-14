@@ -75,8 +75,12 @@ def cosine_similarity(a: np.ndarray, b: np.ndarray) -> float:
 BURN_THRESHOLD = 0.05
 
 # Weights of thrust_match()'s combined error. Fixed a priori, not fitted to
-# any target curve.
-MATCH_WEIGHTS = {'nrmse': 1.0, 'impulse': 0.5, 'burn_time': 0.5}
+# any target curve. 'peak' (|peak thrust error|) is off by default; the
+# environment variable SRM_MATCH_PEAK_WEIGHT sets it (match_curve.py's
+# --peak-weight does, so worker processes see it too). It rewards matching a
+# short ignition spike, which the time-averaged nRMSE barely notices.
+MATCH_WEIGHTS = {'nrmse': 1.0, 'impulse': 0.5, 'burn_time': 0.5, 'peak': 0.0}
+PEAK_WEIGHT_ENV = 'SRM_MATCH_PEAK_WEIGHT'
 
 
 def burn_window(t, y, threshold: float = BURN_THRESHOLD):
@@ -101,11 +105,13 @@ def thrust_match(cand_time, cand_thrust, target_time, target_thrust,
       avg_thrust_error   same, for impulse / burn time
       peak_thrust_error  same, for the peak
       cosine_similarity  shape-only, for reference
-      match_error        weighted sum of nrmse and the absolute impulse and
-                         burn time errors (MATCH_WEIGHTS); lower is better
+      match_error        weighted sum of nrmse and the absolute impulse, burn
+                         time and (if weighted) peak errors (MATCH_WEIGHTS);
+                         lower is better
 
     Signed errors are positive when the candidate is above the target."""
-    w = {**MATCH_WEIGHTS, **(weights or {})}
+    w = {**MATCH_WEIGHTS, 'peak': float(os.environ.get(PEAK_WEIGHT_ENV, MATCH_WEIGHTS['peak'])),
+         **(weights or {})}
     cand_time = np.asarray(cand_time, dtype=float)
     target_time = np.asarray(target_time, dtype=float)
     grid = np.arange(0, max(cand_time[-1], target_time[-1]) + dt, dt)
@@ -133,7 +139,8 @@ def thrust_match(cand_time, cand_thrust, target_time, target_thrust,
         'target_avg_thrust': float(avg_t),
     }
     out['match_error'] = (w['nrmse'] * nrmse + w['impulse'] * abs(out['impulse_error'])
-                          + w['burn_time'] * abs(out['burn_time_error']))
+                          + w['burn_time'] * abs(out['burn_time_error'])
+                          + w['peak'] * abs(out['peak_thrust_error']))
     return out
 
 

@@ -73,8 +73,13 @@ def main():
                 continue
             best = min(picks, key=lambda n: picks[n]['match']['match_error'])
             m = picks[best]['match']
+            # The standard score, whatever --peak-weight the matcher ranked by,
+            # so runs with different weights stay comparable.
+            standard = (m['nrmse'] + 0.5 * abs(m['impulse_error'])
+                        + 0.5 * abs(m['burn_time_error']))
             rows.append({'target': name, 'class': name.split()[0], 'best': best,
-                         'error': m['match_error'], 'nrmse': m['nrmse'],
+                         'error': standard, 'nrmse': m['nrmse'],
+                         'peak_err': m['peak_thrust_error'],
                          'impulse_err': m['impulse_error'], 'burn_time_err': m['burn_time_error'],
                          'diameter_mm': picks[best]['params']['diameter'] * 1000,
                          'seconds': time.time() - t0})
@@ -85,7 +90,8 @@ def main():
             pool.close()
             pool.join()
 
-    keys = ['target', 'class', 'best', 'error', 'nrmse', 'impulse_err', 'burn_time_err',
+    keys = ['target', 'class', 'best', 'error', 'nrmse', 'peak_err', 'impulse_err',
+            'burn_time_err',
             'diameter_mm', 'seconds']
     with open(os.path.join(out_dir, 'results.csv'), 'w', newline='') as f:
         w = csv.DictWriter(f, keys)
@@ -98,23 +104,28 @@ def write_summary(rows, out_dir, label, matcher_args):
     ok = [r for r in rows if 'error' in r]
     err = np.array([r['error'] for r in ok])
     shape = np.array([r['nrmse'] for r in ok])
+    peak = np.array([abs(r['peak_err']) for r in ok])
     lines = [f"# Curve-matching benchmark: {label}", "",
              f"Matcher options: `{' '.join(matcher_args) or '(defaults)'}`", "",
              f"{len(ok)} of {len(rows)} targets matched. Score = nRMSE + 0.5|impulse err| "
-             f"+ 0.5|burn time err|; shape = nRMSE alone.", "",
+             f"+ 0.5|burn time err| (the standard score, even when the matcher ranked "
+             f"with --peak-weight); shape = nRMSE alone.", "",
              "| | median | mean | 90th pct | worst |", "|---|---|---|---|---|",
              f"| score | {np.median(err):.3f} | {err.mean():.3f} | "
              f"{np.percentile(err, 90):.3f} | {err.max():.3f} |",
              f"| shape | {np.median(shape):.3f} | {shape.mean():.3f} | "
-             f"{np.percentile(shape, 90):.3f} | {shape.max():.3f} |", "",
-             "| target | best design | score | shape | impulse | burn time |",
-             "|---|---|---|---|---|---|"]
+             f"{np.percentile(shape, 90):.3f} | {shape.max():.3f} |",
+             f"| abs peak thrust err | {np.median(peak):.3f} | {peak.mean():.3f} | "
+             f"{np.percentile(peak, 90):.3f} | {peak.max():.3f} |", "",
+             "| target | best design | score | shape | peak | impulse | burn time |",
+             "|---|---|---|---|---|---|---|"]
     for r in sorted(rows, key=lambda r: r.get('error', 9)):
         if 'error' in r:
             lines.append(f"| {r['target']} | {r['best']} | {r['error']:.3f} | {r['nrmse']:.3f} "
-                         f"| {100 * r['impulse_err']:+.1f}% | {100 * r['burn_time_err']:+.1f}% |")
+                         f"| {100 * r['peak_err']:+.1f}% | {100 * r['impulse_err']:+.1f}% "
+                         f"| {100 * r['burn_time_err']:+.1f}% |")
         else:
-            lines.append(f"| {r['target']} | none eligible | | | | |")
+            lines.append(f"| {r['target']} | none eligible | | | | | |")
     text = '\n'.join(lines) + '\n'
     with open(os.path.join(out_dir, 'summary.md'), 'w', encoding='utf-8') as f:
         f.write(text)

@@ -76,7 +76,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import design_agent.search_multigrain as sm
 import design_agent.stacks as stacks
-from design_agent.curve_matching import describe_match, thrust_match
+from design_agent.curve_matching import PEAK_WEIGHT_ENV, describe_match, thrust_match
 from simulator_bridge.motor_class import (DIAMETER_WINDOW, add_class_args, class_of,
                                           diameter_window_from_args)
 from simulator_bridge.provenance import current_propellant, sweep_propellant
@@ -426,6 +426,8 @@ def build_parser(target_required: bool = True) -> argparse.ArgumentParser:
     parser.add_argument('--refine-stacks', type=int, default=3,
                         help='refine only the best this many stack layouts')
     parser.add_argument('--seed', type=int, default=0)
+    parser.add_argument('--peak-weight', type=float, default=None,
+                        help='weight of |peak thrust error| in the score (default 0)')
     add_structural_args(parser)
     add_class_args(parser)
     stacks.add_envelope_args(parser)
@@ -434,6 +436,8 @@ def build_parser(target_required: bool = True) -> argparse.ArgumentParser:
 
 def prepare(args):
     """(case_spec, spaces) for parsed args; sets args.diameter_window."""
+    if args.peak_weight is not None:  # before any worker process starts
+        os.environ[PEAK_WEIGHT_ENV] = str(args.peak_weight)
     case_spec = case_spec_from_args(args)
     args.diameter_window = diameter_window_from_args(args)
     envelope = stacks.envelope_from_args(args, args.diameter_window)
