@@ -207,6 +207,9 @@ test/                Unit tests
       predicts the full, size-free thrust curve from a shape (holdout: shape error 1-4%,
       burn time ~1%, mean thrust ~2%). The matcher scores 20,000 shapes per grain type
       with it, penalizing ensemble disagreement, and simulates the best 4 for real.
+      Benchmark: 4 of 24 motors better (F45 0.072 -> 0.063, H100 0.127 -> 0.109, J270,
+      M1665), none worse; median 0.073 -> 0.071. On by default (`--surrogate-samples 0`
+      turns it off). The dense LHS libraries already cover most shapes, which limits it.
 - [x] Optional peak-thrust term in the match score (`--peak-weight`, default 0). Tried at
       0.5 on the benchmark: median peak error 4.4% -> 1.2%, but the standard score got
       worse (median 0.073 -> 0.081), and on K950 the matcher met the peak at 1.2 s instead
