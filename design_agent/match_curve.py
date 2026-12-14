@@ -78,6 +78,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import design_agent.search_multigrain as sm
 import design_agent.stacks as stacks
+from design_agent import curve_search
 from design_agent.curve_matching import PEAK_WEIGHT_ENV, describe_match, thrust_match
 from simulator_bridge.motor_class import (DIAMETER_WINDOW, add_class_args, class_of,
                                           diameter_window_from_args)
@@ -437,6 +438,11 @@ def build_parser(target_required: bool = True) -> argparse.ArgumentParser:
                         help='shapes simulated on the spot for a layout the stack library '
                              'does not have')
     parser.add_argument('--no-stacks', action='store_true')
+    parser.add_argument('--surrogate-samples', type=int, default=20000,
+                        help='shapes the whole-curve model scores per grain type for its '
+                             'global search (0 = off; design_agent/curve_search.py)')
+    parser.add_argument('--surrogate-designs', type=int, default=4,
+                        help='best whole-curve-model designs per grain type to simulate')
     parser.add_argument('--refine-stacks', type=int, default=3,
                         help='refine only the best this many stack layouts')
     parser.add_argument('--seed', type=int, default=0)
@@ -574,6 +580,18 @@ def run(args, case_spec, spaces, pool):
             ranked = screen(name, target_time, target_thrust, args.max_pressure, case_spec,
                             pool, args.resim_stale, sizing)
             what = 'library curves'
+            if args.surrogate_samples > 0:
+                proposals = curve_search.propose(
+                    space, target_time, target_thrust, current_propellant(),
+                    args.surrogate_samples, args.surrogate_designs, args.max_pressure, args.seed)
+                if proposals:
+                    jobs = [(space, p['params'], f'curve-model#{i}')
+                            for i, p in enumerate(proposals)]
+                    sims = pool.map(simulate_entry, jobs) if pool else list(map(simulate_entry, jobs))
+                    found = [score_entry(e, target_time, target_thrust, args.max_pressure,
+                                         case_spec, sizing) for e in sims if e is not None]
+                    ranked = _rank(ranked + found)
+                    what += f' + {len(found)} whole-curve-model designs'
         eligible = eligible_by_grain[name] = [e for e in ranked if e['penalty'] == 0]
         print(f"\n=== {name}: {len(ranked)} {what}, {len(eligible)} eligible, "
               f"{time.time() - t0:.1f}s ===", flush=True)

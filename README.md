@@ -192,6 +192,21 @@ test/                Unit tests
       per motor lowers the mean score from 0.131 (KNSB only) to 0.103. More refinement does not help on L851 (5 starts
       x 100 sims: 0.058 -> 0.056): KNSB's near-zero pressure exponent between 0.8 and 3.8 MPa
       flattens curves, so progressive APCP curves need an APCP library.
+- [x] Rocket-first design (`design_agent/rocket.py`) - start from the rocket instead of a
+      curve: dry mass, body diameter, drag coefficient, rail length, a target apogee, a
+      max acceleration and a minimum rail exit speed, plus the motor envelope. Every saved
+      library shape (all grain types and stack layouts) is sized by bisection to reach the
+      apogee in a vectorized 1D flight model (ISA drag, mass falling with impulse
+      delivered); shapes that break a limit are dropped and the lightest-propellant design
+      per grain type is reported (~1 min for ~29,000 shapes). Motor hardware mass is a
+      per-kg-of-propellant estimate (`--hardware-per-kg-propellant`, default 0.8). Also
+      flies a given curve (`--motor-csv`). Example: 4 kg dry, 98 mm, Cd 0.45, 1 km, <= 15 g
+      -> a J motor of ~885 Ns, 0.66 kg KNSB.
+- [x] Whole-curve surrogate (`surrogate/curve_surrogate.py`, `train_curve_surrogate.py`,
+      `design_agent/curve_search.py`) - an ensemble of 4 neural networks per grain type
+      predicts the full, size-free thrust curve from a shape (holdout: shape error 1-4%,
+      burn time ~1%, mean thrust ~2%). The matcher scores 20,000 shapes per grain type
+      with it, penalizing ensemble disagreement, and simulates the best 4 for real.
 - [x] Optional peak-thrust term in the match score (`--peak-weight`, default 0). Tried at
       0.5 on the benchmark: median peak error 4.4% -> 1.2%, but the standard score got
       worse (median 0.073 -> 0.081), and on K950 the matcher met the peak at 1.2 s instead
