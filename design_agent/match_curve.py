@@ -65,6 +65,7 @@ import functools
 import json
 import math
 import multiprocessing
+import dataclasses
 import os
 import sys
 import time
@@ -78,7 +79,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import design_agent.search_multigrain as sm
 import design_agent.stacks as stacks
-from design_agent import curve_search
+from design_agent import buildable, curve_search, robustness
 from simulator_bridge import physics, propellants
 from design_agent.curve_matching import PEAK_WEIGHT_ENV, describe_match, thrust_match
 from simulator_bridge.motor_class import (DIAMETER_WINDOW, add_class_args, class_of,
@@ -450,6 +451,10 @@ def build_parser(target_required: bool = True) -> argparse.ArgumentParser:
     parser.add_argument('--peak-weight', type=float, default=None,
                         help='weight of |peak thrust error| in the score (default 0)')
     physics.add_physics_args(parser)
+    buildable.add_build_args(parser)
+    parser.add_argument('--build-top', type=int, default=3,
+                        help='best designs to make buildable versions of')
+    robustness.add_robustness_args(parser)
     add_structural_args(parser)
     add_class_args(parser)
     add_propellant_arg(parser, multiple=True)
@@ -636,8 +641,76 @@ def run(args, case_spec, spaces, pool):
     best_name = min(picks, key=lambda n: picks[n]['match']['match_error'])
     print(f"\nBest grain type or stack for this curve: {best_name}")
 
+    final_name, final = best_name, picks[best_name]
+    build = buildable.build_spec_from_args(args)
+    if build is not None:
+        ranked_names = sorted(picks, key=lambda n: picks[n]['match']['match_error'])[:args.build_top]
+        names, starts = [], []
+        for n in ranked_names:
+            for v in buildable.variants(picks[n]['params'], build):
+                names.append(n)
+                starts.append(v)
+        if build.grain_diameters:
+            # A catalogue diameter moves the design off its best shape, so
+            # re-tune the shape on the real simulator with the diameter
+            # held at the catalogue size, then snap again.
+            print(f"\nRe-tuning {len(starts)} design(s) at catalogue diameters "
+                  f"({args.refine_evals} simulations each)...", flush=True)
+            work = [partial(refine, {'params': v, 'source': picks[n]['source']},
+                            _fixed_diameter(spaces[n], v['diameter']), target_time,
+                            target_thrust, args.max_pressure, case_spec, args.refine_evals)
+                    for n, v in zip(names, starts)]
+            tuned = pool.map(_call, work, chunksize=1) if pool else [w() for w in work]
+            starts = [buildable.snap(r['params'], build) if r else v
+                      for r, v in zip(tuned, starts)]
+        jobs = [(spaces[n], v, f"{picks[n]['source']} buildable") for n, v in zip(names, starts)]
+        sims = pool.map(simulate_entry, jobs) if pool else list(map(simulate_entry, jobs))
+        built = {}
+        for n, e in zip(names, sims):
+            if e is None:
+                continue
+            e = score_entry(e, target_time, target_thrust, args.max_pressure, case_spec)
+            if n not in built or _rank([e, built[n]])[0] is e:
+                built[n] = e
+        print("\n=== Buildable versions: sizes snapped to makeable values and re-simulated "
+              "(design_agent/buildable.py) ===")
+        for n in ranked_names:
+            if n in built:
+                e = built[n]
+                print(f"  {n:<8} {fmt_entry(e)}\n      was {picks[n]['match']['match_error']:.4f}"
+                      f" before snapping{'  (BREAKS A LIMIT)' if e['penalty'] > 0 else ''}")
+                results.append({'grain': n, 'stage': 'buildable', **e})
+        ok = [n for n in built if built[n]['penalty'] == 0]
+        if ok:
+            final_name = min(ok, key=lambda n: built[n]['match']['match_error'])
+            final = built[final_name]
+            print(f"\nBest buildable design: {final_name} "
+                  f"(error {final['match']['match_error']:.4f})")
+
+    bands = None
+    if args.mc_runs > 0:
+        print(f"\n=== Error bands for {final_name}: {args.mc_runs} simulations with random "
+              f"burn rate and size variation (design_agent/robustness.py) ===", flush=True)
+        runs = robustness.monte_carlo(spaces[final_name], final['params'], args.mc_runs, pool,
+                                      robustness.tolerances_from_args(args), args.seed)
+        if runs:
+            bands = robustness.summarize(runs, is_bad=lambda r: constraint_penalty(
+                r['params'], r['alerts'], r['peak_pressure'], args.max_pressure, case_spec) > 0)
+            errs = [thrust_match(r['time'], r['thrust'], target_time, target_thrust)['match_error']
+                    for r in runs]
+            bands['match_error'] = dict(zip(('p5', 'p50', 'p95'), np.percentile(errs, [5, 50, 95])))
+            print('  ' + robustness.describe(bands))
+            print(f"  match error {bands['match_error']['p50']:.3f} (90% within "
+                  f"{bands['match_error']['p5']:.3f}-{bands['match_error']['p95']:.3f})")
+            results.append({'grain': final_name, 'stage': 'error_bands',
+                            **{k: (v.tolist() if hasattr(v, 'tolist') else v)
+                               for k, v in bands.items()}})
+
     if args.plot:
         plot_matches(picks, target_time, target_thrust, args.plot)
+        if bands is not None:
+            plot_bands(final_name, final, bands, target_time, target_thrust,
+                       os.path.splitext(args.plot)[0] + '_bands.png')
     if args.save_json:
         with open(args.save_json, 'w') as f:
             json.dump(results, f, default=float)
@@ -647,6 +720,33 @@ def run(args, case_spec, spaces, pool):
 
 def _call(fn):
     return fn()
+
+
+def _fixed_diameter(space, diameter):
+    """The same design space with the grain diameter held at one value."""
+    if isinstance(space, stacks.StackSpace):
+        return dataclasses.replace(space, envelope=dataclasses.replace(
+            space.envelope, diameter=(diameter, diameter)))
+    return GrainSpace(space.name, (diameter, diameter))
+
+
+def plot_bands(name, e, bands, target_time, target_thrust, path):
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    fig, ax = plt.subplots(figsize=(9, 4.5))
+    ax.fill_between(bands['time'], bands['thrust_p5'], bands['thrust_p95'], alpha=.3,
+                    label='90% of built motors')
+    ax.plot(e['time'], e['thrust'], label=f"{name} as designed")
+    ax.plot(target_time, target_thrust, 'k--', label='target')
+    ax.set_xlabel('time (s)')
+    ax.set_ylabel('thrust (N)')
+    ax.grid(alpha=.3)
+    ax.legend()
+    ax.set_title(f"Error band: {bands['n']} runs, burn rate and size variation")
+    fig.tight_layout()
+    fig.savefig(path, dpi=120)
+    print(f"Saved error band plot to {path}")
 
 
 if __name__ == '__main__':

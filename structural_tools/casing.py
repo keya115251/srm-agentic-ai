@@ -43,12 +43,13 @@ class Material:
     yield_strength: float      # Pa
     ultimate_strength: float   # Pa
     poisson: float = 0.33
+    density: float = 2700.0    # kg/m^3
 
 
 # MMPDS minimums for 6061-T6 drawn tube (Fty 35 ksi, Ftu 42 ksi).
 AL_6061_T6 = Material('6061-T6 aluminium', 241e6, 290e6, 0.33)
 # ISO 898-1 property class 8.8 (d <= 16 mm), minimum yield and tensile.
-STEEL_8_8 = Material('Class 8.8 steel bolt', 640e6, 800e6, 0.29)
+STEEL_8_8 = Material('Class 8.8 steel bolt', 640e6, 800e6, 0.29, 7850.0)
 
 # Von Mises shear yield, as a fraction of tensile yield (1/sqrt(3)).
 SHEAR_YIELD_RATIO = 1 / math.sqrt(3)

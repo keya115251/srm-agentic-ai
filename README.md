@@ -210,6 +210,22 @@ test/                Unit tests
       Benchmark: 4 of 24 motors better (F45 0.072 -> 0.063, H100 0.127 -> 0.109, J270,
       M1665), none worse; median 0.073 -> 0.071. On by default (`--surrogate-samples 0`
       turns it off). The dense LHS libraries already cover most shapes, which limits it.
+- [x] Buildable designs (`design_agent/buildable.py`) - the matcher's best 3 designs and
+      rocket mode's best 4 are snapped to makeable sizes (grain diameter from
+      `--grain-diameters-mm`, core rods from `--core-rods-mm`, drill sizes for the throat,
+      1 mm lengths, 0.5 mm fins) and re-simulated. A catalogue diameter is reached by
+      scaling radial sizes and stretching lengths to keep the volume, then re-tuning on the
+      simulator with the diameter held (matcher) or re-stretching to hit the apogee
+      (rocket). J270 forced onto a 75 mm grain: error 0.069 -> 0.099.
+- [x] Error bands (`design_agent/robustness.py`, `--mc-runs 200`) - the final design is
+      simulated 200 times with burn rate (3%) and sizes (0.1 mm, throat 0.05 mm, 1 sd)
+      varied: percentile bands on the curve, impulse, burn time, peak thrust, pressure,
+      match error and (rocket mode) apogee, max g and rail exit speed, plus the share of
+      runs that break a limit. Example: docs/examples/j270_error_band.png.
+- [x] Motor hardware sized, not guessed (`structural_tools/hardware.py`) - rocket mode
+      sizes the thinnest case wall and bulkhead that pass the casing checks at each
+      design's peak pressure and adds case, closures, nozzle and bolts to the flight mass,
+      and picks the lightest whole motor. Example run: docs/examples/rocket_demo.txt.
 - [x] Optional erosive burning and throat erosion (`simulator_bridge/physics.py`,
       `--erosive-k`, `--erosive-g`, `--throat-erosion`, or `SRM_PHYSICS`). Throat erosion
       uses motorlib's own model, which the bridges had left at 0. Erosive burning is a

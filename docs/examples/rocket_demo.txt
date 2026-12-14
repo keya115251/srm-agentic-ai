@@ -1,0 +1,22 @@
+Propellant KNSB; rocket 4.0 kg without motor (motor hardware sized from each design's pressure), 98 mm, Cd 0.45, rail 3.0 m
+Goal: apogee 1000 m, max 15.0 g, rail exit >= 15.0 m/s; motor <= 75 mm diameter, <= 600 mm grain length
+29350 library shapes, 20861 fit and pass checks, 12766 can reach the apogee, 10685 also meet the limits (58s)
+
+Lightest motor (propellant + hardware) per grain type / stack layout:
+  Stack BATES-Star-Star              J     857 Ns   48.2 x   249 mm  prop 0.69 + hardware 0.27 kg  burn 2.08 s  avg 412 N  apogee 1000 m  max 9.7 g  rail 20.7 m/s  P 4.91 MPa
+  Stack BATES-BATES-Star             J     853 Ns   48.4 x   250 mm  prop 0.68 + hardware 0.29 kg  burn 1.89 s  avg 452 N  apogee 1000 m  max 13.0 g  rail 23.4 m/s  P 6.30 MPa
+  Stack Star-BATES-Finocyl           J     852 Ns   49.1 x   241 mm  prop 0.68 + hardware 0.29 kg  burn 1.66 s  avg 515 N  apogee 1000 m  max 14.1 g  rail 25.3 m/s  P 7.32 MPa
+  Stack BATES-Star-Finocyl           J     850 Ns   46.2 x   261 mm  prop 0.66 + hardware 0.32 kg  burn 1.66 s  avg 511 N  apogee 1000 m  max 14.6 g  rail 28.7 m/s  P 8.99 MPa
+  Stack Finocyl-Star-Star            J     851 Ns   45.4 x   303 mm  prop 0.71 + hardware 0.28 kg  burn 1.60 s  avg 531 N  apogee 1000 m  max 13.7 g  rail 26.5 m/s  P 4.31 MPa
+  Stack Star-BATES-BATES             J     853 Ns   49.8 x   249 mm  prop 0.68 + hardware 0.31 kg  burn 1.76 s  avg 485 N  apogee 1000 m  max 14.8 g  rail 25.7 m/s  P 7.25 MPa
+  Stack Finocyl-Finocyl-Finocyl      J     855 Ns   50.7 x   232 mm  prop 0.69 + hardware 0.30 kg  burn 1.75 s  avg 489 N  apogee 1000 m  max 14.7 g  rail 24.4 m/s  P 7.11 MPa
+  Stack Finocyl-BATES-BATES          J     860 Ns   47.6 x   270 mm  prop 0.71 + hardware 0.28 kg  burn 1.95 s  avg 442 N  apogee 1000 m  max 13.1 g  rail 21.1 m/s  P 4.61 MPa
+
+Buildable versions (sizes snapped to makeable values, re-simulated, flown):
+  Stack BATES-Star-Star              J     873 Ns   54.0 x   210 mm  prop 0.73 + hardware 0.29 kg  burn 2.45 s  avg 356 N  apogee 1009 m  max 7.5 g  rail 19.9 m/s  P 3.29 MPa
+  Stack BATES-BATES-Star             J     862 Ns   54.0 x   214 mm  prop 0.73 + hardware 0.29 kg  burn 2.41 s  avg 358 N  apogee 996 m  max 8.3 g  rail 20.8 m/s  P 3.62 MPa
+  Stack BATES-Star-Finocyl           J     856 Ns   54.0 x   208 mm  prop 0.72 + hardware 0.31 kg  burn 2.29 s  avg 374 N  apogee 993 m  max 10.3 g  rail 25.0 m/s  P 5.48 MPa
+  Stack Star-BATES-Finocyl           J     873 Ns   54.0 x   216 mm  prop 0.74 + hardware 0.31 kg  burn 2.09 s  avg 418 N  apogee 1014 m  max 10.1 g  rail 22.2 m/s  P 4.74 MPa
+
+Error bands for Stack BATES-Star-Star (200 runs, burn rate and size variation): apogee 1004 m (90% within 988-1023), max 7.5 g (7.0-8.0), rail exit 19.8 m/s (19.1-20.6); 0% break a limit
+  motor: 200 runs: impulse 870 Ns (90% within 860-880 Ns), burn time 2.45 s (90% within 2.31-2.57 s), peak thrust 407 N (90% within 384-434 N), peak pressure 3.28 MPa (90% within 3.12-3.47 MPa); 0% break a limit

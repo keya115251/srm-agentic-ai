@@ -102,9 +102,19 @@ def apply_physics_args(args) -> None:
                 args.throat_erosion if args.throat_erosion is not None else s['throat_erosion'])
 
 
+BURN_RATE_SCALE_ENV = 'SRM_BURN_RATE_SCALE'
+
+
 def apply(motor) -> None:
     """Call on a built motorlib Motor (grains, nozzle, propellant, config
     set) right before runSimulation()."""
+    # Batch-to-batch burn rate spread for the error bands
+    # (design_agent/robustness.py): scales a in every tab, so the rate is
+    # that factor faster or slower at every pressure.
+    scale = float(os.environ.get(BURN_RATE_SCALE_ENV, 1) or 1)
+    if scale != 1:
+        tabs = [dict(t, a=t['a'] * scale) for t in motor.propellant.getProperty('tabs')]
+        motor.propellant.setProperties({'tabs': tabs})
     s = settings()
     if s['throat_erosion'] and not motor.nozzle.getProperty('erosionCoeff'):
         motor.nozzle.setProperties({'erosionCoeff': s['throat_erosion']})

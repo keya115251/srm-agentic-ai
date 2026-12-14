@@ -17,11 +17,18 @@ rest ranked, lightest propellant first by default.
 The flight model is 1D and vertical: thrust, gravity, and drag 0.5 rho v^2
 Cd A with an ISA atmosphere; mass falls with propellant burned in
 proportion to impulse delivered (constant specific impulse, as RASP-style
-simulators assume). Motor hardware is not modelled: --dry-mass is the
-rocket's mass with an empty motor, and --hardware-per-kg-propellant adds
-case mass that grows with motor size (default 0.8 kg per kg, a rough
-figure for an aluminium-cased amateur motor; set it from the mech team's
-numbers).
+simulators assume). --dry-mass is the rocket without its motor. The motor
+hardware (case, bulkhead, nozzle, bolts) is sized for each candidate from
+its diameter, length and peak pressure by structural_tools/hardware.py,
+with the case options of structural_tools/casing.py, so a high-pressure
+motor carries its heavier case; --hardware-per-kg-propellant replaces that
+with a flat estimate.
+
+The picks are then made buildable (design_agent/buildable.py: snapped to
+makeable sizes, grain diameter from --grain-diameters-mm if given,
+re-simulated and re-sized to the apogee) and, for the best one, flown
+--mc-runs times with random burn rate and size variation
+(design_agent/robustness.py) for a spread on apogee and acceleration.
 
 Also usable on its own: --motor-csv flies a given thrust curve.
 
@@ -48,6 +55,8 @@ from simulator_bridge.propellants import (active_propellant, add_propellant_arg,
 from simulator_bridge.scaling import scale_params  # noqa: E402
 from structural_tools.casing import add_structural_args, case_spec_from_args  # noqa: E402
 from surrogate.star_features import star_polygon  # noqa: E402
+from structural_tools.casing import SCALED_DEFAULT_CASE  # noqa: E402
+from structural_tools.hardware import size_hardware  # noqa: E402
 
 G0 = 9.80665
 N_SHAPE = 200
@@ -110,7 +119,8 @@ def air_density(h):
     return np.where(h < 11000, tropo, strato)
 
 
-def fly(rocket: dict, burn_time, mean_thrust, shape, prop_mass, dt=0.01, t_max=300.0):
+def fly(rocket: dict, burn_time, mean_thrust, shape, prop_mass, hardware_mass=None,
+        dt=0.01, t_max=300.0):
     """Vectorized 1D flights for N motors at once. shape is N x N_SHAPE
     thrust/mean over [0, 1] of each burn. Returns dict of arrays: apogee
     (m), max_accel (m/s^2), rail_speed (m/s), max_speed, burnout_speed,
@@ -122,7 +132,10 @@ def fly(rocket: dict, burn_time, mean_thrust, shape, prop_mass, dt=0.01, t_max=3
     n = len(burn_time)
     area = math.pi * rocket['body_diameter'] ** 2 / 4
     cda = rocket['cd'] * area
-    hardware = rocket.get('hardware_per_kg', 0.0) * prop_mass
+    if hardware_mass is None:
+        hardware = rocket.get('hardware_per_kg', 0.0) * prop_mass
+    else:
+        hardware = np.atleast_1d(np.asarray(hardware_mass, float))
     m0 = rocket['dry_mass'] + hardware + prop_mass
     total_impulse = burn_time * mean_thrust
     h = np.zeros(n)
@@ -198,6 +211,7 @@ def candidates(grains, use_stacks=True):
 
 def design(rocket, goals, envelope, grains, use_stacks, max_pressure, case_spec, top=8):
     density = active_propellant()['density']
+    case_spec = case_spec or SCALED_DEFAULT_CASE
     cands = candidates(grains, use_stacks)
     n = len(cands)
     d0 = np.array([e['params']['diameter'] for _, e in cands])
@@ -214,9 +228,16 @@ def design(rocket, goals, envelope, grains, use_stacks, max_pressure, case_spec,
     s_hi = np.minimum(d_hi / d0, envelope['max_length'] / l0)
     ok = ok_shape & (s_hi > s_lo)
 
+    p0 = np.array([e['peak_pressure'] for _, e in cands])
+
+    def hardware(s, idx):
+        if rocket.get('hardware_per_kg') is not None:
+            return rocket['hardware_per_kg'] * density * v0[idx] * s ** 3
+        return size_hardware(d0[idx] * s, l0[idx] * s, p0[idx], case_spec)['mass']
+
     def flights(s, idx):
         return fly(rocket, tb0[idx] * s, mean0[idx] * s * s, shapes[idx],
-                   density * v0[idx] * s ** 3)
+                   density * v0[idx] * s ** 3, hardware(s, idx))
 
     idx = np.flatnonzero(ok)
     top_apogee = flights(s_hi[idx], idx)['apogee']
@@ -237,7 +258,9 @@ def design(rocket, goals, envelope, grains, use_stacks, max_pressure, case_spec,
         feasible &= f['max_accel'] <= goals['max_accel_g'] * G0
     if goals.get('min_rail_speed'):
         feasible &= f['rail_speed'] >= goals['min_rail_speed']
-    order = np.argsort(np.where(feasible, prop, np.inf))
+    hw = hardware(s, idx)
+    # lightest motor (propellant + hardware) first
+    order = np.argsort(np.where(feasible, prop + hw, np.inf))
     picked, seen = [], set()
     for j in order:
         if not feasible[j] or len(picked) >= top:
@@ -246,14 +269,16 @@ def design(rocket, goals, envelope, grains, use_stacks, max_pressure, case_spec,
         if name in seen:  # one per grain type / layout
             continue
         params = scale_params(e['params'], float(s[j]))
-        if case_spec is not None and mc.constraint_penalty(params, e['alerts'], e['peak_pressure'],
-                                                           max_pressure, case_spec) > 0:
-            continue
+        if rocket.get('hardware_per_kg') is not None and case_spec is not None and \
+                mc.constraint_penalty(params, e['alerts'], e['peak_pressure'], max_pressure,
+                                      case_spec) > 0:
+            continue  # flat hardware estimate: check the fixed case instead
         seen.add(name)
         impulse = float(tb0[idx[j]] * mean0[idx[j]] * s[j] ** 3)
         picked.append({
             'design': name, 'source': e['source'], 'params': params,
-            'propellant_mass': float(prop[j]), 'impulse': impulse,
+            'propellant_mass': float(prop[j]), 'hardware_mass': float(hw[j]),
+            'motor_mass': float(prop[j] + hw[j]), 'impulse': impulse,
             'motor_class': class_of(impulse), 'burn_time': float(tb0[idx[j]] * s[j]),
             'avg_thrust': float(mean0[idx[j]] * s[j] ** 2),
             'grain_length': float(l0[idx[j]] * s[j]), 'peak_pressure': e['peak_pressure'],
@@ -266,10 +291,108 @@ def design(rocket, goals, envelope, grains, use_stacks, max_pressure, case_spec,
     return picked, stats
 
 
+def space_for(name: str):
+    from design_agent import stacks
+    if name == 'EndBurner':
+        return stacks.StackSpace(stacks.parse_layout('EndBurner'))
+    if name.startswith(stacks.STACK_PREFIX):
+        return stacks.StackSpace(stacks.parse_layout(name[len(stacks.STACK_PREFIX):]))
+    return mc.GrainSpace(name)
+
+
+def _flight_of(rocket, sim, params, case_spec):
+    """Flies one simulated motor; returns (flight dict, prop mass, hardware)."""
+    tb, mean, shape = shape_of(sim['time'], sim['thrust'])
+    prop = active_propellant()['density'] * propellant_volume(params)
+    if rocket.get('hardware_per_kg') is not None:
+        hw = rocket['hardware_per_kg'] * prop
+    else:
+        hw = float(size_hardware(params['diameter'], grain_length(params), sim['peak_pressure'],
+                                 case_spec)['mass'][0])
+    f = {k: float(v[0]) for k, v in fly(rocket, tb, mean, shape, prop, hw).items()}
+    return f, prop, hw
+
+
+def _build_one(job):
+    """Simulate a snapped design and fly it; stretch its grain lengths
+    (snapping again each time) until it reaches the target apogee, up to 5
+    simulations. Returns the flown design, or None."""
+    from design_agent import buildable
+    p, params, rocket, goals, build, case_spec, max_pressure = job
+    space = space_for(p['design'])
+    out = None
+    for _ in range(5):
+        sim = mc.simulate_entry((space, params, p['source'] + ' buildable'))
+        if sim is None or mc.constraint_penalty(params, sim['alerts'], sim['peak_pressure'],
+                                                max_pressure, None) > 0:
+            break
+        f, prop, hw = _flight_of(rocket, sim, params, case_spec)
+        ok = ((not goals.get('max_accel_g') or f['max_accel'] <= goals['max_accel_g'] * G0)
+              and (not goals.get('min_rail_speed') or f['rail_speed'] >= goals['min_rail_speed']))
+        impulse = float(np.trapezoid(sim['thrust'], sim['time']))
+        out = {**p, 'source': p['source'] + ' buildable', 'params': params, 'space': space,
+               'propellant_mass': prop, 'hardware_mass': hw, 'motor_mass': prop + hw,
+               'impulse': impulse, 'motor_class': class_of(impulse),
+               'burn_time': sim['time'][-1], 'avg_thrust': impulse / sim['time'][-1],
+               'grain_length': grain_length(params), 'peak_pressure': sim['peak_pressure'],
+               'apogee': f['apogee'], 'max_accel_g': f['max_accel'] / G0,
+               'rail_speed': f['rail_speed'], 'max_speed': f['max_speed'],
+               'time': sim['time'], 'thrust': sim['thrust'], 'meets_limits': ok}
+        miss = goals['apogee'] / max(f['apogee'], 1.0)
+        if abs(miss - 1) < 0.015:
+            break
+        stretched = buildable._stretch_lengths(params, miss ** 0.8)
+        new = buildable.snap(stretched, build)
+        if new == params:
+            break
+        params = new
+    return out
+
+
+def finalize(picks, rocket, goals, build, n_build, mc_runs, tol, case_spec, max_pressure,
+             pool, seed=0):
+    """Buildable versions of the best n_build picks (re-simulated and
+    flown), and error bands for the best of them."""
+    from design_agent import buildable, robustness
+    case_spec = case_spec or SCALED_DEFAULT_CASE
+    built = []
+    if build is not None:
+        jobs = [(p, v, rocket, goals, build, case_spec, max_pressure)
+                for p in picks[:n_build] for v in buildable.variants(p['params'], build)]
+        built = [b for b in (pool.map(_build_one, jobs, chunksize=1) if pool
+                             else map(_build_one, jobs)) if b is not None]
+        # closest to the target apogee among those within the limits, per design
+        best = {}
+        for b in built:
+            key = b['design']
+            score = (not b['meets_limits'], abs(b['apogee'] - goals['apogee']))
+            if key not in best or score < best[key][0]:
+                best[key] = (score, b)
+        built = sorted((v[1] for v in best.values()), key=lambda b: (not b['meets_limits'],
+                                                                     b['motor_mass']))
+    bands = None
+    final = built[0] if built else dict(picks[0], space=space_for(picks[0]['design']))
+    if mc_runs > 0:
+        runs = robustness.monte_carlo(final['space'], final['params'], mc_runs, pool, tol, seed)
+        flights = [_flight_of(rocket, r, r['params'], case_spec)[0] for r in runs]
+        apo = [f['apogee'] for f in flights]
+        acc = [f['max_accel'] / G0 for f in flights]
+        rail = [f['rail_speed'] for f in flights]
+        pct = lambda v: dict(zip(('p5', 'p50', 'p95'), np.percentile(v, [5, 50, 95])))  # noqa
+        bands = {'motor': robustness.summarize(runs), 'apogee': pct(apo),
+                 'max_accel_g': pct(acc), 'rail_speed': pct(rail),
+                 'breaks_limit': float(np.mean([
+                     (goals.get('max_accel_g') and a > goals['max_accel_g'])
+                     or (goals.get('min_rail_speed') and r < goals['min_rail_speed'])
+                     for a, r in zip(acc, rail)]))}
+    return built, final, bands
+
+
 def fmt_pick(p):
     return (f"{p['design']:<34} {p['motor_class']} {p['impulse']:7.0f} Ns  "
             f"{p['params']['diameter'] * 1000:5.1f} x {p['grain_length'] * 1000:5.0f} mm  "
-            f"prop {p['propellant_mass']:.2f} kg  burn {p['burn_time']:.2f} s  "
+            f"prop {p['propellant_mass']:.2f} + hardware {p['hardware_mass']:.2f} kg  "
+            f"burn {p['burn_time']:.2f} s  "
             f"avg {p['avg_thrust']:.0f} N  apogee {p['apogee']:.0f} m  "
             f"max {p['max_accel_g']:.1f} g  rail {p['rail_speed']:.1f} m/s  "
             f"P {p['peak_pressure'] / 1e6:.2f} MPa")
@@ -278,12 +401,16 @@ def fmt_pick(p):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     ap.add_argument('--dry-mass', type=float, required=True,
-                    help='rocket mass with an empty motor, kg')
+                    help='rocket mass without the motor, kg')
     ap.add_argument('--body-diameter-mm', type=float, required=True)
     ap.add_argument('--cd', type=float, default=0.5, help='drag coefficient')
     ap.add_argument('--rail-length', type=float, default=3.0, help='launch rail length, m')
-    ap.add_argument('--hardware-per-kg-propellant', type=float, default=0.8,
-                    help='motor case/nozzle mass added per kg of propellant')
+    ap.add_argument('--hardware-per-kg-propellant', type=float, default=None,
+                    help='flat motor hardware estimate, kg per kg of propellant (default: '
+                         'size the case, bulkhead and nozzle from each design\'s pressure)')
+    ap.add_argument('--build-top', type=int, default=4,
+                    help='best picks to make buildable versions of')
+    ap.add_argument('--seed', type=int, default=0)
     ap.add_argument('--motor-csv', default=None,
                     help='fly this thrust curve (time,thrust) instead of designing; needs '
                          '--propellant-mass')
@@ -304,6 +431,9 @@ def main():
     ap.add_argument('--plot', default=None)
     add_propellant_arg(ap)
     add_structural_args(ap)
+    from design_agent import buildable, robustness
+    buildable.add_build_args(ap)
+    robustness.add_robustness_args(ap)
     args = ap.parse_args()
     apply_propellant_arg(args)
     rocket = {'dry_mass': args.dry_mass, 'body_diameter': args.body_diameter_mm / 1000,
@@ -326,9 +456,11 @@ def main():
                 'max_length': args.max_motor_length_mm / 1000}
     goals = {'apogee': args.target_apogee, 'max_accel_g': args.max_accel_g,
              'min_rail_speed': args.min_rail_speed}
-    print(f"Propellant {mc.current_propellant()}; rocket {args.dry_mass} kg dry (+ "
-          f"{args.hardware_per_kg_propellant} kg hardware per kg propellant), "
-          f"{args.body_diameter_mm:.0f} mm, Cd {args.cd}, rail {args.rail_length} m")
+    hw_note = (f"{args.hardware_per_kg_propellant} kg hardware per kg propellant"
+               if args.hardware_per_kg_propellant is not None
+               else "motor hardware sized from each design's pressure")
+    print(f"Propellant {mc.current_propellant()}; rocket {args.dry_mass} kg without motor "
+          f"({hw_note}), {args.body_diameter_mm:.0f} mm, Cd {args.cd}, rail {args.rail_length} m")
     print(f"Goal: apogee {args.target_apogee:.0f} m"
           + (f", max {args.max_accel_g} g" if args.max_accel_g else '')
           + f", rail exit >= {args.min_rail_speed} m/s; motor <= {max_d * 1000:.0f} mm "
@@ -343,12 +475,40 @@ def main():
         print("No design meets every goal. Loosen a limit (motor size, max g, rail speed) "
               "or lower the apogee.")
         return
-    print("\nLightest-propellant design per grain type / stack layout:")
+    print("\nLightest motor (propellant + hardware) per grain type / stack layout:")
     for p in picks:
         print('  ' + fmt_pick(p))
+
+    from multiprocessing import Pool
+    from design_agent import buildable, robustness
+    build = buildable.build_spec_from_args(args)
+    with Pool() as pool:
+        built, final, bands = finalize(
+            picks, rocket, goals, build, args.build_top, args.mc_runs,
+            robustness.tolerances_from_args(args), case_spec_from_args(args),
+            args.max_pressure, pool, args.seed)
+    if build is not None:
+        print("\nBuildable versions (sizes snapped to makeable values, re-simulated, flown):")
+        for b in built:
+            print('  ' + fmt_pick(b) + ('' if b['meets_limits'] else '  (BREAKS A LIMIT)'))
+    if bands:
+        print(f"\nError bands for {final['design']} ({args.mc_runs} runs, burn rate and size "
+              f"variation): apogee {bands['apogee']['p50']:.0f} m (90% within "
+              f"{bands['apogee']['p5']:.0f}-{bands['apogee']['p95']:.0f}), max "
+              f"{bands['max_accel_g']['p50']:.1f} g ({bands['max_accel_g']['p5']:.1f}-"
+              f"{bands['max_accel_g']['p95']:.1f}), rail exit {bands['rail_speed']['p50']:.1f} m/s "
+              f"({bands['rail_speed']['p5']:.1f}-{bands['rail_speed']['p95']:.1f}); "
+              f"{100 * bands['breaks_limit']:.0f}% break a limit")
+        print('  motor: ' + robustness.describe(bands['motor']))
     if args.save_json:
+        strip = lambda d: {k: v for k, v in d.items() if k != 'space'}  # noqa: E731
         with open(args.save_json, 'w') as fh:
-            json.dump({'rocket': rocket, 'goals': goals, 'picks': picks}, fh, default=float)
+            json.dump({'rocket': rocket, 'goals': goals, 'picks': picks,
+                       'buildable': [strip(b) for b in built],
+                       'error_bands': bands and {k: (v if k != 'motor' else {
+                           kk: (vv.tolist() if hasattr(vv, 'tolist') else vv)
+                           for kk, vv in v.items()}) for k, v in bands.items()}},
+                      fh, default=float)
     if args.plot:
         plot(picks, rocket, args.plot)
 
