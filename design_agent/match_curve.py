@@ -448,6 +448,11 @@ def build_parser(target_required: bool = True) -> argparse.ArgumentParser:
     parser.add_argument('--refine-stacks', type=int, default=3,
                         help='refine only the best this many stack layouts')
     parser.add_argument('--seed', type=int, default=0)
+    parser.add_argument('--explain', default=None, metavar='DIR',
+                        help='explain the final design from simulator runs (why its curve has '
+                             'its shape, what drives it, why it beat the others, why it is not '
+                             'closer) and write report.md, facts.json, explain.png to DIR '
+                             '(design_agent/explain.py)')
     parser.add_argument('--peak-weight', type=float, default=None,
                         help='weight of |peak thrust error| in the score (default 0)')
     physics.add_physics_args(parser)
@@ -509,7 +514,7 @@ def compare_propellants(args, case_spec, spaces):
     choice among those given: list only what the team can make."""
     names = list(dict.fromkeys(resolve(p) for p in args.propellant))
     screen_args = argparse.Namespace(**{**vars(args), 'refine': 0, 'plot': None,
-                                        'save_json': None})
+                                        'save_json': None, 'explain': None})
     print(f"Comparing {len(names)} propellants: {', '.join(names)}")
     screened = {}
     for name in names:
@@ -528,7 +533,7 @@ def compare_propellants(args, case_spec, spaces):
         print(f"\n##### Full search with {name} #####")
         run_args = argparse.Namespace(**vars(args))
         if len(finalists) > 1:
-            for key in ('plot', 'save_json'):
+            for key in ('plot', 'save_json', 'explain'):
                 if getattr(args, key):
                     stem, ext = os.path.splitext(getattr(args, key))
                     setattr(run_args, key, f"{stem}_{name}{ext}")
@@ -715,6 +720,15 @@ def run(args, case_spec, spaces, pool):
         with open(args.save_json, 'w') as f:
             json.dump(results, f, default=float)
         print(f"Saved results to {args.save_json}")
+    if args.explain:
+        from design_agent import explain
+        print(f"\n=== Explaining {final_name} (design_agent/explain.py) ===", flush=True)
+        facts = explain.explain_design(
+            final['params'], (target_time, target_thrust), results, final_name,
+            args.max_pressure, case_spec, args.refine_evals, out_dir=args.explain,
+            name=final_name, space=spaces[final_name], pool=pool)
+        print(facts['report'])
+        print(f"Saved explanation to {args.explain}/report.md, facts.json, explain.png")
     return picks
 
 

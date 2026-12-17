@@ -1,0 +1,761 @@
+{
+ "design": {
+  "diameter": 0.0375,
+  "throat": 0.0048,
+  "exit": 0.012,
+  "segments": [
+   {
+    "type": "EndBurner",
+    "length": 0.047
+   }
+  ]
+ },
+ "name": "EndBurner",
+ "kind": "Stack",
+ "summary": {
+  "total_impulse": 71.96126600345227,
+  "peak_thrust": 14.136037520629081,
+  "burn_time": 5.076562499999991,
+  "avg_thrust": 14.17519551930118,
+  "peak_pressure": 870457.9381246064
+ },
+ "alerts": [
+  "Low exit pressure, nozzle flow may separate"
+ ],
+ "anatomy": {
+  "phases": [
+   {
+    "t0": 0.014062499999999999,
+    "t1": 5.09062499999999,
+    "trend": "level",
+    "thrust": [
+     14.136037520629081,
+     14.136037520629081
+    ],
+    "kn": [
+     61.035156250000014,
+     61.035156250000014
+    ],
+    "pressure_mpa": [
+     0.8704579381246064,
+     0.8704579381246064
+    ],
+    "area_cm2": [
+     11.044661672776616,
+     11.044661672776616
+    ],
+    "segments": [
+     {
+      "segment": 0,
+      "label": "EndBurner grain",
+      "type": "EndBurner",
+      "perimeter_cm2": 0.0,
+      "perimeter_rel": 0.0,
+      "length_cm2": 0.0,
+      "length_rel": 0.0,
+      "faces_cm2": 0.0,
+      "burnout_cm2": 0.0
+     }
+    ],
+    "events": [],
+    "pressure_kn": {
+     "measured": null,
+     "n": -0.313,
+     "band_mpa": [
+      0.806715,
+      1.50311
+     ],
+     "law": 0.7616146230007617
+    }
+   }
+  ],
+  "events": [],
+  "propellant": "KNSB",
+  "text": [
+   "Thrust follows chamber pressure, and pressure follows Kn (burning area over throat area); how strongly depends on the KNSB burn rate exponent n at that pressure (steady state: pressure ~ Kn^(1/(1-n))). Each phase below gives the burning area, Kn and pressure the simulation logged.",
+   "0.01 to 5.09 s, thrust level (14 to 14 N, +0.0%). Burning area +0.0% (11 to 11 cm^2), Kn 61 to 61, pressure 0.87 to 0.87 MPa."
+  ]
+ },
+ "drivers": {
+  "base": {
+   "total_impulse": 71.96126600345227,
+   "peak_thrust": 14.136037520629081,
+   "burn_time": 5.076562499999991,
+   "avg_thrust": 14.17519551930118,
+   "peak_pressure": 870457.9381246064,
+   "match_error": 0.3833346688031609
+  },
+  "base_alerts": [
+   "Low exit pressure, nozzle flow may separate"
+  ],
+  "rel_step": 0.05,
+  "rows": [
+   {
+    "dim": "grain diameter",
+    "path": [
+     "diameter"
+    ],
+    "integer": false,
+    "value": 0.0375,
+    "moves": [
+     {
+      "to": 0.035625,
+      "ok": true,
+      "total_impulse": -0.15327561542401216,
+      "peak_thrust": -0.13033273594408576,
+      "burn_time": -0.026315789473682544,
+      "avg_thrust": -0.1303911725976356,
+      "peak_pressure": -0.07515714846477654,
+      "match_error": 0.4991962215804766,
+      "new_alerts": []
+     },
+     {
+      "to": 0.039375,
+      "ok": true,
+      "total_impulse": 0.16088040890371635,
+      "peak_thrust": 0.13378850134398174,
+      "burn_time": 0.02382271468143649,
+      "avg_thrust": 0.13386858120736803,
+      "peak_pressure": 0.07714993616571791,
+      "match_error": 0.43812307147052865,
+      "new_alerts": []
+     }
+    ],
+    "effect": {
+     "total_impulse": 3.1415602432772847,
+     "peak_thrust": 2.6412123728806747,
+     "burn_time": 0.5013850415511902,
+     "avg_thrust": 2.6425975380500364,
+     "peak_pressure": 1.5230708463049447
+    }
+   },
+   {
+    "dim": "throat diameter",
+    "path": [
+     "throat"
+    ],
+    "integer": false,
+    "value": 0.0048,
+    "moves": [
+     {
+      "to": 0.00456,
+      "ok": true,
+      "total_impulse": -0.0006558360358062285,
+      "peak_thrust": -0.02489868637455982,
+      "burn_time": 0.024930747922437088,
+      "avg_thrust": -0.02496420759169148,
+      "peak_pressure": 0.08126477740517382,
+      "match_error": 0.3902641907383235,
+      "new_alerts": []
+     },
+     {
+      "to": 0.005039999999999999,
+      "ok": true,
+      "total_impulse": 0.0007233592934799363,
+      "peak_thrust": 0.02333857645265386,
+      "burn_time": -0.022160664819944078,
+      "avg_thrust": 0.023402642223643227,
+      "peak_pressure": -0.07162413845591946,
+      "match_error": 0.3791553771809726,
+      "new_alerts": []
+     }
+    ],
+    "effect": {
+     "total_impulse": 0.013791953292861649,
+     "peak_thrust": 0.4823726282721367,
+     "burn_time": -0.47091412742381167,
+     "avg_thrust": 0.48366849815334706,
+     "peak_pressure": -1.5288891586109326
+    }
+   },
+   {
+    "dim": "nozzle exit diameter",
+    "path": [
+     "exit"
+    ],
+    "integer": false,
+    "value": 0.012,
+    "moves": [
+     {
+      "to": 0.0114,
+      "ok": true,
+      "total_impulse": 0.05361713645432374,
+      "peak_thrust": 0.05361713645432353,
+      "burn_time": 0.0,
+      "avg_thrust": 0.05361713645432373,
+      "peak_pressure": 0.0,
+      "match_error": 0.36141039667034713,
+      "new_alerts": []
+     },
+     {
+      "to": 0.0126,
+      "ok": true,
+      "total_impulse": -0.05867045301729057,
+      "peak_thrust": -0.058670453017290757,
+      "burn_time": 0.0,
+      "avg_thrust": -0.05867045301729062,
+      "peak_pressure": 0.0,
+      "match_error": 0.422007664481919,
+      "new_alerts": []
+     }
+    ],
+    "effect": {
+     "total_impulse": -1.122875894716143,
+     "peak_thrust": -1.1228758947161428,
+     "burn_time": 0.0,
+     "avg_thrust": -1.1228758947161435,
+     "peak_pressure": 0.0
+    }
+   },
+   {
+    "dim": "EndBurner length",
+    "path": [
+     "segments",
+     0,
+     "length"
+    ],
+    "integer": false,
+    "value": 0.047,
+    "moves": [
+     {
+      "to": 0.044649999999999995,
+      "ok": true,
+      "total_impulse": -0.04972375690607611,
+      "peak_thrust": 0.0,
+      "burn_time": -0.049861495844874176,
+      "avg_thrust": 0.0001449672213005637,
+      "peak_pressure": 0.0,
+      "match_error": 0.4098234274288435,
+      "new_alerts": []
+     },
+     {
+      "to": 0.049350000000000005,
+      "ok": true,
+      "total_impulse": 0.04972375690607631,
+      "peak_thrust": 0.0,
+      "burn_time": 0.049861495844874176,
+      "avg_thrust": -0.00013119724777316806,
+      "peak_pressure": 0.0,
+      "match_error": 0.3740622840148948,
+      "new_alerts": []
+     }
+    ],
+    "effect": {
+     "total_impulse": 0.9944751381215241,
+     "peak_thrust": 0.0,
+     "burn_time": 0.9972299168974835,
+     "avg_thrust": -0.0027616446907373173,
+     "peak_pressure": 0.0
+    }
+   }
+  ],
+  "text": [
+   "Each dimension was moved by 5% either way (whole numbers by one step) and the motor re-simulated. Elasticity = % change of the output per % change of the dimension.",
+   "Impulse is most sensitive to grain diameter (+3.14), nozzle exit diameter (-1.12), EndBurner length (+0.99).",
+   "Peak thrust is most sensitive to grain diameter (+2.64), nozzle exit diameter (-1.12), throat diameter (+0.48).",
+   "Burn time is most sensitive to EndBurner length (+1.00), grain diameter (+0.50), throat diameter (-0.47).",
+   "Peak pressure is most sensitive to throat diameter (-1.53), grain diameter (+1.52), nozzle exit diameter (+0.00).",
+   "Single moves that lower the match error from 0.383: nozzle exit diameter -5% (0.361); EndBurner length +5% (0.374); throat diameter +5% (0.379, peak pressure -7.2%). A move that helps but trips an alert or the pressure limit marks a limit that is holding the design back."
+  ]
+ },
+ "why_this": {
+  "pick": "EndBurner",
+  "ranking": [
+   {
+    "grain": "EndBurner",
+    "terms": {
+     "nrmse": 0.32275405391487544,
+     "impulse": 0.023341741137150228,
+     "burn_time": 0.037238873751135264,
+     "total": 0.3833346688031609
+    },
+    "match": {
+     "impulse_error": -0.046683482274300456,
+     "burn_time_error": -0.07447774750227053,
+     "peak_thrust_error": -0.45887865682260176,
+     "nrmse": 0.32275405391487544
+    },
+    "phases": [
+     "level"
+    ],
+    "windows": [
+     {
+      "t0": 0.046,
+      "t1": 0.6828000000000001,
+      "label": "target falling",
+      "mean_diff": -0.4177578248145126,
+      "rms_diff": 0.4438558405949815,
+      "share": 0.21795287028900862,
+      "sq": 4703.980352333613
+     },
+     {
+      "t0": 0.6828000000000001,
+      "t1": 1.05265,
+      "label": "target rising",
+      "mean_diff": -0.31287727926608505,
+      "rms_diff": 0.31354950243954766,
+      "share": 0.06337514198773098,
+      "sq": 1367.797645157571
+     },
+     {
+      "t0": 1.05265,
+      "t1": 1.6785500000000002,
+      "label": "target falling",
+      "mean_diff": -0.2696575800770871,
+      "rms_diff": 0.2719692740099886,
+      "share": 0.08054242301808266,
+      "sq": 1738.3114748799428
+     },
+     {
+      "t0": 1.6785500000000002,
+      "t1": 1.8634750000000002,
+      "label": "target level",
+      "mean_diff": -0.2510212719507556,
+      "rms_diff": 0.2529703232414912,
+      "share": 0.020626040642614783,
+      "sq": 445.16270788560234
+     },
+     {
+      "t0": 1.8634750000000002,
+      "t1": 2.3186750000000003,
+      "label": "target falling",
+      "mean_diff": -0.1983999539451541,
+      "rms_diff": 0.20256065920657282,
+      "share": 0.03252569531591709,
+      "sq": 701.9876889401959
+     },
+     {
+      "t0": 2.3186750000000003,
+      "t1": 2.517825,
+      "label": "target rising",
+      "mean_diff": -0.2126930266268722,
+      "rms_diff": 0.21806747833926732,
+      "share": 0.01656978175274655,
+      "sq": 357.61826721538944
+     },
+     {
+      "t0": 2.517825,
+      "t1": 4.888,
+      "label": "target falling",
+      "mean_diff": 0.18275659975234473,
+      "rms_diff": 0.29749064619125065,
+      "share": 0.36542643869731645,
+      "sq": 7886.837120227214
+     },
+     {
+      "t0": 4.888,
+      "t1": 14.888,
+      "label": "after target burnout",
+      "mean_diff": 0.08408793400691436,
+      "rms_diff": 0.41578167129147414,
+      "share": 0.188241635718883,
+      "sq": 4062.7359242326165
+     }
+    ]
+   },
+   {
+    "grain": "Stack EndBurner-BATES",
+    "terms": {
+     "nrmse": 0.5754157538022295,
+     "impulse": 0.000458661677909696,
+     "burn_time": 0.4209809264305176,
+     "total": 0.9968553419106567
+    },
+    "match": {
+     "impulse_error": -0.000917323355819392,
+     "burn_time_error": 0.8419618528610352,
+     "peak_thrust_error": 0.4143377263061738,
+     "nrmse": 0.5754157538022295
+    },
+    "phases": [
+     "level"
+    ],
+    "windows": [
+     {
+      "t0": 0.046,
+      "t1": 0.6828000000000001,
+      "label": "target falling",
+      "mean_diff": 0.7511402089469847,
+      "rms_diff": 0.827178179803626,
+      "share": 0.1293469871899888,
+      "sq": 16337.280297322577
+     },
+     {
+      "t0": 0.6828000000000001,
+      "t1": 1.05265,
+      "label": "target rising",
+      "mean_diff": -0.23641485338173227,
+      "rms_diff": 1.071697661911697,
+      "share": 0.12651171508418083,
+      "sq": 15979.168862970202
+     },
+     {
+      "t0": 1.05265,
+      "t1": 1.6785500000000002,
+      "label": "target falling",
+      "mean_diff": -0.9030477947872761,
+      "rms_diff": 0.90374077875387,
+      "share": 0.15196802812570923,
+      "sq": 19194.44994937827
+     },
+     {
+      "t0": 1.6785500000000002,
+      "t1": 1.8634750000000002,
+      "label": "target level",
+      "mean_diff": -0.8844114866609445,
+      "rms_diff": 0.8849666565509412,
+      "share": 0.04313303292555603,
+      "sq": 5447.9540984082005
+     },
+     {
+      "t0": 1.8634750000000002,
+      "t1": 2.3186750000000003,
+      "label": "target falling",
+      "mean_diff": -0.8317901686553429,
+      "rms_diff": 0.832792389257038,
+      "share": 0.09394406420331412,
+      "sq": 11865.684253664633
+     },
+     {
+      "t0": 2.3186750000000003,
+      "t1": 2.517825,
+      "label": "target rising",
+      "mean_diff": -0.846083241337061,
+      "rms_diff": 0.8474502656822848,
+      "share": 0.04276051123436708,
+      "sq": 5400.902432049345
+     },
+     {
+      "t0": 2.517825,
+      "t1": 4.888,
+      "label": "target falling",
+      "mean_diff": -0.4506336149578442,
+      "rms_diff": 0.5081056629759441,
+      "share": 0.18215490464387174,
+      "sq": 23007.228845059086
+     },
+     {
+      "t0": 4.888,
+      "t1": 14.888,
+      "label": "after target burnout",
+      "mean_diff": 0.3646723963850826,
+      "rms_diff": 0.37591588497008416,
+      "share": 0.22128478449373476,
+      "sq": 27949.561318321714
+     }
+    ]
+   },
+   {
+    "grain": "Star",
+    "terms": {
+     "nrmse": 0.9635333570692847,
+     "impulse": 0.21088167182902953,
+     "burn_time": 0.36466848319709355,
+     "total": 1.5390835120954076
+    },
+    "match": {
+     "impulse_error": -0.42176334365805906,
+     "burn_time_error": -0.7293369663941871,
+     "peak_thrust_error": 0.7338079495289904,
+     "nrmse": 0.9635333570692847
+    },
+    "phases": [
+     "rising",
+     "falling"
+    ],
+    "windows": [
+     {
+      "t0": 0.046,
+      "t1": 0.6828000000000001,
+      "label": "target falling",
+      "mean_diff": 0.9581962975010361,
+      "rms_diff": 1.0776270499656584,
+      "share": 0.14415363108873092,
+      "sq": 27728.002820972066
+     },
+     {
+      "t0": 0.6828000000000001,
+      "t1": 1.05265,
+      "label": "target rising",
+      "mean_diff": 1.4009957208793569,
+      "rms_diff": 1.4718523630801337,
+      "share": 0.1566913836213814,
+      "sq": 30139.64403297869
+     },
+     {
+      "t0": 1.05265,
+      "t1": 1.6785500000000002,
+      "label": "target falling",
+      "mean_diff": -0.39505898844169857,
+      "rms_diff": 0.7663788666082214,
+      "share": 0.07175992075133862,
+      "sq": 13803.046582996529
+     },
+     {
+      "t0": 1.6785500000000002,
+      "t1": 1.8634750000000002,
+      "label": "target level",
+      "mean_diff": -1.2819739691769276,
+      "rms_diff": 1.2823570341821249,
+      "share": 0.059470903668485196,
+      "sq": 11439.249724278541
+     },
+     {
+      "t0": 1.8634750000000002,
+      "t1": 2.3186750000000003,
+      "label": "target falling",
+      "mean_diff": -1.2293526511713264,
+      "rms_diff": 1.2300309832986853,
+      "share": 0.13457314164285705,
+      "sq": 25885.192228029257
+     },
+     {
+      "t0": 2.3186750000000003,
+      "t1": 2.517825,
+      "label": "target rising",
+      "mean_diff": -1.2436457238530445,
+      "rms_diff": 1.244576147928085,
+      "share": 0.06056027453722509,
+      "sq": 11648.790602946465
+     },
+     {
+      "t0": 2.517825,
+      "t1": 4.888,
+      "label": "target falling",
+      "mean_diff": -0.8481960974738274,
+      "rms_diff": 0.880078024716036,
+      "share": 0.35884392009546967,
+      "sq": 69023.75717869581
+     },
+     {
+      "t0": 4.888,
+      "t1": 14.888,
+      "label": "after target burnout",
+      "mean_diff": -0.26249545274057473,
+      "rms_diff": 0.27972317909890104,
+      "share": 0.009559866348964899,
+      "sq": 1838.8437328300968
+     }
+    ]
+   }
+  ],
+  "text": [
+   "The target's shape: falling 0.05 to 4.89 s.",
+   "EndBurner has the lowest match error, 0.383 = thrust RMS 0.323 + impulse 0.023 + burn time 0.037. Its curve is level.",
+   "Stack EndBurner-BATES scores 0.997 (+0.614); most of the gap is in the burn time term (0.421 vs 0.037). Its curve is level. Its largest extra error is during after target burnout (4.89 to 14.89 s): RMS thrust difference 38% of the target's average thrust against 42% for EndBurner, above the target on average.",
+   "Star scores 1.539 (+1.156); most of the gap is in the thrust RMS term (0.964 vs 0.323). Its curve is rising, then falling. Its largest extra error is during target falling (2.52 to 4.89 s): RMS thrust difference 88% of the target's average thrust against 30% for EndBurner, below the target on average."
+  ]
+ },
+ "why_not_better": {
+  "peak": {
+   "target_time": 0.046,
+   "target_thrust": 26.35,
+   "design_thrust_then": 14.136037520629081,
+   "design_peak": 14.136037520629081,
+   "design_peak_time": 0.014062499999999999
+  },
+  "match": {
+   "match_error": 0.3833346688031609,
+   "nrmse": 0.32275405391487544,
+   "impulse_error": -0.046683482274300456,
+   "burn_time_error": -0.07447774750227053,
+   "peak_thrust_error": -0.45887865682260176
+  },
+  "windows": [
+   {
+    "t0": 0.046,
+    "t1": 0.6828000000000001,
+    "label": "target falling",
+    "mean_diff": -0.4177578248145126,
+    "rms_diff": 0.4438558405949815,
+    "share": 0.21795287028900862,
+    "sq": 4703.980352333613
+   },
+   {
+    "t0": 0.6828000000000001,
+    "t1": 1.05265,
+    "label": "target rising",
+    "mean_diff": -0.31287727926608505,
+    "rms_diff": 0.31354950243954766,
+    "share": 0.06337514198773098,
+    "sq": 1367.797645157571
+   },
+   {
+    "t0": 1.05265,
+    "t1": 1.6785500000000002,
+    "label": "target falling",
+    "mean_diff": -0.2696575800770871,
+    "rms_diff": 0.2719692740099886,
+    "share": 0.08054242301808266,
+    "sq": 1738.3114748799428
+   },
+   {
+    "t0": 1.6785500000000002,
+    "t1": 1.8634750000000002,
+    "label": "target level",
+    "mean_diff": -0.2510212719507556,
+    "rms_diff": 0.2529703232414912,
+    "share": 0.020626040642614783,
+    "sq": 445.16270788560234
+   },
+   {
+    "t0": 1.8634750000000002,
+    "t1": 2.3186750000000003,
+    "label": "target falling",
+    "mean_diff": -0.1983999539451541,
+    "rms_diff": 0.20256065920657282,
+    "share": 0.03252569531591709,
+    "sq": 701.9876889401959
+   },
+   {
+    "t0": 2.3186750000000003,
+    "t1": 2.517825,
+    "label": "target rising",
+    "mean_diff": -0.2126930266268722,
+    "rms_diff": 0.21806747833926732,
+    "share": 0.01656978175274655,
+    "sq": 357.61826721538944
+   },
+   {
+    "t0": 2.517825,
+    "t1": 4.888,
+    "label": "target falling",
+    "mean_diff": 0.18275659975234473,
+    "rms_diff": 0.29749064619125065,
+    "share": 0.36542643869731645,
+    "sq": 7886.837120227214
+   },
+   {
+    "t0": 4.888,
+    "t1": 14.888,
+    "label": "after target burnout",
+    "mean_diff": 0.08408793400691436,
+    "rms_diff": 0.41578167129147414,
+    "share": 0.188241635718883,
+    "sq": 4062.7359242326165
+   }
+  ],
+  "margins": [
+   {
+    "limit": "peak mass flux",
+    "value": 0.0,
+    "limit_value": 1406.4697609001405,
+    "unit": "kg/m^2/s",
+    "margin": 1.0
+   },
+   {
+    "limit": "case strength (min margin of safety)",
+    "value": 9.902583842593415,
+    "limit_value": 0.0,
+    "unit": "",
+    "margin": 9.902583842593415
+   }
+  ],
+  "counterfactuals": [
+   {
+    "run": "control (all limits kept)",
+    "ok": true,
+    "match_error": 0.36008748424426723,
+    "peak_pressure_mpa": 0.8339899027570051,
+    "alerts": [
+     "Low exit pressure, nozzle flow may separate"
+    ],
+    "flagged_alerts": [],
+    "params": {
+     "diameter": 0.03793414936575573,
+     "throat": 0.004993932678287662,
+     "exit": 0.012078420680930456,
+     "segments": [
+      {
+       "type": "EndBurner",
+       "length": 0.047860360667725796
+      }
+     ]
+    }
+   },
+   {
+    "run": "pressure cap and case strength lifted",
+    "ok": true,
+    "match_error": 0.36008748424426723,
+    "peak_pressure_mpa": 0.8339899027570051,
+    "alerts": [
+     "Low exit pressure, nozzle flow may separate"
+    ],
+    "flagged_alerts": [],
+    "params": {
+     "diameter": 0.03793414936575573,
+     "throat": 0.004993932678287662,
+     "exit": 0.012078420680930456,
+     "segments": [
+      {
+       "type": "EndBurner",
+       "length": 0.047860360667725796
+      }
+     ]
+    },
+    "gain_vs_control": 0.0,
+    "binding": false
+   },
+   {
+    "run": "port/throat and mass flux alerts lifted",
+    "ok": true,
+    "match_error": 0.36008748424426723,
+    "peak_pressure_mpa": 0.8339899027570051,
+    "alerts": [
+     "Low exit pressure, nozzle flow may separate"
+    ],
+    "flagged_alerts": [],
+    "params": {
+     "diameter": 0.03793414936575573,
+     "throat": 0.004993932678287662,
+     "exit": 0.012078420680930456,
+     "segments": [
+      {
+       "type": "EndBurner",
+       "length": 0.047860360667725796
+      }
+     ]
+    },
+    "gain_vs_control": 0.0,
+    "binding": false
+   },
+   {
+    "run": "search envelope widened 50% each way",
+    "ok": true,
+    "match_error": 0.36008748424426723,
+    "peak_pressure_mpa": 0.8339899027570051,
+    "alerts": [
+     "Low exit pressure, nozzle flow may separate"
+    ],
+    "flagged_alerts": [],
+    "params": {
+     "diameter": 0.03793414936575573,
+     "throat": 0.004993932678287662,
+     "exit": 0.012078420680930456,
+     "segments": [
+      {
+       "type": "EndBurner",
+       "length": 0.047860360667725796
+      }
+     ]
+    },
+    "gain_vs_control": 0.0,
+    "binding": false
+   }
+  ],
+  "evals": 30,
+  "text": [
+   "Match error 0.383: thrust RMS 0.323, impulse -4.7%, burn time -7.4%, peak thrust -46%.",
+   "Where the remaining thrust error sits: 37% during target falling (2.52 to 4.89 s), where the design is above the target by 18% of its average thrust; 22% during target falling (0.05 to 0.68 s), where the design is below the target by 42% of its average thrust.",
+   "Peak: the target peaks at 26 N at 0.05 s, where the design gives 14 N; the design's own peak is 14 N at 0.01 s. A short peak weighs little in the score, which integrates over the burn.",
+   "The design is at least 15% inside every limit checked (peak mass flux, case strength (min margin of safety)).",
+   "A plain re-search from this design with every limit kept already reaches 0.360, so 0.023 of the error is search budget or rounding to buildable sizes, not a limit.",
+   "Counterfactual searches (30 simulations each, Nelder-Mead from this design). Control with every limit kept: 0.360.",
+   "Pressure cap and case strength lifted: 0.360 (+0.000 vs control), not binding; its best design runs at 0.83 MPa peak.",
+   "Port/throat and mass flux alerts lifted: 0.360 (+0.000 vs control), not binding.",
+   "Search envelope widened 50% each way: 0.360 (+0.000 vs control), not binding.",
+   "No lifted limit beats the control search, so the remaining error is not caused by the pressure or case limits, the alerts or the envelope. It comes from what this grain layout can do with this propellant in this simulator (openMotor is 0-D and erosive burning is off by default), which a different layout or physics would have to change. This is a statement about the model, tested only for the limits listed above."
+  ]
+ },
+ "report": "# Why this design: EndBurner\n\nEvery statement below comes from openMotor simulations of this design or of a named change to it (numbers in facts.json). No surrogate or language model is involved.\n\n**Design.** grain diameter 37.5 mm, throat 4.80 mm, exit 12.00 mm; head end first: EndBurner (length 47.0 mm).\n\n**Performance.** impulse 72 Ns, peak thrust 14 N, average 14 N, burn time 5.08 s, peak pressure 0.87 MPa. Alerts: Low exit pressure, nozzle flow may separate.\n\n## Why the curve has this shape\n\n- Thrust follows chamber pressure, and pressure follows Kn (burning area over throat area); how strongly depends on the KNSB burn rate exponent n at that pressure (steady state: pressure ~ Kn^(1/(1-n))). Each phase below gives the burning area, Kn and pressure the simulation logged.\n- 0.01 to 5.09 s, thrust level (14 to 14 N, +0.0%). Burning area +0.0% (11 to 11 cm^2), Kn 61 to 61, pressure 0.87 to 0.87 MPa.\n\n## What drives it\n\n- Each dimension was moved by 5% either way (whole numbers by one step) and the motor re-simulated. Elasticity = % change of the output per % change of the dimension.\n- Impulse is most sensitive to grain diameter (+3.14), nozzle exit diameter (-1.12), EndBurner length (+0.99).\n- Peak thrust is most sensitive to grain diameter (+2.64), nozzle exit diameter (-1.12), throat diameter (+0.48).\n- Burn time is most sensitive to EndBurner length (+1.00), grain diameter (+0.50), throat diameter (-0.47).\n- Peak pressure is most sensitive to throat diameter (-1.53), grain diameter (+1.52), nozzle exit diameter (+0.00).\n- Single moves that lower the match error from 0.383: nozzle exit diameter -5% (0.361); EndBurner length +5% (0.374); throat diameter +5% (0.379, peak pressure -7.2%). A move that helps but trips an alert or the pressure limit marks a limit that is holding the design back.\n\n## Why this design and not the others\n\n- The target's shape: falling 0.05 to 4.89 s.\n- EndBurner has the lowest match error, 0.383 = thrust RMS 0.323 + impulse 0.023 + burn time 0.037. Its curve is level.\n- Stack EndBurner-BATES scores 0.997 (+0.614); most of the gap is in the burn time term (0.421 vs 0.037). Its curve is level. Its largest extra error is during after target burnout (4.89 to 14.89 s): RMS thrust difference 38% of the target's average thrust against 42% for EndBurner, above the target on average.\n- Star scores 1.539 (+1.156); most of the gap is in the thrust RMS term (0.964 vs 0.323). Its curve is rising, then falling. Its largest extra error is during target falling (2.52 to 4.89 s): RMS thrust difference 88% of the target's average thrust against 30% for EndBurner, below the target on average.\n\n## Why the match is not closer\n\n- Match error 0.383: thrust RMS 0.323, impulse -4.7%, burn time -7.4%, peak thrust -46%.\n- Where the remaining thrust error sits: 37% during target falling (2.52 to 4.89 s), where the design is above the target by 18% of its average thrust; 22% during target falling (0.05 to 0.68 s), where the design is below the target by 42% of its average thrust.\n- Peak: the target peaks at 26 N at 0.05 s, where the design gives 14 N; the design's own peak is 14 N at 0.01 s. A short peak weighs little in the score, which integrates over the burn.\n- The design is at least 15% inside every limit checked (peak mass flux, case strength (min margin of safety)).\n- A plain re-search from this design with every limit kept already reaches 0.360, so 0.023 of the error is search budget or rounding to buildable sizes, not a limit.\n- Counterfactual searches (30 simulations each, Nelder-Mead from this design). Control with every limit kept: 0.360.\n- Pressure cap and case strength lifted: 0.360 (+0.000 vs control), not binding; its best design runs at 0.83 MPa peak.\n- Port/throat and mass flux alerts lifted: 0.360 (+0.000 vs control), not binding.\n- Search envelope widened 50% each way: 0.360 (+0.000 vs control), not binding.\n- No lifted limit beats the control search, so the remaining error is not caused by the pressure or case limits, the alerts or the envelope. It comes from what this grain layout can do with this propellant in this simulator (openMotor is 0-D and erosive burning is off by default), which a different layout or physics would have to change. This is a statement about the model, tested only for the limits listed above.\n"
+}

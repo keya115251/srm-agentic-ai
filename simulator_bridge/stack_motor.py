@@ -92,16 +92,14 @@ def build_grain(segment: dict, diameter: float, inverted_fins: bool = False):
     return grain
 
 
-def run_stack_sim(params: dict, propellant_props: dict = None,
-                  inverted_fins: bool = False, nozzle_efficiency: float = 0.94,
-                  div_angle: float = 15, conv_angle: float = 30,
-                  throat_length: float = 0.0, erosion_coeff: float = 0.0,
-                  slag_coeff: float = 0.0) -> SimSummary:
-    """Builds the stacked motor from `params` and runs a full headless
-    simulation. Returns the same summary dict as run_bates_sim().
-
-    throat_length, erosion_coeff and slag_coeff default to 0 (idealized,
-    non-eroding, zero-length throat); see bates_motor.run_bates_sim()."""
+def build_stack_motor(params: dict, propellant_props: dict = None,
+                      inverted_fins: bool = False, nozzle_efficiency: float = 0.94,
+                      div_angle: float = 15, conv_angle: float = 30,
+                      throat_length: float = 0.0, erosion_coeff: float = 0.0,
+                      slag_coeff: float = 0.0):
+    """The motorlib Motor for a stack, ready to simulate (optional physics
+    applied). run_stack_sim() runs it; design_agent/explain.py keeps it to
+    read per-segment burning areas afterwards."""
     if not params.get('segments'):
         raise ValueError('a stack needs at least one segment')
     if any(s['type'] == 'EndBurner' for s in params['segments'][1:]):
@@ -128,6 +126,22 @@ def run_stack_sim(params: dict, propellant_props: dict = None,
     motor.config.setProperties(motor_config_for(params['diameter']))
 
     physics.apply(motor)  # optional erosive burning, throat erosion
+    return motor
+
+
+def run_stack_sim(params: dict, propellant_props: dict = None,
+                  inverted_fins: bool = False, nozzle_efficiency: float = 0.94,
+                  div_angle: float = 15, conv_angle: float = 30,
+                  throat_length: float = 0.0, erosion_coeff: float = 0.0,
+                  slag_coeff: float = 0.0) -> SimSummary:
+    """Builds the stacked motor from `params` and runs a full headless
+    simulation. Returns the same summary dict as run_bates_sim().
+
+    throat_length, erosion_coeff and slag_coeff default to 0 (idealized,
+    non-eroding, zero-length throat); see bates_motor.run_bates_sim()."""
+    motor = build_stack_motor(params, propellant_props, inverted_fins, nozzle_efficiency,
+                              div_angle, conv_angle, throat_length, erosion_coeff,
+                              slag_coeff)
     result = motor.runSimulation()
     channels = result.channels
     time = list(channels['time'].getData())

@@ -1,0 +1,1410 @@
+{
+ "design": {
+  "diameter": 0.0655,
+  "throat": 0.023,
+  "exit": 0.0405,
+  "segments": [
+   {
+    "type": "Finocyl",
+    "length": 0.159,
+    "coreDiameter": 0.019,
+    "numFins": 4,
+    "finWidth": 0.005,
+    "finLength": 0.0095,
+    "inhibitedEnds": 0
+   },
+   {
+    "type": "Finocyl",
+    "length": 0.079,
+    "coreDiameter": 0.0305,
+    "numFins": 5,
+    "finWidth": 0.0065,
+    "finLength": 0.007,
+    "inhibitedEnds": 2
+   },
+   {
+    "type": "BATES",
+    "length": 0.155,
+    "coreDiameter": 0.04,
+    "inhibitedEnds": 1
+   }
+  ]
+ },
+ "name": "Stack Finocyl-Finocyl-BATES",
+ "kind": "Stack",
+ "summary": {
+  "total_impulse": 1812.5443249706266,
+  "peak_thrust": 1147.9582743684155,
+  "burn_time": 1.9404375000000023,
+  "avg_thrust": 934.0905465755143,
+  "peak_pressure": 2124380.52444189
+ },
+ "alerts": [
+  "Low exit pressure, nozzle flow may separate"
+ ],
+ "anatomy": {
+  "phases": [
+   {
+    "t0": 0.0245625,
+    "t1": 1.2579070312500014,
+    "trend": "rising",
+    "thrust": [
+     961.6845418431602,
+     1145.4460537476884
+    ],
+    "kn": [
+     151.28710908457677,
+     177.43491799204688
+    ],
+    "pressure_mpa": [
+     1.811849802085086,
+     2.120165511865122
+    ],
+    "area_cm2": [
+     628.5610672136935,
+     737.198840594576
+    ],
+    "segments": [
+     {
+      "segment": 0,
+      "label": "Finocyl (segment 1, head end)",
+      "type": "Finocyl",
+      "perimeter_cm2": 76.49553151836214,
+      "perimeter_rel": 0.37054152529105133,
+      "length_cm2": -31.26238636742154,
+      "length_rel": -0.12009145302003359,
+      "faces_cm2": -31.178756728634607,
+      "burnout_cm2": 0.0
+     },
+     {
+      "segment": 1,
+      "label": "Finocyl (segment 2)",
+      "type": "Finocyl",
+      "perimeter_cm2": 34.654672401389575,
+      "perimeter_rel": 0.25770572189075946,
+      "length_cm2": 0.0,
+      "length_rel": 0.0,
+      "faces_cm2": 0.0,
+      "burnout_cm2": 0.0
+     },
+     {
+      "segment": 2,
+      "label": "BATES (segment 3, nozzle end)",
+      "type": "BATES",
+      "perimeter_cm2": 89.79465331799695,
+      "perimeter_rel": 0.47174471065549395,
+      "length_cm2": -14.93234063299833,
+      "length_rel": -0.0615235470604866,
+      "faces_cm2": -14.932529371752532,
+      "burnout_cm2": 0.0
+     }
+    ],
+    "events": [
+     {
+      "time": 0.34387499999999993,
+      "segment": 0,
+      "kind": "fins_gone",
+      "text": "the fins of the Finocyl (segment 1, head end) have burned through (regression reaches half the fin width, 2.5 mm)"
+     },
+     {
+      "time": 0.4421249999999999,
+      "segment": 1,
+      "kind": "fins_gone",
+      "text": "the fins of the Finocyl (segment 2) have burned through (regression reaches half the fin width, 3.2 mm)"
+     }
+    ],
+    "pressure_kn": {
+     "measured": 0.985707196470472,
+     "n": -0.0145,
+     "band_mpa": [
+      1.50311,
+      3.79225
+     ],
+     "law": 0.9857072449482505
+    }
+   },
+   {
+    "t0": 1.2579070312500014,
+    "t1": 1.9650000000000023,
+    "trend": "falling",
+    "thrust": [
+     1145.4460537476884,
+     60.03632323672121
+    ],
+    "kn": [
+     177.43491799204688,
+     37.918401560219486
+    ],
+    "pressure_mpa": [
+     2.120165511865122,
+     0.2990612556130821
+    ],
+    "area_cm2": [
+     737.198840594576,
+     157.54171717568195
+    ],
+    "segments": [
+     {
+      "segment": 0,
+      "label": "Finocyl (segment 1, head end)",
+      "type": "Finocyl",
+      "perimeter_cm2": -115.63135259094008,
+      "perimeter_rel": -0.45452419011308004,
+      "length_cm2": -16.169802414678127,
+      "length_rel": -0.07900422319704876,
+      "faces_cm2": -19.985415602805798,
+      "burnout_cm2": 0.0
+     },
+     {
+      "segment": 1,
+      "label": "Finocyl (segment 2)",
+      "type": "Finocyl",
+      "perimeter_cm2": -150.6653295935457,
+      "perimeter_rel": -0.890833525649452,
+      "length_cm2": 0.0,
+      "length_rel": 0.0,
+      "faces_cm2": 0.0,
+      "burnout_cm2": 0.0
+     },
+     {
+      "segment": 2,
+      "label": "BATES (segment 3, nozzle end)",
+      "type": "BATES",
+      "perimeter_cm2": 25.36033302241994,
+      "perimeter_rel": 0.09440593219111608,
+      "length_cm2": -5.484567010534498,
+      "length_rel": -0.019308241183906588,
+      "faces_cm2": -5.48437827178031,
+      "burnout_cm2": -291.59768171308855
+     }
+    ],
+    "events": [
+     {
+      "time": 1.6456875000000017,
+      "segment": 2,
+      "kind": "burnout",
+      "area_lost_cm2": 291.59768171308855,
+      "text": "the BATES (segment 3, nozzle end) burns out (its web is used up), taking 292 cm^2 of burning surface with it"
+     }
+    ],
+    "pressure_kn": {
+     "measured": 1.269208426578498,
+     "n": null,
+     "band_mpa": null,
+     "law": null
+    }
+   }
+  ],
+  "events": [
+   {
+    "time": 0.34387499999999993,
+    "segment": 0,
+    "kind": "fins_gone",
+    "text": "the fins of the Finocyl (segment 1, head end) have burned through (regression reaches half the fin width, 2.5 mm)"
+   },
+   {
+    "time": 0.4421249999999999,
+    "segment": 1,
+    "kind": "fins_gone",
+    "text": "the fins of the Finocyl (segment 2) have burned through (regression reaches half the fin width, 3.2 mm)"
+   },
+   {
+    "time": 1.6456875000000017,
+    "segment": 2,
+    "kind": "burnout",
+    "area_lost_cm2": 291.59768171308855,
+    "text": "the BATES (segment 3, nozzle end) burns out (its web is used up), taking 292 cm^2 of burning surface with it"
+   }
+  ],
+  "propellant": "KNSB",
+  "text": [
+   "Thrust follows chamber pressure, and pressure follows Kn (burning area over throat area); how strongly depends on the KNSB burn rate exponent n at that pressure (steady state: pressure ~ Kn^(1/(1-n))). Each phase below gives the burning area, Kn and pressure the simulation logged.",
+   "0.02 to 1.26 s, thrust rising (962 to 1145 N, +19%). Burning area +17% (629 to 737 cm^2), Kn 151 to 177, pressure 1.81 to 2.12 MPa. Main changes: BATES (segment 3, nozzle end) core +90 cm^2 from perimeter +47% (the port widens as it burns outward); Finocyl (segment 1, head end) core +76 cm^2 from perimeter +37% (the port widens as it burns outward). Gains (+201 cm^2) outweigh losses (-92 cm^2). At 0.34 s the fins of the Finocyl (segment 1, head end) have burned through (regression reaches half the fin width, 2.5 mm). At 0.44 s the fins of the Finocyl (segment 2) have burned through (regression reaches half the fin width, 3.2 mm). Pressure moved 0.99 times as much as Kn (log terms); KNSB has n = -0.015 between 1.50 and 3.79 MPa, which predicts 0.99.",
+   "1.26 to 1.97 s, thrust falling (1145 to 60 N, -95%). Burning area -79% (737 to 158 cm^2), Kn 177 to 38, pressure 2.12 to 0.30 MPa. Main changes: BATES (segment 3, nozzle end) -292 cm^2 at burnout; Finocyl (segment 2) core -151 cm^2 from perimeter -89% (the burning front reaches the case wall in places); Finocyl (segment 1, head end) core -116 cm^2 from perimeter -45% (the burning front reaches the case wall in places). Losses (-605 cm^2) outweigh gains (+25 cm^2). At 1.65 s the BATES (segment 3, nozzle end) burns out (its web is used up), taking 292 cm^2 of burning surface with it. Pressure moved 1.27 times as much as Kn (log terms); the pressure crosses KNSB burn rate bands here, so no single n applies."
+  ]
+ },
+ "drivers": {
+  "base": {
+   "total_impulse": 1812.5443249706266,
+   "peak_thrust": 1147.9582743684155,
+   "burn_time": 1.9404375000000023,
+   "avg_thrust": 934.0905465755143,
+   "peak_pressure": 2124380.52444189,
+   "match_error": 0.1020282724128753
+  },
+  "base_alerts": [
+   "Low exit pressure, nozzle flow may separate"
+  ],
+  "rel_step": 0.05,
+  "rows": [
+   {
+    "dim": "grain diameter",
+    "path": [
+     "diameter"
+    ],
+    "integer": false,
+    "value": 0.0655,
+    "moves": [
+     {
+      "to": 0.062225,
+      "ok": true,
+      "total_impulse": -0.14145062135851338,
+      "peak_thrust": -0.03782189535011528,
+      "burn_time": -0.09810126582278715,
+      "avg_thrust": -0.04806454859399839,
+      "peak_pressure": -0.03429084434032152,
+      "match_error": 0.38729441399816283,
+      "new_alerts": []
+     },
+     {
+      "to": 0.068775,
+      "ok": true,
+      "total_impulse": 0.1523774538270773,
+      "peak_thrust": 0.03862729293995228,
+      "burn_time": 0.08987341772151654,
+      "avg_thrust": 0.057349812454579645,
+      "peak_pressure": 0.035021050035449135,
+      "match_error": 0.33371901906601853,
+      "new_alerts": []
+     }
+    ],
+    "effect": {
+     "total_impulse": 2.9382807518559066,
+     "peak_thrust": 0.7644918829006755,
+     "burn_time": 1.879746835443037,
+     "avg_thrust": 1.0541436104857804,
+     "peak_pressure": 0.6931189437577064
+    }
+   },
+   {
+    "dim": "throat diameter",
+    "path": [
+     "throat"
+    ],
+    "integer": false,
+    "value": 0.023,
+    "moves": [
+     {
+      "to": 0.021849999999999998,
+      "ok": true,
+      "total_impulse": 0.017493390328932712,
+      "peak_thrust": 0.013307508203367086,
+      "burn_time": 0.0,
+      "avg_thrust": 0.0174933903289327,
+      "peak_pressure": 0.10619194108776801,
+      "match_error": 0.1008372480699025,
+      "new_alerts": []
+     },
+     {
+      "to": 0.02415,
+      "ok": true,
+      "total_impulse": -0.017699846754437594,
+      "peak_thrust": -0.013271651662426248,
+      "burn_time": -0.012658227848101273,
+      "avg_thrust": -0.005106255046161207,
+      "peak_pressure": -0.09153310347548055,
+      "match_error": 0.11078759011854301,
+      "new_alerts": []
+     }
+    ],
+    "effect": {
+     "total_impulse": -0.35193237083370305,
+     "peak_thrust": -0.26579159865793334,
+     "burn_time": -0.12658227848101272,
+     "avg_thrust": -0.22599645375093907,
+     "peak_pressure": -1.9772504456324858
+    }
+   },
+   {
+    "dim": "nozzle exit diameter",
+    "path": [
+     "exit"
+    ],
+    "integer": false,
+    "value": 0.0405,
+    "moves": [
+     {
+      "to": 0.038475,
+      "ok": true,
+      "total_impulse": -0.0030963318980927086,
+      "peak_thrust": -0.005741176924428545,
+      "burn_time": 0.0,
+      "avg_thrust": -0.003096331898092737,
+      "peak_pressure": 0.0,
+      "match_error": 0.10770806372698641,
+      "new_alerts": []
+     },
+     {
+      "to": 0.042525,
+      "ok": true,
+      "total_impulse": 0.0011828911133302737,
+      "peak_thrust": 0.00388421037299098,
+      "burn_time": -0.012658227848101273,
+      "avg_thrust": 0.014018569204526807,
+      "peak_pressure": 0.0,
+      "match_error": 0.09942958409013172,
+      "new_alerts": []
+     }
+    ],
+    "effect": {
+     "total_impulse": 0.04279223011422983,
+     "peak_thrust": 0.09625387297419526,
+     "burn_time": -0.12658227848101272,
+     "avg_thrust": 0.17114901102619542,
+     "peak_pressure": 0.0
+    }
+   },
+   {
+    "dim": "Finocyl seg 1 length",
+    "path": [
+     "segments",
+     0,
+     "length"
+    ],
+    "integer": false,
+    "value": 0.159,
+    "moves": [
+     {
+      "to": 0.15105,
+      "ok": true,
+      "total_impulse": -0.026488165996645763,
+      "peak_thrust": -0.022270277511624307,
+      "burn_time": -0.012658227848101273,
+      "avg_thrust": -0.014007245047884824,
+      "peak_pressure": -0.020191125074448146,
+      "match_error": 0.12207547423994662,
+      "new_alerts": []
+     },
+     {
+      "to": 0.16695000000000002,
+      "ok": true,
+      "total_impulse": 0.026581116568140946,
+      "peak_thrust": 0.0222608559799523,
+      "burn_time": 0.0,
+      "avg_thrust": 0.026581116568140894,
+      "peak_pressure": 0.020182583136689167,
+      "match_error": 0.09216017861164034,
+      "new_alerts": []
+     }
+    ],
+    "effect": {
+     "total_impulse": 0.5306928256478671,
+     "peak_thrust": 0.445311334915766,
+     "burn_time": 0.12658227848101272,
+     "avg_thrust": 0.4058836161602572,
+     "peak_pressure": 0.4037370821113731
+    }
+   },
+   {
+    "dim": "Finocyl seg 1 core diameter",
+    "path": [
+     "segments",
+     0,
+     "coreDiameter"
+    ],
+    "integer": false,
+    "value": 0.019,
+    "moves": [
+     {
+      "to": 0.01805,
+      "ok": true,
+      "total_impulse": 0.0045453973537384175,
+      "peak_thrust": -0.0027439453825295647,
+      "burn_time": 0.0,
+      "avg_thrust": 0.004545397353738393,
+      "peak_pressure": -0.00248777072432929,
+      "match_error": 0.10524497488668386,
+      "new_alerts": []
+     },
+     {
+      "to": 0.01995,
+      "ok": true,
+      "total_impulse": -0.00513212870459951,
+      "peak_thrust": 0.003956953733388995,
+      "burn_time": -0.012658227848101273,
+      "avg_thrust": 0.007622587594059498,
+      "peak_pressure": 0.0035875326521171195,
+      "match_error": 0.11699880053714204,
+      "new_alerts": []
+     }
+    ],
+    "effect": {
+     "total_impulse": -0.09677526058337926,
+     "peak_thrust": 0.0670089911591856,
+     "burn_time": -0.12658227848101272,
+     "avg_thrust": 0.030771902403211045,
+     "peak_pressure": 0.060753033764464094
+    }
+   },
+   {
+    "dim": "Finocyl seg 1 number of fins",
+    "path": [
+     "segments",
+     0,
+     "numFins"
+    ],
+    "integer": true,
+    "value": 4,
+    "moves": [
+     {
+      "to": 3,
+      "ok": true,
+      "total_impulse": -0.025273250919400213,
+      "peak_thrust": -0.028616096440878085,
+      "burn_time": 0.0379746835443037,
+      "avg_thrust": -0.060933985641861144,
+      "peak_pressure": -0.025944498539753735,
+      "match_error": 0.1570095123414545,
+      "new_alerts": []
+     },
+     {
+      "to": 5,
+      "ok": true,
+      "total_impulse": 0.011580698334922672,
+      "peak_thrust": 0.00993288028185939,
+      "burn_time": -0.05063291139240509,
+      "avg_thrust": 0.06553166891278528,
+      "peak_pressure": 0.00900554687815905,
+      "match_error": 0.11178108490564673,
+      "new_alerts": []
+     }
+    ],
+    "effect": {
+     "total_impulse": -0.025273250919400213,
+     "peak_thrust": -0.028616096440878085,
+     "burn_time": -0.05063291139240509,
+     "avg_thrust": 0.06553166891278528,
+     "peak_pressure": -0.025944498539753735
+    }
+   },
+   {
+    "dim": "Finocyl seg 1 fin width",
+    "path": [
+     "segments",
+     0,
+     "finWidth"
+    ],
+    "integer": false,
+    "value": 0.005,
+    "moves": [
+     {
+      "to": 0.00475,
+      "ok": true,
+      "total_impulse": 0.001044551631082163,
+      "peak_thrust": -0.0009117218989106598,
+      "burn_time": 0.0,
+      "avg_thrust": 0.0010445516310821146,
+      "peak_pressure": -0.0008266035699109816,
+      "match_error": 0.10422193235281571,
+      "new_alerts": []
+     },
+     {
+      "to": 0.00525,
+      "ok": true,
+      "total_impulse": -0.0005485586393781655,
+      "peak_thrust": 0.0004715039600839973,
+      "burn_time": -0.012658227848101273,
+      "avg_thrust": 0.012264921378065714,
+      "peak_pressure": 0.0004274843645835199,
+      "match_error": 0.1011174221291388,
+      "new_alerts": []
+     }
+    ],
+    "effect": {
+     "total_impulse": -0.015931102704603285,
+     "peak_thrust": 0.01383225858994657,
+     "burn_time": -0.12658227848101272,
+     "avg_thrust": 0.11220369746983598,
+     "peak_pressure": 0.012540879344945013
+    }
+   },
+   {
+    "dim": "Finocyl seg 1 fin length",
+    "path": [
+     "segments",
+     0,
+     "finLength"
+    ],
+    "integer": false,
+    "value": 0.0095,
+    "moves": [
+     {
+      "to": 0.009025,
+      "ok": true,
+      "total_impulse": 0.0011082408600809246,
+      "peak_thrust": -0.005869008758117892,
+      "burn_time": 0.0,
+      "avg_thrust": 0.0011082408600808812,
+      "peak_pressure": -0.005321078277373799,
+      "match_error": 0.10800367686880503,
+      "new_alerts": []
+     },
+     {
+      "to": 0.009975,
+      "ok": true,
+      "total_impulse": -0.0012701347069122482,
+      "peak_thrust": 0.00704290373431418,
+      "burn_time": -0.012658227848101273,
+      "avg_thrust": 0.011534094335306794,
+      "peak_pressure": 0.006385378453978026,
+      "match_error": 0.11375028312213467,
+      "new_alerts": []
+     }
+    ],
+    "effect": {
+     "total_impulse": -0.023783755669931725,
+     "peak_thrust": 0.1291191249243207,
+     "burn_time": -0.12658227848101272,
+     "avg_thrust": 0.10425853475225913,
+     "peak_pressure": 0.11706456731351825
+    }
+   },
+   {
+    "dim": "Finocyl seg 1 inhibited ends",
+    "path": [
+     "segments",
+     0,
+     "inhibitedEnds"
+    ],
+    "integer": true,
+    "value": 0,
+    "moves": [
+     {
+      "to": 1,
+      "ok": true,
+      "total_impulse": -0.0024450807572648546,
+      "peak_thrust": 0.009017900826710607,
+      "burn_time": 0.012658227848101273,
+      "avg_thrust": -0.014914517247799075,
+      "peak_pressure": 0.00817598987736221,
+      "match_error": 0.11447154254096062,
+      "new_alerts": []
+     }
+    ],
+    "effect": {
+     "total_impulse": -0.0024450807572648546,
+     "peak_thrust": 0.009017900826710607,
+     "burn_time": 0.012658227848101273,
+     "avg_thrust": -0.014914517247799075,
+     "peak_pressure": 0.00817598987736221
+    }
+   },
+   {
+    "dim": "Finocyl seg 2 length",
+    "path": [
+     "segments",
+     1,
+     "length"
+    ],
+    "integer": false,
+    "value": 0.079,
+    "moves": [
+     {
+      "to": 0.07504999999999999,
+      "ok": true,
+      "total_impulse": -0.011399185350058511,
+      "peak_thrust": -0.01246983613169218,
+      "burn_time": 0.0,
+      "avg_thrust": -0.011399185350058485,
+      "peak_pressure": -0.011305652606324853,
+      "match_error": 0.11047762618564841,
+      "new_alerts": []
+     },
+     {
+      "to": 0.08295000000000001,
+      "ok": true,
+      "total_impulse": 0.011427069859763125,
+      "peak_thrust": 0.01246711067534405,
+      "burn_time": 0.0,
+      "avg_thrust": 0.011427069859763165,
+      "peak_pressure": 0.011303181598499289,
+      "match_error": 0.09514965990863114,
+      "new_alerts": []
+     }
+    ],
+    "effect": {
+     "total_impulse": 0.22826255209821636,
+     "peak_thrust": 0.2493694680703623,
+     "burn_time": 0.0,
+     "avg_thrust": 0.2282625520982165,
+     "peak_pressure": 0.2260883420482414
+    }
+   },
+   {
+    "dim": "Finocyl seg 2 core diameter",
+    "path": [
+     "segments",
+     1,
+     "coreDiameter"
+    ],
+    "integer": false,
+    "value": 0.0305,
+    "moves": [
+     {
+      "to": 0.028974999999999997,
+      "ok": true,
+      "total_impulse": 0.007153704284228971,
+      "peak_thrust": 0.006570849900619466,
+      "burn_time": 0.0,
+      "avg_thrust": 0.007153704284228984,
+      "peak_pressure": 0.005957395551967552,
+      "match_error": 0.10044732452953206,
+      "new_alerts": []
+     },
+     {
+      "to": 0.032025,
+      "ok": true,
+      "total_impulse": -0.0077325327009507405,
+      "peak_thrust": -0.006521341799335524,
+      "burn_time": -0.012658227848101273,
+      "avg_thrust": 0.0049888450849344705,
+      "peak_pressure": -0.005912509525527072,
+      "match_error": 0.10866644018391225,
+      "new_alerts": []
+     }
+    ],
+    "effect": {
+     "total_impulse": -0.14886236985179713,
+     "peak_thrust": -0.1309219169995499,
+     "burn_time": -0.12658227848101272,
+     "avg_thrust": -0.021648591992945138,
+     "peak_pressure": -0.11869905077494625
+    }
+   },
+   {
+    "dim": "Finocyl seg 2 number of fins",
+    "path": [
+     "segments",
+     1,
+     "numFins"
+    ],
+    "integer": true,
+    "value": 5,
+    "moves": [
+     {
+      "to": 4,
+      "ok": true,
+      "total_impulse": 0.006322086682416631,
+      "peak_thrust": -0.013536892749646267,
+      "burn_time": 0.0379746835443037,
+      "avg_thrust": -0.03049457502547658,
+      "peak_pressure": -0.01227308885059156,
+      "match_error": 0.12706779820093592,
+      "new_alerts": []
+     },
+     {
+      "to": 6,
+      "ok": true,
+      "total_impulse": -0.008572950986941025,
+      "peak_thrust": 0.004047176843950667,
+      "burn_time": -0.03797468354430382,
+      "avg_thrust": 0.030562327263574433,
+      "peak_pressure": 0.003669332535796399,
+      "match_error": 0.1177351245307255,
+      "new_alerts": []
+     }
+    ],
+    "effect": {
+     "total_impulse": -0.008572950986941025,
+     "peak_thrust": -0.013536892749646267,
+     "burn_time": -0.03797468354430382,
+     "avg_thrust": 0.030562327263574433,
+     "peak_pressure": -0.01227308885059156
+    }
+   },
+   {
+    "dim": "Finocyl seg 2 fin width",
+    "path": [
+     "segments",
+     1,
+     "finWidth"
+    ],
+    "integer": false,
+    "value": 0.0065,
+    "moves": [
+     {
+      "to": 0.006174999999999999,
+      "ok": true,
+      "total_impulse": 0.0014550706691672406,
+      "peak_thrust": -0.000920572565773801,
+      "burn_time": 0.0,
+      "avg_thrust": 0.0014550706691672099,
+      "peak_pressure": -0.0008346279387827065,
+      "match_error": 0.1033590059665147,
+      "new_alerts": []
+     },
+     {
+      "to": 0.006825,
+      "ok": true,
+      "total_impulse": -0.0015044820320867921,
+      "peak_thrust": 0.0007696499310443281,
+      "burn_time": -0.012658227848101273,
+      "avg_thrust": 0.011296742557245458,
+      "peak_pressure": 0.0006977954366821426,
+      "match_error": 0.10213131207548387,
+      "new_alerts": []
+     }
+    ],
+    "effect": {
+     "total_impulse": -0.02959552701254033,
+     "peak_thrust": 0.01690222496818129,
+     "burn_time": -0.12658227848101272,
+     "avg_thrust": 0.09841671888078247,
+     "peak_pressure": 0.015324233754648491
+    }
+   },
+   {
+    "dim": "Finocyl seg 2 fin length",
+    "path": [
+     "segments",
+     1,
+     "finLength"
+    ],
+    "integer": false,
+    "value": 0.007,
+    "moves": [
+     {
+      "to": 0.00665,
+      "ok": true,
+      "total_impulse": 0.0012852164993958548,
+      "peak_thrust": 0.0014432585600997316,
+      "burn_time": 0.0,
+      "avg_thrust": 0.0012852164993958934,
+      "peak_pressure": 0.0013085159844339698,
+      "match_error": 0.10241398054068127,
+      "new_alerts": []
+     },
+     {
+      "to": 0.007350000000000001,
+      "ok": true,
+      "total_impulse": -0.001278411767903223,
+      "peak_thrust": -0.0016395396990780023,
+      "burn_time": 0.0,
+      "avg_thrust": -0.0012784117679032652,
+      "peak_pressure": -0.0014864723221937697,
+      "match_error": 0.10343967149520868,
+      "new_alerts": []
+     }
+    ],
+    "effect": {
+     "total_impulse": -0.025636282672990778,
+     "peak_thrust": -0.030827982591777336,
+     "burn_time": 0.0,
+     "avg_thrust": -0.025636282672991586,
+     "peak_pressure": -0.027949883066277395
+    }
+   },
+   {
+    "dim": "Finocyl seg 2 inhibited ends",
+    "path": [
+     "segments",
+     1,
+     "inhibitedEnds"
+    ],
+    "integer": true,
+    "value": 2,
+    "moves": [
+     {
+      "to": 1,
+      "ok": true,
+      "total_impulse": -0.00023107711925994748,
+      "peak_thrust": -0.023558871714353585,
+      "burn_time": -0.012658227848101273,
+      "avg_thrust": 0.012586473174082888,
+      "peak_pressure": -0.021359416161253846,
+      "match_error": 0.10290715994323045,
+      "new_alerts": []
+     }
+    ],
+    "effect": {
+     "total_impulse": -0.00023107711925994748,
+     "peak_thrust": -0.023558871714353585,
+     "burn_time": -0.012658227848101273,
+     "avg_thrust": 0.012586473174082888,
+     "peak_pressure": -0.021359416161253846
+    }
+   },
+   {
+    "dim": "BATES seg 3 length",
+    "path": [
+     "segments",
+     2,
+     "length"
+    ],
+    "integer": false,
+    "value": 0.155,
+    "moves": [
+     {
+      "to": 0.14725,
+      "ok": true,
+      "total_impulse": -0.01954885535651572,
+      "peak_thrust": -0.021370175947071853,
+      "burn_time": 0.0,
+      "avg_thrust": -0.01954885535651569,
+      "peak_pressure": -0.019375056964830006,
+      "match_error": 0.1165744129283859,
+      "new_alerts": []
+     },
+     {
+      "to": 0.16275,
+      "ok": true,
+      "total_impulse": 0.01954591659794253,
+      "peak_thrust": 0.021361322702390353,
+      "burn_time": 0.0,
+      "avg_thrust": 0.01954591659794254,
+      "peak_pressure": 0.019367030258805346,
+      "match_error": 0.09262325930097909,
+      "new_alerts": []
+     }
+    ],
+    "effect": {
+     "total_impulse": 0.39094771954458246,
+     "peak_thrust": 0.427314986494622,
+     "burn_time": 0.0,
+     "avg_thrust": 0.39094771954458224,
+     "peak_pressure": 0.3874208722363535
+    }
+   },
+   {
+    "dim": "BATES seg 3 core diameter",
+    "path": [
+     "segments",
+     2,
+     "coreDiameter"
+    ],
+    "integer": false,
+    "value": 0.04,
+    "moves": [
+     {
+      "to": 0.038,
+      "ok": true,
+      "total_impulse": 0.021020865868119364,
+      "peak_thrust": -0.010681993534824059,
+      "burn_time": 0.0,
+      "avg_thrust": 0.02102086586811933,
+      "peak_pressure": -0.009684722940408074,
+      "match_error": 0.08702052028492742,
+      "new_alerts": []
+     },
+     {
+      "to": 0.042,
+      "ok": true,
+      "total_impulse": -0.022023630169855774,
+      "peak_thrust": 0.010589134029099088,
+      "burn_time": -0.012658227848101273,
+      "avg_thrust": -0.009485471582289812,
+      "peak_pressure": 0.009600532795338314,
+      "match_error": 0.16721895537444176,
+      "new_alerts": []
+     }
+    ],
+    "effect": {
+     "total_impulse": -0.4304449603797514,
+     "peak_thrust": 0.21271127563923145,
+     "burn_time": -0.12658227848101272,
+     "avg_thrust": -0.3050633745040914,
+     "peak_pressure": 0.19285255735746387
+    }
+   },
+   {
+    "dim": "BATES seg 3 inhibited ends",
+    "path": [
+     "segments",
+     2,
+     "inhibitedEnds"
+    ],
+    "integer": true,
+    "value": 1,
+    "moves": [
+     {
+      "to": 0,
+      "ok": true,
+      "total_impulse": 0.00018643737859138463,
+      "peak_thrust": -0.018897039895428555,
+      "burn_time": 0.0,
+      "avg_thrust": 0.00018643737859135409,
+      "peak_pressure": -0.017132812820418647,
+      "match_error": 0.10414883482828774,
+      "new_alerts": []
+     },
+     {
+      "to": 2,
+      "ok": true,
+      "total_impulse": -0.00018151605504247538,
+      "peak_thrust": 0.018910186975721693,
+      "burn_time": 0.0,
+      "avg_thrust": -0.00018151605504252607,
+      "peak_pressure": 0.017144732489692015,
+      "match_error": 0.10668574828122034,
+      "new_alerts": []
+     }
+    ],
+    "effect": {
+     "total_impulse": 0.00018643737859138463,
+     "peak_thrust": 0.018910186975721693,
+     "burn_time": 0.0,
+     "avg_thrust": 0.00018643737859135409,
+     "peak_pressure": 0.017144732489692015
+    }
+   }
+  ],
+  "text": [
+   "Each dimension was moved by 5% either way (whole numbers by one step) and the motor re-simulated. Elasticity = % change of the output per % change of the dimension.",
+   "Impulse is most sensitive to grain diameter (+2.94), Finocyl seg 1 length (+0.53), BATES seg 3 core diameter (-0.43).",
+   "Peak thrust is most sensitive to grain diameter (+0.76), Finocyl seg 1 length (+0.45), BATES seg 3 length (+0.43).",
+   "Burn time is most sensitive to grain diameter (+1.88), throat diameter (-0.13), nozzle exit diameter (-0.13).",
+   "Peak pressure is most sensitive to throat diameter (-1.98), grain diameter (+0.69), Finocyl seg 1 length (+0.40).",
+   "Finocyl seg 1 number of fins 4 to 3: impulse -2.5%, peak thrust -2.9%; 4 to 5: impulse +1.2%, peak thrust +1.0%.",
+   "Finocyl seg 1 inhibited ends 0 to 1: impulse -0.2%, peak thrust +0.9%.",
+   "Finocyl seg 2 number of fins 5 to 4: impulse +0.6%, peak thrust -1.4%; 5 to 6: impulse -0.9%, peak thrust +0.4%.",
+   "Finocyl seg 2 inhibited ends 2 to 1: impulse -0.0%, peak thrust -2.4%.",
+   "BATES seg 3 inhibited ends 1 to 0: impulse +0.0%, peak thrust -1.9%; 1 to 2: impulse -0.0%, peak thrust +1.9%.",
+   "Single moves that lower the match error from 0.102: BATES seg 3 core diameter -5% (0.087, peak pressure -1.0%); Finocyl seg 1 length +5% (0.092, peak pressure +2.0%); BATES seg 3 length +5% (0.093, peak pressure +1.9%); Finocyl seg 2 length +5% (0.095, peak pressure +1.1%). A move that helps but trips an alert or the pressure limit marks a limit that is holding the design back."
+  ]
+ },
+ "why_this": {
+  "pick": "Stack Finocyl-Finocyl-BATES",
+  "ranking": [
+   {
+    "grain": "Stack Finocyl-Finocyl-BATES",
+    "terms": {
+     "nrmse": 0.07926727134168125,
+     "impulse": 0.012344334404527384,
+     "burn_time": 0.010416666666666675,
+     "total": 0.1020282724128753
+    },
+    "match": {
+     "impulse_error": -0.024688668809054768,
+     "burn_time_error": 0.02083333333333335,
+     "peak_thrust_error": -0.04758004190437634,
+     "nrmse": 0.07926727134168125
+    },
+    "phases": [
+     "rising",
+     "falling"
+    ],
+    "windows": [
+     {
+      "t0": 0.011,
+      "t1": 0.22654999999999997,
+      "label": "target level",
+      "mean_diff": -0.0645226046110022,
+      "rms_diff": 0.11077045320633742,
+      "share": 0.21366626253418414,
+      "sq": 494288.3907723188
+     },
+     {
+      "t0": 0.22654999999999997,
+      "t1": 1.019475,
+      "label": "target rising",
+      "mean_diff": -0.0031004159026245016,
+      "rms_diff": 0.014327839530391006,
+      "share": 0.013135243776082061,
+      "sq": 30386.633956509522
+     },
+     {
+      "t0": 1.019475,
+      "t1": 1.908,
+      "label": "target falling",
+      "mean_diff": -0.03827647985444353,
+      "rms_diff": 0.09936005049991556,
+      "share": 0.7116447373069902,
+      "sq": 1646295.1512936421
+     },
+     {
+      "t0": 1.908,
+      "t1": 11.908,
+      "label": "after target burnout",
+      "mean_diff": 0.0435826384594043,
+      "rms_diff": 0.04442339348500752,
+      "share": 0.009590126609116453,
+      "sq": 22185.478384377948
+     }
+    ]
+   },
+   {
+    "grain": "Finocyl",
+    "terms": {
+     "nrmse": 0.09446801203120508,
+     "impulse": 0.005234748285730973,
+     "burn_time": 0.007812500000000007,
+     "total": 0.10751526031693606
+    },
+    "match": {
+     "impulse_error": 0.010469496571461945,
+     "burn_time_error": 0.015625000000000014,
+     "peak_thrust_error": -0.09158117780120979,
+     "nrmse": 0.09446801203120508
+    },
+    "phases": [
+     "level",
+     "falling"
+    ],
+    "windows": [
+     {
+      "t0": 0.011,
+      "t1": 0.22654999999999997,
+      "label": "target level",
+      "mean_diff": -0.055317563713749386,
+      "rms_diff": 0.14676157540606236,
+      "share": 0.2654280862345647,
+      "sq": 867675.3812446728
+     },
+     {
+      "t0": 0.22654999999999997,
+      "t1": 1.019475,
+      "label": "target rising",
+      "mean_diff": -0.02276333340399821,
+      "rms_diff": 0.04034425499075,
+      "share": 0.07370113519650401,
+      "sq": 240926.50286932685
+     },
+     {
+      "t0": 1.019475,
+      "t1": 1.908,
+      "label": "target falling",
+      "mean_diff": 0.05499898804357196,
+      "rms_diff": 0.10692597324566444,
+      "share": 0.5832303509029523,
+      "sq": 1906560.1694689225
+     },
+     {
+      "t0": 1.908,
+      "t1": 11.908,
+      "label": "after target burnout",
+      "mean_diff": 0.06729500727100116,
+      "rms_diff": 0.06941531834961542,
+      "share": 0.013809066772937152,
+      "sq": 45141.3693509918
+     }
+    ]
+   },
+   {
+    "grain": "Star",
+    "terms": {
+     "nrmse": 0.10142374153693244,
+     "impulse": 0.005678560266442637,
+     "burn_time": 0.005208333333333337,
+     "total": 0.11231063513670841
+    },
+    "match": {
+     "impulse_error": -0.011357120532885274,
+     "burn_time_error": 0.010416666666666675,
+     "peak_thrust_error": -0.047202709442432114,
+     "nrmse": 0.10142374153693244
+    },
+    "phases": [
+     "level",
+     "rising",
+     "falling"
+    ],
+    "windows": [
+     {
+      "t0": 0.011,
+      "t1": 0.22654999999999997,
+      "label": "target level",
+      "mean_diff": -0.02596205631955622,
+      "rms_diff": 0.11781254007092282,
+      "share": 0.14914978719853442,
+      "sq": 559133.591437278
+     },
+     {
+      "t0": 0.22654999999999997,
+      "t1": 1.019475,
+      "label": "target rising",
+      "mean_diff": 0.003135253278522999,
+      "rms_diff": 0.03382917643703858,
+      "share": 0.04518674730678475,
+      "sq": 169396.34163460322
+     },
+     {
+      "t0": 1.019475,
+      "t1": 1.908,
+      "label": "target falling",
+      "mean_diff": -0.019876651232074428,
+      "rms_diff": 0.13077966550435768,
+      "share": 0.7608019026850534,
+      "sq": 2852098.606445671
+     },
+     {
+      "t0": 1.908,
+      "t1": 11.908,
+      "label": "after target burnout",
+      "mean_diff": 0.026862842647911184,
+      "rms_diff": 0.027203901048364797,
+      "share": 0.0014795290718994229,
+      "sq": 5546.467206861129
+     }
+    ]
+   }
+  ],
+  "text": [
+   "The target's shape: level 0.01 to 0.23 s, then rising 0.23 to 1.02 s, then falling 1.02 to 1.91 s.",
+   "Stack Finocyl-Finocyl-BATES has the lowest match error, 0.102 = thrust RMS 0.079 + impulse 0.012 + burn time 0.010. Its curve is rising, then falling.",
+   "Finocyl scores 0.108 (+0.005); most of the gap is in the thrust RMS term (0.094 vs 0.079). Its curve is level, then falling. Its largest extra error is during target level (0.01 to 0.23 s): RMS thrust difference 15% of the target's average thrust against 11% for Stack Finocyl-Finocyl-BATES, below the target on average.",
+   "Star scores 0.112 (+0.010); most of the gap is in the thrust RMS term (0.101 vs 0.079). Its curve is level, then rising, then falling. Its largest extra error is during target falling (1.02 to 1.91 s): RMS thrust difference 13% of the target's average thrust against 10% for Stack Finocyl-Finocyl-BATES, below the target on average."
+  ]
+ },
+ "why_not_better": {
+  "peak": {
+   "target_time": 0.025,
+   "target_thrust": 1205.0,
+   "design_thrust_then": 961.7283226496854,
+   "design_peak": 1147.9582743684155,
+   "design_peak_time": 1.277250000000001
+  },
+  "match": {
+   "match_error": 0.1020282724128753,
+   "nrmse": 0.07926727134168125,
+   "impulse_error": -0.024688668809054768,
+   "burn_time_error": 0.02083333333333335,
+   "peak_thrust_error": -0.04758004190437634
+  },
+  "windows": [
+   {
+    "t0": 0.011,
+    "t1": 0.22654999999999997,
+    "label": "target level",
+    "mean_diff": -0.0645226046110022,
+    "rms_diff": 0.11077045320633742,
+    "share": 0.21366626253418414,
+    "sq": 494288.3907723188
+   },
+   {
+    "t0": 0.22654999999999997,
+    "t1": 1.019475,
+    "label": "target rising",
+    "mean_diff": -0.0031004159026245016,
+    "rms_diff": 0.014327839530391006,
+    "share": 0.013135243776082061,
+    "sq": 30386.633956509522
+   },
+   {
+    "t0": 1.019475,
+    "t1": 1.908,
+    "label": "target falling",
+    "mean_diff": -0.03827647985444353,
+    "rms_diff": 0.09936005049991556,
+    "share": 0.7116447373069902,
+    "sq": 1646295.1512936421
+   },
+   {
+    "t0": 1.908,
+    "t1": 11.908,
+    "label": "after target burnout",
+    "mean_diff": 0.0435826384594043,
+    "rms_diff": 0.04442339348500752,
+    "share": 0.009590126609116453,
+    "sq": 22185.478384377948
+   }
+  ],
+  "margins": [
+   {
+    "limit": "port/throat ratio at ignition (nozzle-end port)",
+    "value": 3.024574669187146,
+    "limit_value": 2.0,
+    "unit": "",
+    "margin": 0.512287334593573
+   },
+   {
+    "limit": "peak mass flux",
+    "value": 642.3286398219406,
+    "limit_value": 1406.4697609001405,
+    "unit": "kg/m^2/s",
+    "margin": 0.5433043370866002
+   },
+   {
+    "limit": "case strength (min margin of safety)",
+    "value": 3.467297898218,
+    "limit_value": 0.0,
+    "unit": "",
+    "margin": 3.467297898218
+   }
+  ],
+  "counterfactuals": [
+   {
+    "run": "control (all limits kept)",
+    "ok": true,
+    "match_error": 0.08052311713700215,
+    "peak_pressure_mpa": 2.0934532622920257,
+    "alerts": [
+     "Low exit pressure, nozzle flow may separate"
+    ],
+    "flagged_alerts": [],
+    "params": {
+     "diameter": 0.06569178031231399,
+     "throat": 0.023317862311006198,
+     "exit": 0.0415056372742901,
+     "segments": [
+      {
+       "type": "Finocyl",
+       "length": 0.16119739597608615,
+       "coreDiameter": 0.018163218586190744,
+       "numFins": 4,
+       "finWidth": 0.004831704644005091,
+       "finLength": 0.009654713827934319,
+       "inhibitedEnds": 0
+      },
+      {
+       "type": "Finocyl",
+       "length": 0.08009178793780386,
+       "coreDiameter": 0.030921513064595157,
+       "numFins": 5,
+       "finWidth": 0.006661398574886065,
+       "finLength": 0.0070295769613756744,
+       "inhibitedEnds": 2
+      },
+      {
+       "type": "BATES",
+       "length": 0.1571421155741721,
+       "coreDiameter": 0.039756389125996605,
+       "inhibitedEnds": 1
+      }
+     ]
+    }
+   },
+   {
+    "run": "pressure cap and case strength lifted",
+    "ok": true,
+    "match_error": 0.08052311713700215,
+    "peak_pressure_mpa": 2.0934532622920257,
+    "alerts": [
+     "Low exit pressure, nozzle flow may separate"
+    ],
+    "flagged_alerts": [],
+    "params": {
+     "diameter": 0.06569178031231399,
+     "throat": 0.023317862311006198,
+     "exit": 0.0415056372742901,
+     "segments": [
+      {
+       "type": "Finocyl",
+       "length": 0.16119739597608615,
+       "coreDiameter": 0.018163218586190744,
+       "numFins": 4,
+       "finWidth": 0.004831704644005091,
+       "finLength": 0.009654713827934319,
+       "inhibitedEnds": 0
+      },
+      {
+       "type": "Finocyl",
+       "length": 0.08009178793780386,
+       "coreDiameter": 0.030921513064595157,
+       "numFins": 5,
+       "finWidth": 0.006661398574886065,
+       "finLength": 0.0070295769613756744,
+       "inhibitedEnds": 2
+      },
+      {
+       "type": "BATES",
+       "length": 0.1571421155741721,
+       "coreDiameter": 0.039756389125996605,
+       "inhibitedEnds": 1
+      }
+     ]
+    },
+    "gain_vs_control": 0.0,
+    "binding": false
+   },
+   {
+    "run": "port/throat and mass flux alerts lifted",
+    "ok": true,
+    "match_error": 0.08052311713700215,
+    "peak_pressure_mpa": 2.0934532622920257,
+    "alerts": [
+     "Low exit pressure, nozzle flow may separate"
+    ],
+    "flagged_alerts": [],
+    "params": {
+     "diameter": 0.06569178031231399,
+     "throat": 0.023317862311006198,
+     "exit": 0.0415056372742901,
+     "segments": [
+      {
+       "type": "Finocyl",
+       "length": 0.16119739597608615,
+       "coreDiameter": 0.018163218586190744,
+       "numFins": 4,
+       "finWidth": 0.004831704644005091,
+       "finLength": 0.009654713827934319,
+       "inhibitedEnds": 0
+      },
+      {
+       "type": "Finocyl",
+       "length": 0.08009178793780386,
+       "coreDiameter": 0.030921513064595157,
+       "numFins": 5,
+       "finWidth": 0.006661398574886065,
+       "finLength": 0.0070295769613756744,
+       "inhibitedEnds": 2
+      },
+      {
+       "type": "BATES",
+       "length": 0.1571421155741721,
+       "coreDiameter": 0.039756389125996605,
+       "inhibitedEnds": 1
+      }
+     ]
+    },
+    "gain_vs_control": 0.0,
+    "binding": false
+   },
+   {
+    "run": "search envelope widened 50% each way",
+    "ok": true,
+    "match_error": 0.08052311713700215,
+    "peak_pressure_mpa": 2.0934532622920257,
+    "alerts": [
+     "Low exit pressure, nozzle flow may separate"
+    ],
+    "flagged_alerts": [],
+    "params": {
+     "diameter": 0.06569178031231399,
+     "throat": 0.023317862311006198,
+     "exit": 0.0415056372742901,
+     "segments": [
+      {
+       "type": "Finocyl",
+       "length": 0.16119739597608615,
+       "coreDiameter": 0.018163218586190744,
+       "numFins": 4,
+       "finWidth": 0.004831704644005091,
+       "finLength": 0.009654713827934319,
+       "inhibitedEnds": 0
+      },
+      {
+       "type": "Finocyl",
+       "length": 0.08009178793780386,
+       "coreDiameter": 0.030921513064595157,
+       "numFins": 5,
+       "finWidth": 0.006661398574886065,
+       "finLength": 0.0070295769613756744,
+       "inhibitedEnds": 2
+      },
+      {
+       "type": "BATES",
+       "length": 0.1571421155741721,
+       "coreDiameter": 0.039756389125996605,
+       "inhibitedEnds": 1
+      }
+     ]
+    },
+    "gain_vs_control": 0.0,
+    "binding": false
+   }
+  ],
+  "evals": 30,
+  "text": [
+   "Match error 0.102: thrust RMS 0.079, impulse -2.5%, burn time +2.1%, peak thrust -4.8%.",
+   "Where the remaining thrust error sits: 71% during target falling (1.02 to 1.91 s), where the design is below the target by 4% of its average thrust; 21% during target level (0.01 to 0.23 s), where the design is below the target by 6% of its average thrust.",
+   "The design is at least 15% inside every limit checked (port/throat ratio at ignition (nozzle-end port), peak mass flux, case strength (min margin of safety)).",
+   "A plain re-search from this design with every limit kept already reaches 0.081, so 0.022 of the error is search budget or rounding to buildable sizes, not a limit.",
+   "Counterfactual searches (30 simulations each, Nelder-Mead from this design). Control with every limit kept: 0.081.",
+   "Pressure cap and case strength lifted: 0.081 (+0.000 vs control), not binding; its best design runs at 2.09 MPa peak.",
+   "Port/throat and mass flux alerts lifted: 0.081 (+0.000 vs control), not binding.",
+   "Search envelope widened 50% each way: 0.081 (+0.000 vs control), not binding.",
+   "No lifted limit beats the control search, so the remaining error is not caused by the pressure or case limits, the alerts or the envelope. It comes from what this grain layout can do with this propellant in this simulator (openMotor is 0-D and erosive burning is off by default), which a different layout or physics would have to change. This is a statement about the model, tested only for the limits listed above."
+  ]
+ },
+ "report": "# Why this design: Stack Finocyl-Finocyl-BATES\n\nEvery statement below comes from openMotor simulations of this design or of a named change to it (numbers in facts.json). No surrogate or language model is involved.\n\n**Design.** grain diameter 65.5 mm, throat 23.00 mm, exit 40.50 mm; head end first: Finocyl (length 159.0 mm, core diameter 19.0 mm, number of fins 4, fin width 5.0 mm, fin length 9.5 mm, inhibited ends 0) + Finocyl (length 79.0 mm, core diameter 30.5 mm, number of fins 5, fin width 6.5 mm, fin length 7.0 mm, inhibited ends 2) + BATES (length 155.0 mm, core diameter 40.0 mm, inhibited ends 1).\n\n**Performance.** impulse 1813 Ns, peak thrust 1148 N, average 934 N, burn time 1.94 s, peak pressure 2.12 MPa. Alerts: Low exit pressure, nozzle flow may separate.\n\n## Why the curve has this shape\n\n- Thrust follows chamber pressure, and pressure follows Kn (burning area over throat area); how strongly depends on the KNSB burn rate exponent n at that pressure (steady state: pressure ~ Kn^(1/(1-n))). Each phase below gives the burning area, Kn and pressure the simulation logged.\n- 0.02 to 1.26 s, thrust rising (962 to 1145 N, +19%). Burning area +17% (629 to 737 cm^2), Kn 151 to 177, pressure 1.81 to 2.12 MPa. Main changes: BATES (segment 3, nozzle end) core +90 cm^2 from perimeter +47% (the port widens as it burns outward); Finocyl (segment 1, head end) core +76 cm^2 from perimeter +37% (the port widens as it burns outward). Gains (+201 cm^2) outweigh losses (-92 cm^2). At 0.34 s the fins of the Finocyl (segment 1, head end) have burned through (regression reaches half the fin width, 2.5 mm). At 0.44 s the fins of the Finocyl (segment 2) have burned through (regression reaches half the fin width, 3.2 mm). Pressure moved 0.99 times as much as Kn (log terms); KNSB has n = -0.015 between 1.50 and 3.79 MPa, which predicts 0.99.\n- 1.26 to 1.97 s, thrust falling (1145 to 60 N, -95%). Burning area -79% (737 to 158 cm^2), Kn 177 to 38, pressure 2.12 to 0.30 MPa. Main changes: BATES (segment 3, nozzle end) -292 cm^2 at burnout; Finocyl (segment 2) core -151 cm^2 from perimeter -89% (the burning front reaches the case wall in places); Finocyl (segment 1, head end) core -116 cm^2 from perimeter -45% (the burning front reaches the case wall in places). Losses (-605 cm^2) outweigh gains (+25 cm^2). At 1.65 s the BATES (segment 3, nozzle end) burns out (its web is used up), taking 292 cm^2 of burning surface with it. Pressure moved 1.27 times as much as Kn (log terms); the pressure crosses KNSB burn rate bands here, so no single n applies.\n\n## What drives it\n\n- Each dimension was moved by 5% either way (whole numbers by one step) and the motor re-simulated. Elasticity = % change of the output per % change of the dimension.\n- Impulse is most sensitive to grain diameter (+2.94), Finocyl seg 1 length (+0.53), BATES seg 3 core diameter (-0.43).\n- Peak thrust is most sensitive to grain diameter (+0.76), Finocyl seg 1 length (+0.45), BATES seg 3 length (+0.43).\n- Burn time is most sensitive to grain diameter (+1.88), throat diameter (-0.13), nozzle exit diameter (-0.13).\n- Peak pressure is most sensitive to throat diameter (-1.98), grain diameter (+0.69), Finocyl seg 1 length (+0.40).\n- Finocyl seg 1 number of fins 4 to 3: impulse -2.5%, peak thrust -2.9%; 4 to 5: impulse +1.2%, peak thrust +1.0%.\n- Finocyl seg 1 inhibited ends 0 to 1: impulse -0.2%, peak thrust +0.9%.\n- Finocyl seg 2 number of fins 5 to 4: impulse +0.6%, peak thrust -1.4%; 5 to 6: impulse -0.9%, peak thrust +0.4%.\n- Finocyl seg 2 inhibited ends 2 to 1: impulse -0.0%, peak thrust -2.4%.\n- BATES seg 3 inhibited ends 1 to 0: impulse +0.0%, peak thrust -1.9%; 1 to 2: impulse -0.0%, peak thrust +1.9%.\n- Single moves that lower the match error from 0.102: BATES seg 3 core diameter -5% (0.087, peak pressure -1.0%); Finocyl seg 1 length +5% (0.092, peak pressure +2.0%); BATES seg 3 length +5% (0.093, peak pressure +1.9%); Finocyl seg 2 length +5% (0.095, peak pressure +1.1%). A move that helps but trips an alert or the pressure limit marks a limit that is holding the design back.\n\n## Why this design and not the others\n\n- The target's shape: level 0.01 to 0.23 s, then rising 0.23 to 1.02 s, then falling 1.02 to 1.91 s.\n- Stack Finocyl-Finocyl-BATES has the lowest match error, 0.102 = thrust RMS 0.079 + impulse 0.012 + burn time 0.010. Its curve is rising, then falling.\n- Finocyl scores 0.108 (+0.005); most of the gap is in the thrust RMS term (0.094 vs 0.079). Its curve is level, then falling. Its largest extra error is during target level (0.01 to 0.23 s): RMS thrust difference 15% of the target's average thrust against 11% for Stack Finocyl-Finocyl-BATES, below the target on average.\n- Star scores 0.112 (+0.010); most of the gap is in the thrust RMS term (0.101 vs 0.079). Its curve is level, then rising, then falling. Its largest extra error is during target falling (1.02 to 1.91 s): RMS thrust difference 13% of the target's average thrust against 10% for Stack Finocyl-Finocyl-BATES, below the target on average.\n\n## Why the match is not closer\n\n- Match error 0.102: thrust RMS 0.079, impulse -2.5%, burn time +2.1%, peak thrust -4.8%.\n- Where the remaining thrust error sits: 71% during target falling (1.02 to 1.91 s), where the design is below the target by 4% of its average thrust; 21% during target level (0.01 to 0.23 s), where the design is below the target by 6% of its average thrust.\n- The design is at least 15% inside every limit checked (port/throat ratio at ignition (nozzle-end port), peak mass flux, case strength (min margin of safety)).\n- A plain re-search from this design with every limit kept already reaches 0.081, so 0.022 of the error is search budget or rounding to buildable sizes, not a limit.\n- Counterfactual searches (30 simulations each, Nelder-Mead from this design). Control with every limit kept: 0.081.\n- Pressure cap and case strength lifted: 0.081 (+0.000 vs control), not binding; its best design runs at 2.09 MPa peak.\n- Port/throat and mass flux alerts lifted: 0.081 (+0.000 vs control), not binding.\n- Search envelope widened 50% each way: 0.081 (+0.000 vs control), not binding.\n- No lifted limit beats the control search, so the remaining error is not caused by the pressure or case limits, the alerts or the envelope. It comes from what this grain layout can do with this propellant in this simulator (openMotor is 0-D and erosive burning is off by default), which a different layout or physics would have to change. This is a statement about the model, tested only for the limits listed above.\n"
+}

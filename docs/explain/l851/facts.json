@@ -1,0 +1,727 @@
+{
+ "design": {
+  "diameter": 0.1305,
+  "length": 0.184,
+  "coreDiameter": 0.065,
+  "throat": 0.0175,
+  "exit": 0.0555,
+  "inhibitedEnds": 0
+ },
+ "name": "BATES",
+ "kind": "BATES",
+ "summary": {
+  "total_impulse": 3668.9139907612794,
+  "peak_thrust": 922.4675182739019,
+  "burn_time": 4.159687500000005,
+  "avg_thrust": 882.0167358151965,
+  "peak_pressure": 2927934.9165070914
+ },
+ "alerts": [
+  "Low exit pressure, nozzle flow may separate"
+ ],
+ "anatomy": {
+  "phases": [
+   {
+    "t0": 0.0489375,
+    "t1": 1.915903125000002,
+    "trend": "level",
+    "thrust": [
+     895.7546811899024,
+     910.7457675037488
+    ],
+    "kn": [
+     240.357512391702,
+     243.62823304538267
+    ],
+    "pressure_mpa": [
+     2.85959367888811,
+     2.8979463775819854
+    ],
+    "area_cm2": [
+     578.127568173118,
+     585.9945732809279
+    ],
+    "segments": [
+     {
+      "segment": 0,
+      "label": "BATES grain",
+      "type": "BATES",
+      "perimeter_cm2": 152.14572105088217,
+      "perimeter_rel": 0.436054256770208,
+      "length_cm2": -72.13766099372128,
+      "length_rel": -0.156461702437792,
+      "faces_cm2": -72.1387923122645,
+      "burnout_cm2": 0.0
+     }
+    ],
+    "events": [],
+    "pressure_kn": {
+     "measured": null,
+     "n": -0.0145,
+     "band_mpa": [
+      1.50311,
+      3.79225
+     ],
+     "law": 0.9857072449482505
+    }
+   },
+   {
+    "t0": 1.915903125000002,
+    "t1": 4.208625000000005,
+    "trend": "falling",
+    "thrust": [
+     910.7457675037488,
+     726.6807241130224
+    ],
+    "kn": [
+     243.62823304538267,
+     203.51554804306457
+    ],
+    "pressure_mpa": [
+     2.8979463775819854,
+     2.4270404671330916
+    ],
+    "area_cm2": [
+     585.9945732809279,
+     489.51225907103475
+    ],
+    "segments": [
+     {
+      "segment": 0,
+      "label": "BATES grain",
+      "type": "BATES",
+      "perimeter_cm2": 151.64605367407154,
+      "perimeter_rel": 0.3732743526935165,
+      "length_cm2": -124.06588091979715,
+      "length_rel": -0.22801410629785243,
+      "faces_cm2": -124.06474960125394,
+      "burnout_cm2": 0.0
+     }
+    ],
+    "events": [],
+    "pressure_kn": {
+     "measured": 0.9857072349825491,
+     "n": -0.0145,
+     "band_mpa": [
+      1.50311,
+      3.79225
+     ],
+     "law": 0.9857072449482505
+    }
+   }
+  ],
+  "events": [],
+  "propellant": "KNSB",
+  "text": [
+   "Thrust follows chamber pressure, and pressure follows Kn (burning area over throat area); how strongly depends on the KNSB burn rate exponent n at that pressure (steady state: pressure ~ Kn^(1/(1-n))). Each phase below gives the burning area, Kn and pressure the simulation logged.",
+   "0.05 to 1.92 s, thrust level (896 to 911 N, +1.7%). Burning area +1.4% (578 to 586 cm^2), Kn 240 to 244, pressure 2.86 to 2.90 MPa. Main changes: BATES grain core +152 cm^2 from perimeter +44% (the port widens as it burns outward); BATES grain end faces -72 cm^2 (they shrink as the port widens); BATES grain core -72 cm^2 from burning length -16% (its uninhibited ends burn back). Gains (+152 cm^2) and losses (-144 cm^2) nearly cancel, which is what keeps the burning area and thrust level.",
+   "1.92 to 4.21 s, thrust falling (911 to 727 N, -20%). Burning area -16% (586 to 490 cm^2), Kn 244 to 204, pressure 2.90 to 2.43 MPa. Main changes: BATES grain core +152 cm^2 from perimeter +37% (the port widens as it burns outward); BATES grain core -124 cm^2 from burning length -23% (its uninhibited ends burn back); BATES grain end faces -124 cm^2 (they shrink as the port widens). Losses (-248 cm^2) outweigh gains (+152 cm^2). Pressure moved 0.99 times as much as Kn (log terms); KNSB has n = -0.015 between 1.50 and 3.79 MPa, which predicts 0.99."
+  ]
+ },
+ "drivers": {
+  "base": {
+   "total_impulse": 3668.9139907612794,
+   "peak_thrust": 922.4675182739019,
+   "burn_time": 4.159687500000005,
+   "avg_thrust": 882.0167358151965,
+   "peak_pressure": 2927934.9165070914,
+   "match_error": 0.08438213854550036
+  },
+  "base_alerts": [
+   "Low exit pressure, nozzle flow may separate"
+  ],
+  "rel_step": 0.05,
+  "rows": [
+   {
+    "dim": "grain diameter",
+    "path": [
+     "diameter"
+    ],
+    "integer": false,
+    "value": 0.1305,
+    "moves": [
+     {
+      "to": 0.123975,
+      "ok": true,
+      "total_impulse": -0.13254954006078595,
+      "peak_thrust": -0.05388454111553832,
+      "burn_time": -0.09470588235294174,
+      "avg_thrust": -0.04180261085336927,
+      "peak_pressure": -0.043432684842315196,
+      "match_error": 0.3706070093388526,
+      "new_alerts": []
+     },
+     {
+      "to": 0.137025,
+      "ok": true,
+      "total_impulse": 0.14477856385291135,
+      "peak_thrust": 0.05660775246742578,
+      "burn_time": 0.09941176470588048,
+      "avg_thrust": 0.041264611316186514,
+      "peak_pressure": 0.04562768136556512,
+      "match_error": 0.37559902840222315,
+      "new_alerts": []
+     }
+    ],
+    "effect": {
+     "total_impulse": 2.773281039136973,
+     "peak_thrust": 1.104922935829641,
+     "burn_time": 1.9411764705882222,
+     "avg_thrust": 0.8306722216955578,
+     "peak_pressure": 0.8906036620788033
+    }
+   },
+   {
+    "dim": "throat diameter",
+    "path": [
+     "throat"
+    ],
+    "integer": false,
+    "value": 0.0175,
+    "moves": [
+     {
+      "to": 0.016625,
+      "ok": true,
+      "total_impulse": 0.00896353375115284,
+      "peak_thrust": 0.008614224111880692,
+      "burn_time": 0.0,
+      "avg_thrust": 0.008963533751152735,
+      "peak_pressure": 0.10640989582413203,
+      "match_error": 0.08659773921902428,
+      "new_alerts": []
+     },
+     {
+      "to": 0.018375000000000002,
+      "ok": true,
+      "total_impulse": -0.008823096348107703,
+      "peak_thrust": -0.00848997975205623,
+      "burn_time": 0.0,
+      "avg_thrust": -0.00882309634810781,
+      "peak_pressure": -0.09170479298938325,
+      "match_error": 0.08936445149122754,
+      "new_alerts": []
+     }
+    ],
+    "effect": {
+     "total_impulse": -0.17786630099260542,
+     "peak_thrust": -0.1710420386393692,
+     "burn_time": 0.0,
+     "avg_thrust": -0.17786630099260545,
+     "peak_pressure": -1.9811468881351528
+    }
+   },
+   {
+    "dim": "nozzle exit diameter",
+    "path": [
+     "exit"
+    ],
+    "integer": false,
+    "value": 0.0555,
+    "moves": [
+     {
+      "to": 0.052725,
+      "ok": true,
+      "total_impulse": 0.013968472146552278,
+      "peak_thrust": 0.012724880761600402,
+      "burn_time": 0.0,
+      "avg_thrust": 0.013968472146552221,
+      "peak_pressure": 0.0,
+      "match_error": 0.09000756040164243,
+      "new_alerts": []
+     },
+     {
+      "to": 0.058275,
+      "ok": true,
+      "total_impulse": -0.01604477036147204,
+      "peak_thrust": -0.014722232676028414,
+      "burn_time": 0.0,
+      "avg_thrust": -0.016044770361472074,
+      "peak_pressure": 0.0,
+      "match_error": 0.09402621387453981,
+      "new_alerts": []
+     }
+    ],
+    "effect": {
+     "total_impulse": -0.3001324250802432,
+     "peak_thrust": -0.2744711343762882,
+     "burn_time": 0.0,
+     "avg_thrust": -0.30013242508024296,
+     "peak_pressure": 0.0
+    }
+   },
+   {
+    "dim": "BATES length",
+    "path": [
+     "segments",
+     0,
+     "length"
+    ],
+    "integer": false,
+    "value": 0.184,
+    "moves": [
+     {
+      "to": 0.17479999999999998,
+      "ok": true,
+      "total_impulse": -0.06191027853892602,
+      "peak_thrust": -0.04864265605667548,
+      "burn_time": 0.0,
+      "avg_thrust": -0.06191027853892605,
+      "peak_pressure": -0.03920755576024556,
+      "match_error": 0.14027674741974183,
+      "new_alerts": []
+     },
+     {
+      "to": 0.1932,
+      "ok": true,
+      "total_impulse": 0.061832205969959454,
+      "peak_thrust": 0.05044354047725904,
+      "burn_time": 0.0,
+      "avg_thrust": 0.06183220596995944,
+      "peak_pressure": 0.04065912691325812,
+      "match_error": 0.13396439468142313,
+      "new_alerts": []
+     }
+    ],
+    "effect": {
+     "total_impulse": 1.2374248450888548,
+     "peak_thrust": 0.9908619653393452,
+     "burn_time": 0.0,
+     "avg_thrust": 1.2374248450888548,
+     "peak_pressure": 0.7986668267350368
+    }
+   },
+   {
+    "dim": "BATES core diameter",
+    "path": [
+     "segments",
+     0,
+     "coreDiameter"
+    ],
+    "integer": false,
+    "value": 0.065,
+    "moves": [
+     {
+      "to": 0.06175,
+      "ok": true,
+      "total_impulse": 0.025678071863979697,
+      "peak_thrust": -0.017390662227131762,
+      "burn_time": 0.047058823529411785,
+      "avg_thrust": -0.0204198190063116,
+      "peak_pressure": -0.014017436839456863,
+      "match_error": 0.19618599295959727,
+      "new_alerts": []
+     },
+     {
+      "to": 0.06825,
+      "ok": true,
+      "total_impulse": -0.02754174430534408,
+      "peak_thrust": 0.017613848611420558,
+      "burn_time": -0.047058823529411785,
+      "avg_thrust": 0.020480885605503117,
+      "peak_pressure": 0.014197332291644386,
+      "match_error": 0.19323344705717982,
+      "new_alerts": []
+     }
+    ],
+    "effect": {
+     "total_impulse": -0.5321981616932377,
+     "peak_thrust": 0.35004510838552316,
+     "burn_time": -0.9411764705882356,
+     "avg_thrust": 0.4090070461181472,
+     "peak_pressure": 0.28214769131101247
+    }
+   },
+   {
+    "dim": "BATES inhibited ends",
+    "path": [
+     "segments",
+     0,
+     "inhibitedEnds"
+    ],
+    "integer": true,
+    "value": 0,
+    "moves": [
+     {
+      "to": 1,
+      "ok": true,
+      "total_impulse": -0.0007360316119915307,
+      "peak_thrust": 0.05654963306167959,
+      "burn_time": 0.0,
+      "avg_thrust": -0.0007360316119916111,
+      "peak_pressure": 0.04558083524271175,
+      "match_error": 0.16632519237681234,
+      "new_alerts": []
+     }
+    ],
+    "effect": {
+     "total_impulse": -0.0007360316119915307,
+     "peak_thrust": 0.05654963306167959,
+     "burn_time": 0.0,
+     "avg_thrust": -0.0007360316119916111,
+     "peak_pressure": 0.04558083524271175
+    }
+   }
+  ],
+  "text": [
+   "Each dimension was moved by 5% either way (whole numbers by one step) and the motor re-simulated. Elasticity = % change of the output per % change of the dimension.",
+   "Impulse is most sensitive to grain diameter (+2.77), BATES length (+1.24), BATES core diameter (-0.53).",
+   "Peak thrust is most sensitive to grain diameter (+1.10), BATES length (+0.99), BATES core diameter (+0.35).",
+   "Burn time is most sensitive to grain diameter (+1.94), BATES core diameter (-0.94), throat diameter (+0.00).",
+   "Peak pressure is most sensitive to throat diameter (-1.98), grain diameter (+0.89), BATES length (+0.80).",
+   "BATES inhibited ends 0 to 1: impulse -0.1%, peak thrust +5.7%.",
+   "No single 5% move lowers the match error from 0.084: the design sits at a local optimum of every dimension."
+  ]
+ },
+ "why_this": {
+  "pick": "BATES",
+  "ranking": [
+   {
+    "grain": "BATES",
+    "terms": {
+     "nrmse": 0.07490144425563358,
+     "impulse": 0.0013694544289165776,
+     "burn_time": 0.008111239860950206,
+     "total": 0.08438213854550036
+    },
+    "match": {
+     "impulse_error": -0.002738908857833155,
+     "burn_time_error": -0.016222479721900412,
+     "peak_thrust_error": -0.058740881672128244,
+     "nrmse": 0.07490144425563358
+    },
+    "phases": [
+     "level",
+     "falling"
+    ],
+    "windows": [
+     {
+      "t0": 0.059,
+      "t1": 0.4447475000000001,
+      "label": "target falling",
+      "mean_diff": 0.056913210440137724,
+      "rms_diff": 0.06565084553016905,
+      "share": 0.06846636114750203,
+      "sq": 241246.0715773179
+     },
+     {
+      "t0": 0.4447475000000001,
+      "t1": 1.8332275000000002,
+      "label": "target rising",
+      "mean_diff": 0.023893395319035653,
+      "rms_diff": 0.05329248558630311,
+      "share": 0.1628855739550323,
+      "sq": 573938.853689202
+     },
+     {
+      "t0": 1.8332275000000002,
+      "t1": 4.256,
+      "label": "target falling",
+      "mean_diff": -0.023992979285788217,
+      "rms_diff": 0.08187952601205406,
+      "share": 0.6708080291998764,
+      "sq": 2363639.5905187847
+     },
+     {
+      "t0": 4.256,
+      "t1": 14.256,
+      "label": "after target burnout",
+      "mean_diff": -0.17062006978865935,
+      "rms_diff": 0.18263303253385754,
+      "share": 0.08945567290483658,
+      "sq": 315203.3977985803
+     }
+    ]
+   },
+   {
+    "grain": "Finocyl",
+    "terms": {
+     "nrmse": 0.08231924809027734,
+     "impulse": 0.0005050246385562396,
+     "burn_time": 0.005214368482039389,
+     "total": 0.08803864121087297
+    },
+    "match": {
+     "impulse_error": -0.0010100492771124793,
+     "burn_time_error": -0.010428736964078778,
+     "peak_thrust_error": -0.0816557598639559,
+     "nrmse": 0.08231924809027734
+    },
+    "phases": [
+     "level"
+    ],
+    "windows": [
+     {
+      "t0": 0.059,
+      "t1": 0.4447475000000001,
+      "label": "target falling",
+      "mean_diff": 0.026967189801057456,
+      "rms_diff": 0.03803676931340173,
+      "share": 0.019027487188362724,
+      "sq": 80981.69222510474
+     },
+     {
+      "t0": 0.4447475000000001,
+      "t1": 1.8332275000000002,
+      "label": "target rising",
+      "mean_diff": -0.022202727215190288,
+      "rms_diff": 0.04967541993737114,
+      "share": 0.11716863162520676,
+      "sq": 498674.0482743499
+     },
+     {
+      "t0": 1.8332275000000002,
+      "t1": 4.256,
+      "label": "target falling",
+      "mean_diff": 0.009893030640182742,
+      "rms_diff": 0.09926671362646455,
+      "share": 0.8162674800391303,
+      "sq": 3474064.714247677
+     },
+     {
+      "t0": 4.256,
+      "t1": 14.256,
+      "label": "after target burnout",
+      "mean_diff": -0.13781861021446906,
+      "rms_diff": 0.14237087102042392,
+      "share": 0.04500586406644111,
+      "sq": 191546.6291514581
+     }
+    ]
+   },
+   {
+    "grain": "Hybrid",
+    "terms": {
+     "nrmse": 0.08553255010390828,
+     "impulse": 0.006917624942446946,
+     "burn_time": 0.007531865585168063,
+     "total": 0.0999820406315233
+    },
+    "match": {
+     "impulse_error": 0.013835249884893892,
+     "burn_time_error": -0.015063731170336126,
+     "peak_thrust_error": -0.05313757825259815,
+     "nrmse": 0.08553255010390828
+    },
+    "phases": [
+     "rising",
+     "level",
+     "falling",
+     "level"
+    ],
+    "windows": [
+     {
+      "t0": 0.059,
+      "t1": 0.4447475000000001,
+      "label": "target falling",
+      "mean_diff": -0.0037914881451202045,
+      "rms_diff": 0.03755020827821168,
+      "share": 0.017176664866595942,
+      "sq": 78923.13042601722
+     },
+     {
+      "t0": 0.4447475000000001,
+      "t1": 1.8332275000000002,
+      "label": "target rising",
+      "mean_diff": 0.009871316214797027,
+      "rms_diff": 0.030743491197747115,
+      "share": 0.04156947890837926,
+      "sq": 191002.93515115738
+     },
+     {
+      "t0": 1.8332275000000002,
+      "t1": 4.256,
+      "label": "target falling",
+      "mean_diff": 0.02141324575023226,
+      "rms_diff": 0.10406809895065143,
+      "share": 0.8309988019049893,
+      "sq": 3818263.1690135025
+     },
+     {
+      "t0": 4.256,
+      "t1": 14.256,
+      "label": "after target burnout",
+      "mean_diff": -0.1671702286150486,
+      "rms_diff": 0.177796425670265,
+      "share": 0.06501488829010266,
+      "sq": 298729.61648867547
+     }
+    ]
+   }
+  ],
+  "text": [
+   "The target's shape: falling 0.06 to 0.44 s, then rising 0.44 to 1.83 s, then falling 1.83 to 4.26 s.",
+   "BATES has the lowest match error, 0.084 = thrust RMS 0.075 + impulse 0.001 + burn time 0.008. Its curve is level, then falling.",
+   "Finocyl scores 0.088 (+0.004); most of the gap is in the thrust RMS term (0.082 vs 0.075). Its curve is level. Its largest extra error is during target falling (1.83 to 4.26 s): RMS thrust difference 10% of the target's average thrust against 8% for BATES, above the target on average.",
+   "Hybrid scores 0.100 (+0.016); most of the gap is in the thrust RMS term (0.086 vs 0.075). Its curve is rising, then level, then falling, then level. Its largest extra error is during target falling (1.83 to 4.26 s): RMS thrust difference 10% of the target's average thrust against 8% for BATES, above the target on average."
+  ]
+ },
+ "why_not_better": {
+  "peak": {
+   "target_time": 1.824,
+   "target_thrust": 980.11,
+   "design_thrust_then": 913.4585639894899,
+   "design_peak": 922.4675182739019,
+   "design_peak_time": 1.1745
+  },
+  "match": {
+   "match_error": 0.08438213854550036,
+   "nrmse": 0.07490144425563358,
+   "impulse_error": -0.002738908857833155,
+   "burn_time_error": -0.016222479721900412,
+   "peak_thrust_error": -0.058740881672128244
+  },
+  "windows": [
+   {
+    "t0": 0.059,
+    "t1": 0.4447475000000001,
+    "label": "target falling",
+    "mean_diff": 0.056913210440137724,
+    "rms_diff": 0.06565084553016905,
+    "share": 0.06846636114750203,
+    "sq": 241246.0715773179
+   },
+   {
+    "t0": 0.4447475000000001,
+    "t1": 1.8332275000000002,
+    "label": "target rising",
+    "mean_diff": 0.023893395319035653,
+    "rms_diff": 0.05329248558630311,
+    "share": 0.1628855739550323,
+    "sq": 573938.853689202
+   },
+   {
+    "t0": 1.8332275000000002,
+    "t1": 4.256,
+    "label": "target falling",
+    "mean_diff": -0.023992979285788217,
+    "rms_diff": 0.08187952601205406,
+    "share": 0.6708080291998764,
+    "sq": 2363639.5905187847
+   },
+   {
+    "t0": 4.256,
+    "t1": 14.256,
+    "label": "after target burnout",
+    "mean_diff": -0.17062006978865935,
+    "rms_diff": 0.18263303253385754,
+    "share": 0.08945567290483658,
+    "sq": 315203.3977985803
+   }
+  ],
+  "margins": [
+   {
+    "limit": "peak mass flux",
+    "value": 188.79799251395426,
+    "limit_value": 1406.4697609001405,
+    "unit": "kg/m^2/s",
+    "margin": 0.8657646273225785
+   },
+   {
+    "limit": "case strength (min margin of safety)",
+    "value": 2.241274455368013,
+    "limit_value": 0.0,
+    "unit": "",
+    "margin": 2.241274455368013
+   },
+   {
+    "limit": "port/throat ratio at ignition (nozzle-end port)",
+    "value": 13.795918367346935,
+    "limit_value": 2.0,
+    "unit": "",
+    "margin": 5.897959183673468
+   }
+  ],
+  "counterfactuals": [
+   {
+    "run": "control (all limits kept)",
+    "ok": true,
+    "match_error": 0.08387484874546661,
+    "peak_pressure_mpa": 3.054920565407928,
+    "alerts": [
+     "Low exit pressure, nozzle flow may separate"
+    ],
+    "flagged_alerts": [],
+    "params": {
+     "diameter": 0.13002250927968767,
+     "length": 0.1858660906740353,
+     "coreDiameter": 0.06466578317437753,
+     "throat": 0.017156798777334163,
+     "exit": 0.055864540464878945,
+     "inhibitedEnds": 0
+    }
+   },
+   {
+    "run": "pressure cap and case strength lifted",
+    "ok": true,
+    "match_error": 0.08387484874546661,
+    "peak_pressure_mpa": 3.054920565407928,
+    "alerts": [
+     "Low exit pressure, nozzle flow may separate"
+    ],
+    "flagged_alerts": [],
+    "params": {
+     "diameter": 0.13002250927968767,
+     "length": 0.1858660906740353,
+     "coreDiameter": 0.06466578317437753,
+     "throat": 0.017156798777334163,
+     "exit": 0.055864540464878945,
+     "inhibitedEnds": 0
+    },
+    "gain_vs_control": 0.0,
+    "binding": false
+   },
+   {
+    "run": "port/throat and mass flux alerts lifted",
+    "ok": true,
+    "match_error": 0.08387484874546661,
+    "peak_pressure_mpa": 3.054920565407928,
+    "alerts": [
+     "Low exit pressure, nozzle flow may separate"
+    ],
+    "flagged_alerts": [],
+    "params": {
+     "diameter": 0.13002250927968767,
+     "length": 0.1858660906740353,
+     "coreDiameter": 0.06466578317437753,
+     "throat": 0.017156798777334163,
+     "exit": 0.055864540464878945,
+     "inhibitedEnds": 0
+    },
+    "gain_vs_control": 0.0,
+    "binding": false
+   },
+   {
+    "run": "search envelope widened 50% each way",
+    "ok": true,
+    "match_error": 0.08387484874546661,
+    "peak_pressure_mpa": 3.054920565407928,
+    "alerts": [
+     "Low exit pressure, nozzle flow may separate"
+    ],
+    "flagged_alerts": [],
+    "params": {
+     "diameter": 0.13002250927968767,
+     "length": 0.1858660906740353,
+     "coreDiameter": 0.06466578317437753,
+     "throat": 0.017156798777334163,
+     "exit": 0.055864540464878945,
+     "inhibitedEnds": 0
+    },
+    "gain_vs_control": 0.0,
+    "binding": false
+   }
+  ],
+  "evals": 30,
+  "text": [
+   "Match error 0.084: thrust RMS 0.075, impulse -0.3%, burn time -1.6%, peak thrust -5.9%.",
+   "Where the remaining thrust error sits: 67% during target falling (1.83 to 4.26 s), where the design is below the target by 2% of its average thrust; 16% during target rising (0.44 to 1.83 s), where the design is above the target by 2% of its average thrust.",
+   "The design is at least 15% inside every limit checked (peak mass flux, case strength (min margin of safety), port/throat ratio at ignition (nozzle-end port)).",
+   "Counterfactual searches (30 simulations each, Nelder-Mead from this design). Control with every limit kept: 0.084.",
+   "Pressure cap and case strength lifted: 0.084 (+0.000 vs control), not binding; its best design runs at 3.05 MPa peak.",
+   "Port/throat and mass flux alerts lifted: 0.084 (+0.000 vs control), not binding.",
+   "Search envelope widened 50% each way: 0.084 (+0.000 vs control), not binding.",
+   "No lifted limit beats the control search, so the remaining error is not caused by the pressure or case limits, the alerts or the envelope. It comes from what this grain layout can do with this propellant in this simulator (openMotor is 0-D and erosive burning is off by default), which a different layout or physics would have to change. This is a statement about the model, tested only for the limits listed above."
+  ]
+ },
+ "report": "# Why this design: BATES\n\nEvery statement below comes from openMotor simulations of this design or of a named change to it (numbers in facts.json). No surrogate or language model is involved.\n\n**Design.** grain diameter 130.5 mm, throat 17.50 mm, exit 55.50 mm; head end first: BATES (length 184.0 mm, core diameter 65.0 mm, inhibited ends 0).\n\n**Performance.** impulse 3669 Ns, peak thrust 922 N, average 882 N, burn time 4.16 s, peak pressure 2.93 MPa. Alerts: Low exit pressure, nozzle flow may separate.\n\n## Why the curve has this shape\n\n- Thrust follows chamber pressure, and pressure follows Kn (burning area over throat area); how strongly depends on the KNSB burn rate exponent n at that pressure (steady state: pressure ~ Kn^(1/(1-n))). Each phase below gives the burning area, Kn and pressure the simulation logged.\n- 0.05 to 1.92 s, thrust level (896 to 911 N, +1.7%). Burning area +1.4% (578 to 586 cm^2), Kn 240 to 244, pressure 2.86 to 2.90 MPa. Main changes: BATES grain core +152 cm^2 from perimeter +44% (the port widens as it burns outward); BATES grain end faces -72 cm^2 (they shrink as the port widens); BATES grain core -72 cm^2 from burning length -16% (its uninhibited ends burn back). Gains (+152 cm^2) and losses (-144 cm^2) nearly cancel, which is what keeps the burning area and thrust level.\n- 1.92 to 4.21 s, thrust falling (911 to 727 N, -20%). Burning area -16% (586 to 490 cm^2), Kn 244 to 204, pressure 2.90 to 2.43 MPa. Main changes: BATES grain core +152 cm^2 from perimeter +37% (the port widens as it burns outward); BATES grain core -124 cm^2 from burning length -23% (its uninhibited ends burn back); BATES grain end faces -124 cm^2 (they shrink as the port widens). Losses (-248 cm^2) outweigh gains (+152 cm^2). Pressure moved 0.99 times as much as Kn (log terms); KNSB has n = -0.015 between 1.50 and 3.79 MPa, which predicts 0.99.\n\n## What drives it\n\n- Each dimension was moved by 5% either way (whole numbers by one step) and the motor re-simulated. Elasticity = % change of the output per % change of the dimension.\n- Impulse is most sensitive to grain diameter (+2.77), BATES length (+1.24), BATES core diameter (-0.53).\n- Peak thrust is most sensitive to grain diameter (+1.10), BATES length (+0.99), BATES core diameter (+0.35).\n- Burn time is most sensitive to grain diameter (+1.94), BATES core diameter (-0.94), throat diameter (+0.00).\n- Peak pressure is most sensitive to throat diameter (-1.98), grain diameter (+0.89), BATES length (+0.80).\n- BATES inhibited ends 0 to 1: impulse -0.1%, peak thrust +5.7%.\n- No single 5% move lowers the match error from 0.084: the design sits at a local optimum of every dimension.\n\n## Why this design and not the others\n\n- The target's shape: falling 0.06 to 0.44 s, then rising 0.44 to 1.83 s, then falling 1.83 to 4.26 s.\n- BATES has the lowest match error, 0.084 = thrust RMS 0.075 + impulse 0.001 + burn time 0.008. Its curve is level, then falling.\n- Finocyl scores 0.088 (+0.004); most of the gap is in the thrust RMS term (0.082 vs 0.075). Its curve is level. Its largest extra error is during target falling (1.83 to 4.26 s): RMS thrust difference 10% of the target's average thrust against 8% for BATES, above the target on average.\n- Hybrid scores 0.100 (+0.016); most of the gap is in the thrust RMS term (0.086 vs 0.075). Its curve is rising, then level, then falling, then level. Its largest extra error is during target falling (1.83 to 4.26 s): RMS thrust difference 10% of the target's average thrust against 8% for BATES, above the target on average.\n\n## Why the match is not closer\n\n- Match error 0.084: thrust RMS 0.075, impulse -0.3%, burn time -1.6%, peak thrust -5.9%.\n- Where the remaining thrust error sits: 67% during target falling (1.83 to 4.26 s), where the design is below the target by 2% of its average thrust; 16% during target rising (0.44 to 1.83 s), where the design is above the target by 2% of its average thrust.\n- The design is at least 15% inside every limit checked (peak mass flux, case strength (min margin of safety), port/throat ratio at ignition (nozzle-end port)).\n- Counterfactual searches (30 simulations each, Nelder-Mead from this design). Control with every limit kept: 0.084.\n- Pressure cap and case strength lifted: 0.084 (+0.000 vs control), not binding; its best design runs at 3.05 MPa peak.\n- Port/throat and mass flux alerts lifted: 0.084 (+0.000 vs control), not binding.\n- Search envelope widened 50% each way: 0.084 (+0.000 vs control), not binding.\n- No lifted limit beats the control search, so the remaining error is not caused by the pressure or case limits, the alerts or the envelope. It comes from what this grain layout can do with this propellant in this simulator (openMotor is 0-D and erosive burning is off by default), which a different layout or physics would have to change. This is a statement about the model, tested only for the limits listed above.\n"
+}

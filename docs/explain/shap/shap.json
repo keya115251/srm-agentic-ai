@@ -1,0 +1,1079 @@
+{
+ "BATES": {
+  "n_explain": 80,
+  "n_background": 40,
+  "shap_raw": {
+   "peak_thrust": {
+    "diameter": 0.13482558558859503,
+    "length": 0.4471999507009531,
+    "coreDiameter": 0.07580681821437357,
+    "throat": 0.1969923217269487,
+    "exit": 0.09537869950654654,
+    "inhibitedEnds": 0.0497966242625831
+   },
+   "total_impulse": {
+    "diameter": 0.3040927299951032,
+    "length": 0.33858694721626,
+    "coreDiameter": 0.13532409887585098,
+    "throat": 0.10697880043444925,
+    "exit": 0.09573731924277523,
+    "inhibitedEnds": 0.019280104235561448
+   },
+   "peak_pressure": {
+    "diameter": 0.0816063734174986,
+    "length": 0.25204487486146027,
+    "coreDiameter": 0.037503811523957056,
+    "throat": 0.5880296560739344,
+    "exit": 0.009479489268375472,
+    "inhibitedEnds": 0.03133579485477422
+   },
+   "peak_kn": {
+    "diameter": 0.08443446179152371,
+    "length": 0.2598438864847137,
+    "coreDiameter": 0.037351482304191296,
+    "throat": 0.5746789285627353,
+    "exit": 0.007944224688533556,
+    "inhibitedEnds": 0.035747016168302455
+   }
+  },
+  "shap_features": {
+   "peak_thrust": [
+    [
+     "AbMax",
+     0.47755635340351177
+    ],
+    [
+     "KnMax",
+     0.2561789048042939
+    ],
+    [
+     "exit",
+     0.08061344583385295
+    ],
+    [
+     "Kn0",
+     0.06693652018023799
+    ],
+    [
+     "length",
+     0.06401009730678676
+    ],
+    [
+     "expRatio",
+     0.025513411076196126
+    ]
+   ],
+   "total_impulse": [
+    [
+     "propVol",
+     0.5794860202254304
+    ],
+    [
+     "exit",
+     0.11130121024842123
+    ],
+    [
+     "KnMax",
+     0.1011784299148197
+    ],
+    [
+     "Kn0",
+     0.0799416936491323
+    ],
+    [
+     "length",
+     0.04358438315206957
+    ],
+    [
+     "expRatio",
+     0.03046154532564742
+    ]
+   ],
+   "peak_pressure": [
+    [
+     "KnMax",
+     0.954816979986688
+    ],
+    [
+     "Kn0",
+     0.027391768141510144
+    ],
+    [
+     "expRatio",
+     0.006438031905320649
+    ],
+    [
+     "exit",
+     0.0029869398794570576
+    ],
+    [
+     "inhibitedEnds",
+     0.0013066384274262877
+    ],
+    [
+     "portThroat",
+     0.001248812455745052
+    ]
+   ],
+   "peak_kn": [
+    [
+     "KnMax",
+     0.9596484516162199
+    ],
+    [
+     "Kn0",
+     0.022695861403992695
+    ],
+    [
+     "expRatio",
+     0.005101480348403202
+    ],
+    [
+     "exit",
+     0.0036220266811938144
+    ],
+    [
+     "portThroat",
+     0.0012918777003313397
+    ],
+    [
+     "Ab0",
+     0.0011105311579560561
+    ]
+   ]
+  },
+  "swap": {
+   "simulator": {
+    "peak_thrust": {
+     "diameter": 0.07756712557843772,
+     "length": 0.5652676615044244,
+     "coreDiameter": 0.05244661088728633,
+     "throat": 0.07310436123133664,
+     "exit": 0.09978032472116506,
+     "inhibitedEnds": 0.13183391607734982
+    },
+    "total_impulse": {
+     "diameter": 0.18994670475594314,
+     "length": 0.461874836922182,
+     "coreDiameter": 0.17246097029299395,
+     "throat": 0.03943254511406892,
+     "exit": 0.09795511484242277,
+     "inhibitedEnds": 0.03832982807238909
+    },
+    "peak_pressure": {
+     "diameter": 0.09040565039084658,
+     "length": 0.5005716945561368,
+     "coreDiameter": 0.036468696102884786,
+     "throat": 0.2571937907360067,
+     "exit": 0.017010402276392333,
+     "inhibitedEnds": 0.09834976593773281
+    },
+    "peak_kn": {
+     "diameter": 0.08501314638704859,
+     "length": 0.4889107801528039,
+     "coreDiameter": 0.03634839870019762,
+     "throat": 0.2672195165299402,
+     "exit": 0.01893313770326813,
+     "inhibitedEnds": 0.10357502052674164
+    }
+   },
+   "surrogate": {
+    "peak_thrust": {
+     "diameter": 0.0760339031004095,
+     "length": 0.5772897297238122,
+     "coreDiameter": 0.06848851185731525,
+     "throat": 0.07329704367169294,
+     "exit": 0.0947273760710791,
+     "inhibitedEnds": 0.11016343557569115
+    },
+    "total_impulse": {
+     "diameter": 0.19048967742145861,
+     "length": 0.4720314128878723,
+     "coreDiameter": 0.17196519602269586,
+     "throat": 0.041742357288276646,
+     "exit": 0.08617790584645516,
+     "inhibitedEnds": 0.037593450533241424
+    },
+    "peak_pressure": {
+     "diameter": 0.09259302698408901,
+     "length": 0.5013589208510026,
+     "coreDiameter": 0.03883958977341492,
+     "throat": 0.2564686695389683,
+     "exit": 0.015898885970897975,
+     "inhibitedEnds": 0.09484090688162714
+    },
+    "peak_kn": {
+     "diameter": 0.08778181499067651,
+     "length": 0.49420477440987753,
+     "coreDiameter": 0.03902805550993624,
+     "throat": 0.2672274430653662,
+     "exit": 0.013754381786835232,
+     "inhibitedEnds": 0.09800353023730832
+    }
+   },
+   "n_pairs": {
+    "diameter": 30,
+    "length": 30,
+    "coreDiameter": 30,
+    "throat": 29,
+    "exit": 29,
+    "inhibitedEnds": 30
+   }
+  },
+  "agreement": {
+   "peak_thrust": {
+    "surrogate_vs_simulator": 1.0,
+    "shap_vs_simulator": 0.2
+   },
+   "total_impulse": {
+    "surrogate_vs_simulator": 1.0,
+    "shap_vs_simulator": 0.942857142857143
+   },
+   "peak_pressure": {
+    "surrogate_vs_simulator": 1.0,
+    "shap_vs_simulator": 0.7714285714285715
+   },
+   "peak_kn": {
+    "surrogate_vs_simulator": 1.0,
+    "shap_vs_simulator": 0.7714285714285715
+   }
+  }
+ },
+ "Finocyl": {
+  "n_explain": 80,
+  "n_background": 40,
+  "shap_raw": {
+   "peak_thrust": {
+    "diameter": 0.05870731191314644,
+    "length": 0.4180228455309012,
+    "coreDiameter": 0.06653555980859288,
+    "numFins": 0.09190508532534176,
+    "finWidth": 0.010337710697283889,
+    "finLength": 0.1655770060082236,
+    "throat": 0.11707184253802552,
+    "exit": 0.052719431822378045,
+    "inhibitedEnds": 0.019123206356106627
+   },
+   "total_impulse": {
+    "diameter": 0.23506447628556149,
+    "length": 0.3666850459140164,
+    "coreDiameter": 0.0974038476696565,
+    "numFins": 0.020219554188776554,
+    "finWidth": 0.07276189361974453,
+    "finLength": 0.06399524774043218,
+    "throat": 0.06549240015795843,
+    "exit": 0.07514511205045399,
+    "inhibitedEnds": 0.003232422373399919
+   },
+   "peak_pressure": {
+    "diameter": 0.042694429562735704,
+    "length": 0.281454670890266,
+    "coreDiameter": 0.0439315500172649,
+    "numFins": 0.06300592872803863,
+    "finWidth": 0.008516498240629899,
+    "finLength": 0.11119517420670955,
+    "throat": 0.43062737069613133,
+    "exit": 0.0024443499100661892,
+    "inhibitedEnds": 0.016130027748157742
+   },
+   "peak_kn": {
+    "diameter": 0.04148426110110567,
+    "length": 0.29419091797501057,
+    "coreDiameter": 0.042527365179611865,
+    "numFins": 0.059937455305447696,
+    "finWidth": 0.007995525552809779,
+    "finLength": 0.11109870861021105,
+    "throat": 0.4221466362047819,
+    "exit": 0.0016415292613740173,
+    "inhibitedEnds": 0.018977600809647582
+   }
+  },
+  "shap_features": {
+   "peak_thrust": [
+    [
+     "Ab0",
+     0.26909018125425554
+    ],
+    [
+     "length",
+     0.2149987885378851
+    ],
+    [
+     "Kn0",
+     0.17452242351109384
+    ],
+    [
+     "propVol",
+     0.08571313909841578
+    ],
+    [
+     "inhibitedEnds",
+     0.05858026187101951
+    ],
+    [
+     "exit",
+     0.04102884633673808
+    ]
+   ],
+   "total_impulse": [
+    [
+     "propVol",
+     0.6260792645185237
+    ],
+    [
+     "Kn0",
+     0.11453777426434099
+    ],
+    [
+     "exit",
+     0.10866678929712982
+    ],
+    [
+     "length",
+     0.04801944714302115
+    ],
+    [
+     "finWeb",
+     0.020946047580757503
+    ],
+    [
+     "expRatio",
+     0.014726303649628106
+    ]
+   ],
+   "peak_pressure": [
+    [
+     "Kn0",
+     0.6566407697404512
+    ],
+    [
+     "inhibitedEnds",
+     0.08022885884708274
+    ],
+    [
+     "length",
+     0.04852062401622273
+    ],
+    [
+     "perim0",
+     0.04771659046967758
+    ],
+    [
+     "finWeb",
+     0.03334117047111393
+    ],
+    [
+     "throat",
+     0.024730878851399626
+    ]
+   ],
+   "peak_kn": [
+    [
+     "Kn0",
+     0.6685950686699274
+    ],
+    [
+     "inhibitedEnds",
+     0.0824434542947807
+    ],
+    [
+     "length",
+     0.050872691950259986
+    ],
+    [
+     "perim0",
+     0.04737189373540385
+    ],
+    [
+     "finWeb",
+     0.03517796471209529
+    ],
+    [
+     "finWidth",
+     0.021445107371506168
+    ]
+   ]
+  },
+  "swap": {
+   "simulator": {
+    "peak_thrust": {
+     "diameter": 0.05677030399967111,
+     "length": 0.4008834223996575,
+     "coreDiameter": 0.06292243081509218,
+     "numFins": 0.10407715160272733,
+     "finWidth": 0.041368011391055934,
+     "finLength": 0.10808734889477825,
+     "throat": 0.08991654232449121,
+     "exit": 0.0593387045632199,
+     "inhibitedEnds": 0.0766360840093067
+    },
+    "total_impulse": {
+     "diameter": 0.218494176689914,
+     "length": 0.3965091113789093,
+     "coreDiameter": 0.08796180318561575,
+     "numFins": 0.0345118584550329,
+     "finWidth": 0.06278162587645744,
+     "finLength": 0.06314066709612036,
+     "throat": 0.06054472701542959,
+     "exit": 0.06872755723181184,
+     "inhibitedEnds": 0.007328473070708881
+    },
+    "peak_pressure": {
+     "diameter": 0.03954826652709131,
+     "length": 0.29219146478673913,
+     "coreDiameter": 0.05788292287675079,
+     "numFins": 0.09175169672603212,
+     "finWidth": 0.0242257410607225,
+     "finLength": 0.08784736029094356,
+     "throat": 0.33060650626634497,
+     "exit": 0.00494119985497582,
+     "inhibitedEnds": 0.0710048416103998
+    },
+    "peak_kn": {
+     "diameter": 0.04036427726445576,
+     "length": 0.31840803497274334,
+     "coreDiameter": 0.045805038228558706,
+     "numFins": 0.07634874984368403,
+     "finWidth": 0.02296563180011881,
+     "finLength": 0.09011019333243696,
+     "throat": 0.3343890119424789,
+     "exit": 0.0025329402231054304,
+     "inhibitedEnds": 0.06907612239241803
+    }
+   },
+   "surrogate": {
+    "peak_thrust": {
+     "diameter": 0.05566113462241385,
+     "length": 0.42650385341707736,
+     "coreDiameter": 0.06239599556811707,
+     "numFins": 0.1183858033323799,
+     "finWidth": 0.014293609711842101,
+     "finLength": 0.13721680995507585,
+     "throat": 0.0781594225296611,
+     "exit": 0.04812248201850797,
+     "inhibitedEnds": 0.05926088884492497
+    },
+    "total_impulse": {
+     "diameter": 0.22439602649020787,
+     "length": 0.3970709239875365,
+     "coreDiameter": 0.07326650595886339,
+     "numFins": 0.04291945424098168,
+     "finWidth": 0.0661577051380793,
+     "finLength": 0.06270685843810762,
+     "throat": 0.05690363819361907,
+     "exit": 0.06102424062795262,
+     "inhibitedEnds": 0.015554646924651907
+    },
+    "peak_pressure": {
+     "diameter": 0.046073025447744595,
+     "length": 0.28879919258966397,
+     "coreDiameter": 0.056119556101585914,
+     "numFins": 0.09980834594008317,
+     "finWidth": 0.014841019708011131,
+     "finLength": 0.09792063119539982,
+     "throat": 0.34067252140530674,
+     "exit": 0.0025353741717760044,
+     "inhibitedEnds": 0.05323033344042878
+    },
+    "peak_kn": {
+     "diameter": 0.04436088253005658,
+     "length": 0.3056666462100134,
+     "coreDiameter": 0.04596403640059873,
+     "numFins": 0.0856442046172578,
+     "finWidth": 0.011615856876906711,
+     "finLength": 0.10805581357698908,
+     "throat": 0.3458480201477524,
+     "exit": 0.0014530044063947012,
+     "inhibitedEnds": 0.051391535234030596
+    }
+   },
+   "n_pairs": {
+    "diameter": 30,
+    "length": 30,
+    "coreDiameter": 30,
+    "numFins": 29,
+    "finWidth": 30,
+    "finLength": 30,
+    "throat": 30,
+    "exit": 30,
+    "inhibitedEnds": 30
+   }
+  },
+  "agreement": {
+   "peak_thrust": {
+    "surrogate_vs_simulator": 0.9666666666666667,
+    "shap_vs_simulator": 0.8666666666666667
+   },
+   "total_impulse": {
+    "surrogate_vs_simulator": 0.9333333333333332,
+    "shap_vs_simulator": 0.9500000000000001
+   },
+   "peak_pressure": {
+    "surrogate_vs_simulator": 0.9833333333333333,
+    "shap_vs_simulator": 0.9333333333333332
+   },
+   "peak_kn": {
+    "surrogate_vs_simulator": 1.0,
+    "shap_vs_simulator": 0.9500000000000001
+   }
+  }
+ },
+ "Hybrid": {
+  "n_explain": 80,
+  "n_background": 40,
+  "shap_raw": {
+   "peak_thrust": {
+    "diameter": 0.11304491213490145,
+    "finocylLength": 0.21022811412339265,
+    "finocylCoreDiameter": 0.028719473151750042,
+    "numFins": 0.05422248015470048,
+    "finWidth": 0.01484832277152278,
+    "finLength": 0.0917485363701012,
+    "batesLength": 0.22608945733274505,
+    "batesCoreDiameter": 0.07123010632406175,
+    "throat": 0.15906927574000784,
+    "exit": 0.03079932189681673
+   },
+   "total_impulse": {
+    "diameter": 0.27852575450049083,
+    "finocylLength": 0.14883623392158046,
+    "finocylCoreDiameter": 0.034003388128358035,
+    "numFins": 0.016973269553540782,
+    "finWidth": 0.031263407936509564,
+    "finLength": 0.03388823726580514,
+    "batesLength": 0.2809922667973966,
+    "batesCoreDiameter": 0.08861723287480198,
+    "throat": 0.0634499963585542,
+    "exit": 0.023450212662962468
+   },
+   "peak_pressure": {
+    "diameter": 0.06768656712720938,
+    "finocylLength": 0.12789832924099975,
+    "finocylCoreDiameter": 0.019067651068971212,
+    "numFins": 0.035194630725163746,
+    "finWidth": 0.008274305147691419,
+    "finLength": 0.05837406081669866,
+    "batesLength": 0.1325654260039457,
+    "batesCoreDiameter": 0.04847405958385169,
+    "throat": 0.5023724712165847,
+    "exit": 9.249906888373838e-05
+   },
+   "peak_kn": {
+    "diameter": 0.06628410484618033,
+    "finocylLength": 0.12859263634167084,
+    "finocylCoreDiameter": 0.01980293616234413,
+    "numFins": 0.033495680524876434,
+    "finWidth": 0.008633999949172804,
+    "finLength": 0.05980366254110892,
+    "batesLength": 0.13194045333310278,
+    "batesCoreDiameter": 0.0458003788227605,
+    "throat": 0.5055917802415892,
+    "exit": 5.436723719400778e-05
+   }
+  },
+  "shap_features": {
+   "peak_thrust": [
+    [
+     "Ab0",
+     0.5556456318328984
+    ],
+    [
+     "Kn0",
+     0.22068244114567623
+    ],
+    [
+     "propVol",
+     0.06884622046474309
+    ],
+    [
+     "batesLength",
+     0.04136649111722679
+    ],
+    [
+     "expRatio",
+     0.036864051653443475
+    ],
+    [
+     "finocylLength",
+     0.035414046304424504
+    ]
+   ],
+   "total_impulse": [
+    [
+     "propVol",
+     0.8275435420667772
+    ],
+    [
+     "Kn0",
+     0.0753134424617082
+    ],
+    [
+     "expRatio",
+     0.03770100705663233
+    ],
+    [
+     "batesLength",
+     0.026433266033511264
+    ],
+    [
+     "finWeb",
+     0.006229501032389567
+    ],
+    [
+     "batesWeb",
+     0.004903203762621684
+    ]
+   ],
+   "peak_pressure": [
+    [
+     "Kn0",
+     0.9227382580313706
+    ],
+    [
+     "batesLength",
+     0.011690838361901804
+    ],
+    [
+     "finocylLength",
+     0.009644591667821915
+    ],
+    [
+     "numFins",
+     0.00951279550819911
+    ],
+    [
+     "finLength",
+     0.009269551353091857
+    ],
+    [
+     "fluxProxy",
+     0.009265625935382577
+    ]
+   ],
+   "peak_kn": [
+    [
+     "Kn0",
+     0.9251715940780831
+    ],
+    [
+     "batesLength",
+     0.012361777411067764
+    ],
+    [
+     "finocylLength",
+     0.010674709268353845
+    ],
+    [
+     "numFins",
+     0.009120995136433484
+    ],
+    [
+     "fluxProxy",
+     0.009032892893430606
+    ],
+    [
+     "finLength",
+     0.008076125841785634
+    ]
+   ]
+  },
+  "swap": {
+   "simulator": {
+    "peak_thrust": {
+     "diameter": 0.07039576867807153,
+     "finocylLength": 0.20779778035828222,
+     "finocylCoreDiameter": 0.030700135453688788,
+     "numFins": 0.06680002421101437,
+     "finWidth": 0.04230971689704491,
+     "finLength": 0.09569227971394367,
+     "batesLength": 0.265445059624378,
+     "batesCoreDiameter": 0.06559219578625346,
+     "throat": 0.10075482895163346,
+     "exit": 0.05451221032568971
+    },
+    "total_impulse": {
+     "diameter": 0.22289448367039166,
+     "finocylLength": 0.12274931552550356,
+     "finocylCoreDiameter": 0.036056077411060816,
+     "numFins": 0.02426809685844036,
+     "finWidth": 0.03948533235599851,
+     "finLength": 0.03527018970629975,
+     "batesLength": 0.3625483026377786,
+     "batesCoreDiameter": 0.0711517070361437,
+     "throat": 0.04622780326872656,
+     "exit": 0.0393486915296564
+    },
+    "peak_pressure": {
+     "diameter": 0.05572727532706241,
+     "finocylLength": 0.16511678342618302,
+     "finocylCoreDiameter": 0.023949714170840044,
+     "numFins": 0.0558404251112797,
+     "finWidth": 0.03792842146481462,
+     "finLength": 0.08079314099030627,
+     "batesLength": 0.2058149762586156,
+     "batesCoreDiameter": 0.05826915970765678,
+     "throat": 0.3165601035432415,
+     "exit": 0.0
+    },
+    "peak_kn": {
+     "diameter": 0.06616270160281303,
+     "finocylLength": 0.16344730087655715,
+     "finocylCoreDiameter": 0.024693985653049127,
+     "numFins": 0.05728248370624413,
+     "finWidth": 0.031937188964105793,
+     "finLength": 0.08388043302400618,
+     "batesLength": 0.21255119676746762,
+     "batesCoreDiameter": 0.05312680166964139,
+     "throat": 0.3069179077361156,
+     "exit": 0.0
+    }
+   },
+   "surrogate": {
+    "peak_thrust": {
+     "diameter": 0.07069579594087298,
+     "finocylLength": 0.21195762959858003,
+     "finocylCoreDiameter": 0.036177489614610966,
+     "numFins": 0.08971900265288799,
+     "finWidth": 0.018672785161279425,
+     "finLength": 0.10727312838602449,
+     "batesLength": 0.2645571520583637,
+     "batesCoreDiameter": 0.06464267272848694,
+     "throat": 0.09303958744352199,
+     "exit": 0.04326475641537163
+    },
+    "total_impulse": {
+     "diameter": 0.22676402920422772,
+     "finocylLength": 0.13374849844607234,
+     "finocylCoreDiameter": 0.03237154904948703,
+     "numFins": 0.024657013162982577,
+     "finWidth": 0.04034771630754577,
+     "finLength": 0.03147733509005914,
+     "batesLength": 0.3610832485759412,
+     "batesCoreDiameter": 0.07537439410018255,
+     "throat": 0.03846227120654902,
+     "exit": 0.03571394485695267
+    },
+    "peak_pressure": {
+     "diameter": 0.05777917056438421,
+     "finocylLength": 0.16295528124637035,
+     "finocylCoreDiameter": 0.02943633838971594,
+     "numFins": 0.06286310155919249,
+     "finWidth": 0.012581660881064854,
+     "finLength": 0.0872054021430776,
+     "batesLength": 0.19842537874644864,
+     "batesCoreDiameter": 0.06328734205077823,
+     "throat": 0.3254663244189677,
+     "exit": 0.0
+    },
+    "peak_kn": {
+     "diameter": 0.06559901280845001,
+     "finocylLength": 0.1582608481850512,
+     "finocylCoreDiameter": 0.033014350251649775,
+     "numFins": 0.06609122992422636,
+     "finWidth": 0.015055404297394976,
+     "finLength": 0.09169846318426912,
+     "batesLength": 0.20246696318719556,
+     "batesCoreDiameter": 0.057389446571882045,
+     "throat": 0.31042428158988095,
+     "exit": 0.0
+    }
+   },
+   "n_pairs": {
+    "diameter": 30,
+    "finocylLength": 30,
+    "finocylCoreDiameter": 30,
+    "numFins": 29,
+    "finWidth": 30,
+    "finLength": 30,
+    "batesLength": 30,
+    "batesCoreDiameter": 30,
+    "throat": 30,
+    "exit": 29
+   }
+  },
+  "agreement": {
+   "peak_thrust": {
+    "surrogate_vs_simulator": 0.9636363636363635,
+    "shap_vs_simulator": 0.9636363636363635
+   },
+   "total_impulse": {
+    "surrogate_vs_simulator": 0.9878787878787878,
+    "shap_vs_simulator": 0.9030303030303028
+   },
+   "peak_pressure": {
+    "surrogate_vs_simulator": 0.9878787878787878,
+    "shap_vs_simulator": 0.9151515151515152
+   },
+   "peak_kn": {
+    "surrogate_vs_simulator": 0.9757575757575757,
+    "shap_vs_simulator": 0.9636363636363635
+   }
+  }
+ },
+ "Star": {
+  "n_explain": 80,
+  "n_background": 40,
+  "shap_raw": {
+   "peak_thrust": {
+    "diameter": 0.07729515794886015,
+    "length": 0.4228544021320621,
+    "numPoints": 0.09479373549959581,
+    "pointLength": 0.13814570033091797,
+    "pointWidth": 0.05353488300913631,
+    "throat": 0.14829272178540215,
+    "exit": 0.042221141695444796,
+    "inhibitedEnds": 0.022862257598580807
+   },
+   "total_impulse": {
+    "diameter": 0.2845930276457796,
+    "length": 0.42450755458070616,
+    "numPoints": 0.015618267559323997,
+    "pointLength": 0.06539405571446748,
+    "pointWidth": 0.05166977579279464,
+    "throat": 0.0732190800503802,
+    "exit": 0.07934710591571321,
+    "inhibitedEnds": 0.005651132740834853
+   },
+   "peak_pressure": {
+    "diameter": 0.05034131355581404,
+    "length": 0.2832372829268837,
+    "numPoints": 0.0628193621269398,
+    "pointLength": 0.09877070438136369,
+    "pointWidth": 0.038359420440001006,
+    "throat": 0.44545433650318245,
+    "exit": 0.0016662596193401024,
+    "inhibitedEnds": 0.019351320446475213
+   },
+   "peak_kn": {
+    "diameter": 0.048582957430928844,
+    "length": 0.29006973581635015,
+    "numPoints": 0.06349898759694403,
+    "pointLength": 0.09412689974019897,
+    "pointWidth": 0.03740219029527296,
+    "throat": 0.44537188195069644,
+    "exit": 0.0011831709764526625,
+    "inhibitedEnds": 0.019764176193155944
+   }
+  },
+  "shap_features": {
+   "peak_thrust": [
+    [
+     "Ab0",
+     0.29624787550125603
+    ],
+    [
+     "length",
+     0.20993618834964242
+    ],
+    [
+     "Kn0",
+     0.20158263340206595
+    ],
+    [
+     "propVol",
+     0.08235815523363378
+    ],
+    [
+     "inhibitedEnds",
+     0.05160196051918343
+    ],
+    [
+     "exit",
+     0.03485663736277972
+    ]
+   ],
+   "total_impulse": [
+    [
+     "propVol",
+     0.6281728825628764
+    ],
+    [
+     "Kn0",
+     0.12445033988428668
+    ],
+    [
+     "exit",
+     0.10122267569805073
+    ],
+    [
+     "length",
+     0.04936322243709193
+    ],
+    [
+     "tipWeb",
+     0.0262368145426814
+    ],
+    [
+     "expRatio",
+     0.014454070111907644
+    ]
+   ],
+   "peak_pressure": [
+    [
+     "Kn0",
+     0.6919059295329754
+    ],
+    [
+     "inhibitedEnds",
+     0.07781232588118335
+    ],
+    [
+     "perim0",
+     0.05487240317767064
+    ],
+    [
+     "length",
+     0.037497176437369016
+    ],
+    [
+     "tipWeb",
+     0.0335342705293207
+    ],
+    [
+     "throat",
+     0.02128377814135855
+    ]
+   ],
+   "peak_kn": [
+    [
+     "Kn0",
+     0.7140407709132739
+    ],
+    [
+     "inhibitedEnds",
+     0.07805353071484843
+    ],
+    [
+     "perim0",
+     0.05326067890082162
+    ],
+    [
+     "tipWeb",
+     0.034113578860962154
+    ],
+    [
+     "length",
+     0.033837331513795886
+    ],
+    [
+     "propVol",
+     0.015876905687645795
+    ]
+   ]
+  },
+  "swap": {
+   "simulator": {
+    "peak_thrust": {
+     "diameter": 0.05227587321110147,
+     "length": 0.37580646570153475,
+     "numPoints": 0.13567936072271403,
+     "pointLength": 0.14305867626242028,
+     "pointWidth": 0.06629536353055186,
+     "throat": 0.11670957825127269,
+     "exit": 0.040716201244385124,
+     "inhibitedEnds": 0.0694584810760198
+    },
+    "total_impulse": {
+     "diameter": 0.21371203020125856,
+     "length": 0.4834984815303231,
+     "numPoints": 0.03725832009241331,
+     "pointLength": 0.06364873488984123,
+     "pointWidth": 0.06577736389107418,
+     "throat": 0.06532446165359913,
+     "exit": 0.0611765688347676,
+     "inhibitedEnds": 0.009604038906722874
+    },
+    "peak_pressure": {
+     "diameter": 0.0550215140546938,
+     "length": 0.2975815715839118,
+     "numPoints": 0.09871403827422012,
+     "pointLength": 0.10955164391407733,
+     "pointWidth": 0.05322472288861136,
+     "throat": 0.3243489908873902,
+     "exit": 0.0019889362889275617,
+     "inhibitedEnds": 0.05956858210816785
+    },
+    "peak_kn": {
+     "diameter": 0.057365757642182345,
+     "length": 0.2839784139794239,
+     "numPoints": 0.1021103373312665,
+     "pointLength": 0.10722965632881212,
+     "pointWidth": 0.05488699842918745,
+     "throat": 0.3286927131133017,
+     "exit": 0.0016506482876852424,
+     "inhibitedEnds": 0.0640854748881406
+    }
+   },
+   "surrogate": {
+    "peak_thrust": {
+     "diameter": 0.050818500247294424,
+     "length": 0.3938302488730218,
+     "numPoints": 0.13466447211687055,
+     "pointLength": 0.15273763311313393,
+     "pointWidth": 0.0706433362910796,
+     "throat": 0.11727902699135034,
+     "exit": 0.029753836110905263,
+     "inhibitedEnds": 0.05027294625634412
+    },
+    "total_impulse": {
+     "diameter": 0.21833697793062226,
+     "length": 0.49367722840236405,
+     "numPoints": 0.02950457588374998,
+     "pointLength": 0.06364814155803696,
+     "pointWidth": 0.06953591295965406,
+     "throat": 0.058542172365649736,
+     "exit": 0.052734102153159726,
+     "inhibitedEnds": 0.014020888746763185
+    },
+    "peak_pressure": {
+     "diameter": 0.036498659559590106,
+     "length": 0.29481003403725226,
+     "numPoints": 0.1103607393974538,
+     "pointLength": 0.11928157058102705,
+     "pointWidth": 0.05913505879333999,
+     "throat": 0.3277164603770446,
+     "exit": 0.0023717552993657892,
+     "inhibitedEnds": 0.04982572195492633
+    },
+    "peak_kn": {
+     "diameter": 0.03983175809356493,
+     "length": 0.28701703847671056,
+     "numPoints": 0.10956916051121329,
+     "pointLength": 0.11200815805041818,
+     "pointWidth": 0.05747919269294754,
+     "throat": 0.33744997865334797,
+     "exit": 0.001331415908839065,
+     "inhibitedEnds": 0.055313297612958404
+    }
+   },
+   "n_pairs": {
+    "diameter": 30,
+    "length": 30,
+    "numPoints": 30,
+    "pointLength": 30,
+    "pointWidth": 30,
+    "throat": 30,
+    "exit": 30,
+    "inhibitedEnds": 30
+   }
+  },
+  "agreement": {
+   "peak_thrust": {
+    "surrogate_vs_simulator": 0.9285714285714287,
+    "shap_vs_simulator": 0.7619047619047621
+   },
+   "total_impulse": {
+    "surrogate_vs_simulator": 0.9761904761904763,
+    "shap_vs_simulator": 0.7857142857142858
+   },
+   "peak_pressure": {
+    "surrogate_vs_simulator": 0.9285714285714287,
+    "shap_vs_simulator": 0.9285714285714287
+   },
+   "peak_kn": {
+    "surrogate_vs_simulator": 0.9285714285714287,
+    "shap_vs_simulator": 0.9285714285714287
+   }
+  }
+ }
+}
