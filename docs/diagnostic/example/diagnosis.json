@@ -1,0 +1,124 @@
+{
+ "best": "burn rate + throat eroding during the burn",
+ "ties": [],
+ "baseline": 0.11537377792189207,
+ "nominal": 0.19114063944013443,
+ "has_pressure": true,
+ "verdict": "throat_erosion",
+ "text": [
+  "Measured vs designed: misfit 19.1% of the measured average (thrust and pressure).",
+  "A burn rate offset alone (burn rate x0.951) brings it to 11.5%; every fault below is fitted together with its own burn rate scale and has to do clearly better than that (a 25% lower misfit) to count as supported.",
+  "Best explanation: burn rate + throat eroding during the burn (burn rate x0.966, throat erosion 1.19e-10 m/s/Pa), misfit 2.5%, 79% below burn rate only.",
+  "All hypotheses: burn rate + throat eroding during the burn 2.5%; burn rate + throat diameter not as designed (blockage or machining) 4.9%; burn rate + core diameter not as designed (casting) 8.4%; burn rate + nozzle losing thrust (efficiency below design) 8.9%; burn rate + erosive burning in fast port flow 8.9%; burn rate only 11.5%; nominal 19.1%."
+ ],
+ "ranked": [
+  {
+   "misfit": {
+    "thrust": 0.02080025369387953,
+    "pressure": 0.02826271382846103,
+    "shift": -0.10752699387199159,
+    "total": 0.02453148376117028
+   },
+   "faults": {
+    "burn_rate": 0.9664062764644622,
+    "throat_erosion": 1.1883863860368727e-10
+   },
+   "name": "burn rate + throat eroding during the burn",
+   "fault": "throat_erosion",
+   "gain_vs_burn_rate": 0.7873738365594818,
+   "supported": true
+  },
+  {
+   "misfit": {
+    "thrust": 0.020607236341473167,
+    "pressure": 0.07645062031567117,
+    "shift": -0.10751052232590218,
+    "total": 0.04852892832857217
+   },
+   "faults": {
+    "burn_rate": 0.9704758110046386,
+    "throat_scale": 1.0707424902915956
+   },
+   "name": "burn rate + throat diameter not as designed (blockage or machining)",
+   "fault": "throat_scale",
+   "gain_vs_burn_rate": 0.579376447554433,
+   "supported": true
+  },
+  {
+   "misfit": {
+    "thrust": 0.030269014076006438,
+    "pressure": 0.13758556862258467,
+    "shift": -0.10752621196295846,
+    "total": 0.08392729134929555
+   },
+   "faults": {
+    "burn_rate": 0.9304655265808105,
+    "core_scale": 1.043198285102844
+   },
+   "name": "burn rate + core diameter not as designed (casting)",
+   "fault": "core_scale",
+   "gain_vs_burn_rate": 0.27256181724313266,
+   "supported": true
+  },
+  {
+   "misfit": {
+    "thrust": 0.020976365085492717,
+    "pressure": 0.15738675733163288,
+    "shift": -0.10751045637099327,
+    "total": 0.0891815612085628
+   },
+   "faults": {
+    "burn_rate": 0.9619667816162109,
+    "nozzle_efficiency": 0.9968238306045533
+   },
+   "name": "burn rate + nozzle losing thrust (efficiency below design)",
+   "fault": "nozzle_efficiency",
+   "gain_vs_burn_rate": 0.22702053434586655,
+   "supported": false
+  },
+  {
+   "misfit": {
+    "thrust": 0.021335343340163408,
+    "pressure": 0.1573217041534726,
+    "shift": -0.10751045420868043,
+    "total": 0.089328523746818
+   },
+   "faults": {
+    "burn_rate": 0.9618867187500001,
+    "erosive": 0.16993164062500007
+   },
+   "name": "burn rate + erosive burning in fast port flow",
+   "fault": "erosive",
+   "gain_vs_burn_rate": 0.22574673937354017,
+   "supported": false
+  },
+  {
+   "misfit": {
+    "thrust": 0.06317699708878934,
+    "pressure": 0.1675705587549948,
+    "shift": -0.10751017368340095,
+    "total": 0.11537377792189207
+   },
+   "faults": {
+    "burn_rate": 0.9512592607761033
+   },
+   "name": "burn rate only",
+   "fault": null,
+   "gain_vs_burn_rate": 0.0,
+   "supported": false
+  },
+  {
+   "misfit": {
+    "thrust": 0.1552397699281085,
+    "pressure": 0.22704150895216033,
+    "shift": -0.10751141473961605,
+    "total": 0.19114063944013443
+   },
+   "faults": {},
+   "name": "nominal",
+   "fault": null,
+   "gain_vs_burn_rate": -0.6567078142273926,
+   "supported": false
+  }
+ ]
+}

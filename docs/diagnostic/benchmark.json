@@ -1,0 +1,373 @@
+[
+ {
+  "design": "K950 stack (Finocyl-Finocyl-BATES)",
+  "fault": "none",
+  "injected": "burn rate x0.993",
+  "with_pressure": {
+   "verdict": "burn rate offset only",
+   "right": true,
+   "top2": true,
+   "best": "burn rate x0.992, core diameter x0.994",
+   "misfit": 0.03291629603277401,
+   "seconds": 106.13366913795471
+  },
+  "thrust_only": {
+   "verdict": "burn rate offset only",
+   "right": true,
+   "top2": true,
+   "best": "burn rate x0.992, core diameter x0.994",
+   "misfit": 0.03413793082264102,
+   "seconds": 115.62313222885132
+  }
+ },
+ {
+  "design": "K950 stack (Finocyl-Finocyl-BATES)",
+  "fault": "throat_erosion",
+  "injected": "throat erosion 9.41e-11 m/s/Pa, burn rate x0.979",
+  "with_pressure": {
+   "verdict": "burn rate offset only",
+   "right": false,
+   "top2": false,
+   "best": "burn rate x0.981, throat diameter x1.021",
+   "misfit": 0.03613446680811085,
+   "seconds": 113.04252791404724
+  },
+  "thrust_only": {
+   "verdict": "burn rate offset only",
+   "right": false,
+   "top2": false,
+   "best": "burn rate x0.968, core diameter x1.009",
+   "misfit": 0.034555312863409154,
+   "seconds": 112.6886420249939
+  }
+ },
+ {
+  "design": "K950 stack (Finocyl-Finocyl-BATES)",
+  "fault": "throat_scale",
+  "injected": "throat diameter x0.941, burn rate x0.990",
+  "with_pressure": {
+   "verdict": "throat_scale",
+   "right": true,
+   "top2": true,
+   "best": "burn rate x0.983, throat diameter x0.934",
+   "misfit": 0.037144620159943326,
+   "size_error": -0.0075829620139407005,
+   "seconds": 120.14231181144714
+  },
+  "thrust_only": {
+   "verdict": "burn rate offset only",
+   "right": false,
+   "top2": true,
+   "best": "burn rate x0.983, throat diameter x0.936",
+   "misfit": 0.03930763597093611,
+   "seconds": 106.37862467765808
+  }
+ },
+ {
+  "design": "K950 stack (Finocyl-Finocyl-BATES)",
+  "fault": "nozzle_efficiency",
+  "injected": "nozzle efficiency x0.890, burn rate x1.014",
+  "with_pressure": {
+   "verdict": "nozzle_efficiency",
+   "right": true,
+   "top2": true,
+   "best": "burn rate x1.011, nozzle efficiency x0.894",
+   "misfit": 0.04029336004362308,
+   "size_error": 0.0037734117634988574,
+   "seconds": 113.71994519233704
+  },
+  "thrust_only": {
+   "verdict": "nozzle_efficiency",
+   "right": true,
+   "top2": true,
+   "best": "burn rate x1.011, nozzle efficiency x0.890",
+   "misfit": 0.0375031854507431,
+   "size_error": -0.0001946856483747298,
+   "seconds": 114.36804699897766
+  }
+ },
+ {
+  "design": "K950 stack (Finocyl-Finocyl-BATES)",
+  "fault": "core_scale",
+  "injected": "core diameter x1.031, burn rate x1.066",
+  "with_pressure": {
+   "verdict": "core_scale",
+   "right": true,
+   "top2": true,
+   "best": "burn rate x1.056, core diameter x1.033",
+   "misfit": 0.035752527060634955,
+   "size_error": 0.00205540451713432,
+   "seconds": 113.4550085067749
+  },
+  "thrust_only": {
+   "verdict": "core_scale",
+   "right": true,
+   "top2": true,
+   "best": "burn rate x1.056, core diameter x1.033",
+   "misfit": 0.037919433475820184,
+   "size_error": 0.002122986788500055,
+   "seconds": 104.61057782173157
+  }
+ },
+ {
+  "design": "K950 stack (Finocyl-Finocyl-BATES)",
+  "fault": "inhibitor_failure",
+  "injected": "inhibitor failed on segment 3, burn rate x1.000",
+  "with_pressure": {
+   "verdict": "burn rate offset only",
+   "right": false,
+   "top2": true,
+   "best": "inhibitor failed on segment 3, burn rate x0.993",
+   "misfit": 0.041045448646130744,
+   "seconds": 100.3682861328125
+  },
+  "thrust_only": {
+   "verdict": "burn rate offset only",
+   "right": false,
+   "top2": true,
+   "best": "inhibitor failed on segment 3, burn rate x0.994",
+   "misfit": 0.038824057981980103,
+   "seconds": 107.97776961326599
+  }
+ },
+ {
+  "design": "K950 Finocyl",
+  "fault": "none",
+  "injected": "burn rate x1.006",
+  "with_pressure": {
+   "verdict": "burn rate offset only",
+   "right": true,
+   "top2": true,
+   "best": "burn rate x1.002, core diameter x1.004",
+   "misfit": 0.02860203394971955,
+   "seconds": 34.11634039878845
+  },
+  "thrust_only": {
+   "verdict": "burn rate offset only",
+   "right": true,
+   "top2": true,
+   "best": "burn rate x1.002, core diameter x1.004",
+   "misfit": 0.028090070326102782,
+   "seconds": 35.12314057350159
+  }
+ },
+ {
+  "design": "K950 Finocyl",
+  "fault": "throat_erosion",
+  "injected": "throat erosion 1.38e-10 m/s/Pa, burn rate x1.014",
+  "with_pressure": {
+   "verdict": "ambiguous",
+   "right": false,
+   "top2": true,
+   "best": "burn rate x1.016, throat erosion 1.41e-10 m/s/Pa",
+   "misfit": 0.030137665083108243,
+   "seconds": 37.42353844642639
+  },
+  "thrust_only": {
+   "verdict": "burn rate offset only",
+   "right": false,
+   "top2": true,
+   "best": "burn rate x1.017, throat diameter x1.036",
+   "misfit": 0.028281939355191212,
+   "seconds": 37.57911801338196
+  }
+ },
+ {
+  "design": "K950 Finocyl",
+  "fault": "throat_scale",
+  "injected": "throat diameter x1.069, burn rate x0.976",
+  "with_pressure": {
+   "verdict": "throat_scale",
+   "right": true,
+   "top2": true,
+   "best": "burn rate x0.965, throat diameter x1.060",
+   "misfit": 0.03099876496667059,
+   "size_error": -0.007835126779350193,
+   "seconds": 37.1550555229187
+  },
+  "thrust_only": {
+   "verdict": "burn rate offset only",
+   "right": false,
+   "top2": true,
+   "best": "burn rate x0.976, throat erosion 2.00e-10 m/s/Pa",
+   "misfit": 0.031173523809972178,
+   "seconds": 39.67696022987366
+  }
+ },
+ {
+  "design": "K950 Finocyl",
+  "fault": "nozzle_efficiency",
+  "injected": "nozzle efficiency x0.863, burn rate x1.013",
+  "with_pressure": {
+   "verdict": "nozzle_efficiency",
+   "right": true,
+   "top2": true,
+   "best": "burn rate x1.004, nozzle efficiency x0.866",
+   "misfit": 0.02970361289110934,
+   "size_error": 0.004434043104398639,
+   "seconds": 36.84341812133789
+  },
+  "thrust_only": {
+   "verdict": "nozzle_efficiency",
+   "right": true,
+   "top2": true,
+   "best": "burn rate x1.003, nozzle efficiency x0.867",
+   "misfit": 0.029845754607957707,
+   "size_error": 0.004949264483472967,
+   "seconds": 38.672712564468384
+  }
+ },
+ {
+  "design": "K950 Finocyl",
+  "fault": "core_scale",
+  "injected": "core diameter x0.941, burn rate x0.965",
+  "with_pressure": {
+   "verdict": "core_scale",
+   "right": true,
+   "top2": true,
+   "best": "burn rate x0.965, core diameter x0.957",
+   "misfit": 0.027524360147156472,
+   "size_error": 0.016874970500681468,
+   "seconds": 40.685380935668945
+  },
+  "thrust_only": {
+   "verdict": "core_scale",
+   "right": true,
+   "top2": true,
+   "best": "burn rate x0.965, core diameter x0.957",
+   "misfit": 0.027441681861042108,
+   "size_error": 0.016874970500681468,
+   "seconds": 37.47911787033081
+  }
+ },
+ {
+  "design": "K950 Finocyl",
+  "fault": "inhibitor_failure",
+  "injected": "inhibitor failed on segment 1, burn rate x0.975",
+  "with_pressure": {
+   "verdict": "burn rate offset only",
+   "right": false,
+   "top2": true,
+   "best": "inhibitor failed on segment 1, burn rate x0.974",
+   "misfit": 0.03853719302112034,
+   "seconds": 39.772682905197144
+  },
+  "thrust_only": {
+   "verdict": "burn rate offset only",
+   "right": false,
+   "top2": true,
+   "best": "inhibitor failed on segment 1, burn rate x0.974",
+   "misfit": 0.035848624806059555,
+   "seconds": 36.41962814331055
+  }
+ },
+ {
+  "design": "L851 BATES",
+  "fault": "none",
+  "injected": "burn rate x1.023",
+  "with_pressure": {
+   "verdict": "burn rate offset only",
+   "right": true,
+   "top2": true,
+   "best": "burn rate x1.021, throat diameter x1.003",
+   "misfit": 0.022882871027347516,
+   "seconds": 2.2415285110473633
+  },
+  "thrust_only": {
+   "verdict": "burn rate offset only",
+   "right": true,
+   "top2": true,
+   "best": "burn rate x1.022, core diameter x0.998",
+   "misfit": 0.020370478330446515,
+   "seconds": 2.2715511322021484
+  }
+ },
+ {
+  "design": "L851 BATES",
+  "fault": "throat_erosion",
+  "injected": "throat erosion 1.33e-10 m/s/Pa, burn rate x1.009",
+  "with_pressure": {
+   "verdict": "throat_erosion",
+   "right": true,
+   "top2": true,
+   "best": "burn rate x1.008, throat erosion 1.25e-10 m/s/Pa",
+   "misfit": 0.025458479632526385,
+   "size_error": -0.06560463368607267,
+   "seconds": 2.26751446723938
+  },
+  "thrust_only": {
+   "verdict": "burn rate offset only",
+   "right": false,
+   "top2": false,
+   "best": "burn rate x1.016, throat diameter x1.111",
+   "misfit": 0.021042063179122324,
+   "seconds": 2.2957499027252197
+  }
+ },
+ {
+  "design": "L851 BATES",
+  "fault": "throat_scale",
+  "injected": "throat diameter x1.068, burn rate x0.983",
+  "with_pressure": {
+   "verdict": "throat_scale",
+   "right": true,
+   "top2": true,
+   "best": "burn rate x0.981, throat diameter x1.072",
+   "misfit": 0.027593864243276263,
+   "size_error": 0.003579351098928653,
+   "seconds": 2.703834295272827
+  },
+  "thrust_only": {
+   "verdict": "burn rate offset only",
+   "right": false,
+   "top2": true,
+   "best": "burn rate x0.973, throat diameter x1.014",
+   "misfit": 0.025493745470660693,
+   "seconds": 2.8800089359283447
+  }
+ },
+ {
+  "design": "L851 BATES",
+  "fault": "nozzle_efficiency",
+  "injected": "nozzle efficiency x0.887, burn rate x0.981",
+  "with_pressure": {
+   "verdict": "nozzle_efficiency",
+   "right": true,
+   "top2": true,
+   "best": "burn rate x0.980, nozzle efficiency x0.888",
+   "misfit": 0.025196891132248052,
+   "size_error": 0.0009146738024003851,
+   "seconds": 2.9462404251098633
+  },
+  "thrust_only": {
+   "verdict": "ambiguous",
+   "right": false,
+   "top2": true,
+   "best": "burn rate x0.974, nozzle efficiency x0.895",
+   "misfit": 0.02285838417648123,
+   "seconds": 2.856006622314453
+  }
+ },
+ {
+  "design": "L851 BATES",
+  "fault": "core_scale",
+  "injected": "core diameter x1.066, burn rate x0.990",
+  "with_pressure": {
+   "verdict": "core_scale",
+   "right": true,
+   "top2": true,
+   "best": "burn rate x0.994, core diameter x1.059",
+   "misfit": 0.027060914810775077,
+   "size_error": -0.0065390161771586445,
+   "seconds": 2.6345202922821045
+  },
+  "thrust_only": {
+   "verdict": "ambiguous",
+   "right": false,
+   "top2": true,
+   "best": "burn rate x0.992, core diameter x1.061",
+   "misfit": 0.025363085985185947,
+   "seconds": 2.1172854900360107
+  }
+ }
+]
