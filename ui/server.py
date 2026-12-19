@@ -3,7 +3,7 @@ The design tool: ui/tool.html (the poster demo's look) on the real
 simulator, matcher, explainer and diagnoser. Plain standard-library HTTP
 server; the tools run as their own processes (ui/tool_api.py).
 
-    python ui/server.py            then open http://localhost:8600
+    python ui/server.py            then open http://127.0.0.1:8600
     python ui/server.py --port 8700 --no-browser
 
 openMotor is found on PYTHONPATH, then OPENMOTOR_DIR, then an openMotor
@@ -106,7 +106,7 @@ def main():
     ap.add_argument('--no-browser', action='store_true')
     args = ap.parse_args()
     server = ThreadingHTTPServer(('127.0.0.1', args.port), Handler)
-    url = f'http://localhost:{args.port}'
+    url = f'http://127.0.0.1:{args.port}'
     print(f'SRM design tool at {url} (Ctrl+C to stop)')
     if not args.no_browser:
         threading.Timer(0.8, lambda: webbrowser.open(url)).start()

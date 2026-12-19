@@ -1155,7 +1155,7 @@ function spanOf(d) {          // exploded length of a design, in drawing units b
 /* ---------------- real search (ui/server.py) ---------------- */
 
 // opened as a file (double-click, VS Code preview): talk to the server on its default port
-const API = window.SERVED ? '' : 'http://localhost:8600';
+const API = window.SERVED ? '' : 'http://127.0.0.1:8600';
 const api = async (path, body) => {
   const r = await fetch(API + path, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const j = await r.json(); if (!r.ok || j.error && !j.state) throw new Error(j.error || r.statusText); return j;
@@ -1197,7 +1197,7 @@ async function loadRuns(select) {
     $('runSel').innerHTML = `<option value="">${list.length ? 'choose a run…' : 'no saved runs yet'}</option>` +
       list.map(r => `<option value="${r.id}">${r.label}</option>`).join('');
     if (select) $('runSel').value = select;
-  } catch (e) { $('runSel').innerHTML = '<option value="">server not running: run ui/server.py, then open localhost:8600</option>'; }
+  } catch (e) { $('runSel').innerHTML = '<option value="">server not running: run ui/server.py, then open 127.0.0.1:8600</option>'; }
 }
 loadRuns();
 $('runSel').addEventListener('change', async e => {

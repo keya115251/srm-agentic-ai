@@ -10,7 +10,7 @@ sections. Start it with
 .venv\Scripts\python.exe ui\server.py
 ```
 
-and it opens at http://localhost:8600 (needs internet for three.js, KaTeX and fonts, like
+and it opens at http://127.0.0.1:8600 (needs internet for three.js, KaTeX and fonts, like
 the demo). `ui/server.py` is a plain standard-library server; `ui/tool_api.py` runs the
 tools as their own processes and turns their output into what the page draws.
 
