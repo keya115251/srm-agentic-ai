@@ -1,6 +1,39 @@
 # Curve matcher interface
 
-Two pages live here:
+## The design tool (main interface)
+
+`ui/tool.html` is the poster demo's page on the real tools: the same dark layout,
+exploded 3D motor, burn clock and Input / Output / Details rail, with two more rail
+sections. Start it with
+
+```
+.venv\Scripts\python.exe ui\server.py
+```
+
+and it opens at http://localhost:8600 (needs internet for three.js, KaTeX and fonts, like
+the demo). `ui/server.py` is a plain standard-library server; `ui/tool_api.py` runs the
+tools as their own processes and turns their output into what the page draws.
+
+- **Input**: motor class, curve shape, burn time, propellants (several are compared),
+  peak-thrust scoring and erosive burning (uncalibrated, k 0.5), then a real
+  `design_agent/match_curve.py` search (a few minutes per propellant; the matcher's own
+  log shows under the button). Saved runs open from the list at the top.
+- **Output** and **Details**: the ranked designs from the matcher, ideal or buildable sizes,
+  thrust, pressure and Kn from openMotor, the 90% error band on the final design, how each
+  design was found and its alerts.
+- **04 Explain**: `design_agent/explain.py` on the selected design: burning area per
+  segment with phases and events, the elasticity grid, why it beat the other grain types,
+  where the remaining error sits, distance to each limit and the counterfactual searches.
+  The matcher explains its final design itself, so that one opens at once.
+- **05 Diagnose**: a synthetic firing of the selected design with a fault you choose (or a
+  stand CSV), run through `diagnostic_agent/diagnose.py`: fits over the measurement, every
+  hypothesis tried, and the cited causes, checks and fixes.
+
+Rocket mode is still demo-only. Runs are shared with the Streamlit pages below.
+
+## Other pages
+
+Two more pages live here:
 
 - `ui/demo.html`, the poster demo: one self-contained page on dummy data. It opens on a
   home screen that draws the target thrust curve as you set the class, shape, burn
