@@ -1170,6 +1170,7 @@ async function waitJob(id, onTick) {
     if (st.state !== 'running') throw new Error(st.error || 'the job stopped');
   }
 }
+const esc0 = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 const clip = s => (s || '').replace(/\s+/g, ' ').slice(0, 92);
 
 const TOP = 10;   // designs listed per run (the matcher ranks every grain type and stack layout)
@@ -1197,7 +1198,7 @@ async function loadRuns(select) {
     $('runSel').innerHTML = `<option value="">${list.length ? 'choose a run…' : 'no saved runs yet'}</option>` +
       list.map(r => `<option value="${r.id}">${r.label}</option>`).join('');
     if (select) $('runSel').value = select;
-  } catch (e) { $('runSel').innerHTML = '<option value="">server not running: run ui/server.py, then open 127.0.0.1:8600</option>'; }
+  } catch (e) { $('runSel').innerHTML = `<option value="">${e instanceof TypeError ? 'server not running: run ui/server.py, then open 127.0.0.1:8600' : 'could not list runs: ' + esc0(e.message)}</option>`; }
 }
 loadRuns();
 $('runSel').addEventListener('change', async e => {

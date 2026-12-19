@@ -154,6 +154,8 @@ def list_runs():
         return out
     for d in sorted(os.listdir(RUNS_DIR), reverse=True):
         p = os.path.join(RUNS_DIR, d)
+        if not os.path.isdir(p) or not os.path.exists(os.path.join(p, 'target.csv')):
+            continue  # loose files (the Streamlit page's _params.json), diagnoses
         if not any(f.startswith('results') and f.endswith('.json') for f in os.listdir(p)
                    if os.path.isfile(os.path.join(p, f))):
             continue
