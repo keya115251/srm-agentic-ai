@@ -54,10 +54,38 @@ surface, so it is left for later.
 
 A diagnosis takes about 1 to 2 minutes on 4 cores (around 300 simulations).
 
+## Causes, checks and fixes (`diagnostic_agent/advise.py`)
+
+A diagnosis says which simulated fault fits. The knowledge base turns that into what could have
+caused it, what to check on the hardware after the firing, and how to fix it. Every line cites
+its source:
+- [knowledge/failure_modes.yaml](../../diagnostic_agent/knowledge/failure_modes.yaml): 12 failure modes
+- [knowledge/sources.yaml](../../diagnostic_agent/knowledge/sources.yaml): the sources
+
+The sources are Nakka's KNSB, burn rate, SRM tip sheet and nozzle correction pages, his KDX-001
+casing burst report, NASA SP-8115 and SP-8073, the TU Delft KNSB thesis, and our own mech
+thesis. The entries are short paraphrases, not quotations.
+
+Retrieval has two routes, and neither uses a language model:
+1. **Fitted faults.** Entries are tagged with the fault they explain, including the burn rate's
+   direction. The verdict, faults tied with it, the runner-up and a burn rate offset of more
+   than 2% each pull in their entries, strongest evidence first.
+2. **What the simulator cannot explain.** If the best hypothesis still misses by more than 4%,
+   the leftover difference is described in words: where in the burn it is largest, above or
+   below, a slow or triangular start, oscillation at start-up, an early end. Those words are
+   matched with BM25 against the entries for failure modes the simulator does not model: voids,
+   cracks and debonds, late ignition of segment faces, chuffing, and casing or liner failure.
+
+`diagnose.py` writes this into `report.md` after the diagnosis. The mech team's own post-firing
+findings should be added to the knowledge base as they come, citing their test reports. The
+checks are tied to the measurements the test procedure already plans: grain mass and dimensions
+before firing, and throat diameter before and after.
+
 ## Example
 
 [example/](example/) is a fake L851 BATES firing with throat erosion of 1.2e-10 m/s/Pa and
-burn rate x0.970, plus tolerance, lag and noise. The diagnosis is throat erosion
+burn rate x0.970, plus tolerance, lag and noise. Its [report.md](example/report.md) shows the
+whole output. The diagnosis is throat erosion
 1.19e-10 m/s/Pa with burn rate x0.966, a misfit of 2.5% against 11.5% for a burn rate offset
 alone. The next best is a throat size error at 4.9%. In the plot the pressure trace is what
 separates them: only erosion makes the pressure fall steadily through the burn.
@@ -104,5 +132,6 @@ What the misses say:
   offset is used to calibrate the model before predicting the second motor (the held-out test
   agreed for the 2-motor plan), the diagnosis of the second firing becomes a real check.
 - Add a crack/debond geometry and a nozzle-blockage-during-burn (slag) model.
-- RAG over the failure-mode literature to attach causes and fixes to each supported fault. That
-  is the part where an LLM would add value, with the fault and its fitted size as grounded input.
+- Optional LLM wording on top of the retrieved entries, constrained to their text and citations.
+- Grow the knowledge base with the team's own firings, and read the full NASA SP-8000 texts
+  (only their abstracts are used now, because the PDFs are scans).

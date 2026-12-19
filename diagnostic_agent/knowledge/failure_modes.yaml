@@ -1,0 +1,226 @@
+# Failure-mode knowledge base for the Diagnostic Agent.
+#
+# One entry per failure mode. `faults` ties an entry to a fault the
+# diagnoser fits (diagnostic_agent/faults.py), with an optional direction:
+# 'burn_rate<' means a fitted burn rate scale below 1. `modelled: false`
+# marks failure modes the simulator cannot reproduce yet; they are offered
+# when the best fitted hypothesis still leaves a large misfit.
+#
+# Every cause, check and fix carries `src`, ids from sources.yaml. Text is a
+# short paraphrase in our own words, never a quotation. Edit freely: the
+# mech team's own post-firing findings belong here too (cite them as a
+# source in sources.yaml first).
+
+- id: slow_propellant
+  title: Propellant burns slower than the model
+  faults: ['burn_rate<']
+  modelled: true
+  signature: "Lower pressure and thrust than predicted and a longer burn, with the curve shape unchanged."
+  causes:
+    - text: "Moisture left in the sorbitol or the cast propellant lowers the burn rate coefficient a (the pressure exponent is unaffected)."
+      src: [nakka_knsb]
+    - text: "Coarse (granular) potassium nitrate burns slower at every pressure than finely ground, dried oxidizer."
+      src: [nakka_knsb, nakka_burnrate]
+    - text: "Poor blending or impure ingredients (for example anti-caking agent in the KN) lower the burn rate; predicted pressure assumes dry, pure, well-blended ingredients and is an upper limit."
+      src: [nakka_srm_tips, nakka_knsb]
+    - text: "Less oxidizer than the 65/35 formulation slows burning."
+      src: [nakka_knsb]
+  checks:
+    - text: "Weigh the grains before firing and compare density with the ideal 1.841 g/cc."
+      src: [nakka_knsb, team_thesis]
+    - text: "Check the KN: discoloured propellant, or a saturated KN solution well above neutral pH, points to impurities."
+      src: [nakka_knsb]
+  fixes:
+    - text: "Dry the sorbitol (desiccator) and store cured grains below about 50% relative humidity."
+      src: [nakka_knsb]
+    - text: "Grind and dry the oxidizer, mix thoroughly, and recalibrate the burn rate from this firing before predicting the next motor."
+      src: [nakka_knsb]
+
+- id: fast_propellant
+  title: Propellant burns faster than the model
+  faults: ['burn_rate>']
+  modelled: true
+  signature: "Higher pressure and thrust than predicted and a shorter burn, shape unchanged."
+  causes:
+    - text: "Burn rate catalysts such as red iron oxide (about 0.5%) raise the burn rate markedly, and so the pressure at the same Kn."
+      src: [nakka_knsb]
+    - text: "Finer, drier oxidizer than the burn rate data was measured with burns faster."
+      src: [nakka_knsb, nakka_burnrate]
+    - text: "Trapped air or large bubbles add burning surface, which reads as a faster motor and can overpressurize it."
+      src: [nakka_knsb, wiki_srm]
+  checks:
+    - text: "Compare measured grain density with the ideal; a low density ratio points to voids rather than a faster propellant."
+      src: [nakka_knsb]
+  fixes:
+    - text: "Cure under light spring pressure (about 25 to 40 psi) to remove trapped air; recalibrate the burn rate from this firing."
+      src: [nakka_knsb]
+
+- id: throat_erosion
+  title: Nozzle throat eroding during the burn
+  faults: ['throat_erosion']
+  modelled: true
+  signature: "Pressure falls steadily through the burn below prediction while thrust sags less; the throat is larger after the firing."
+  causes:
+    - text: "A throat that widens during the burn lowers Kn, so pressure drops over time; a pressure deviation of this kind points to throat area change rather than burn rate."
+      src: [team_thesis, simulator]
+    - text: "Nozzle liner materials can erode unevenly, worst at interfaces between materials, and graphite inserts can crack and be ejected."
+      src: [nasa_sp8115]
+  checks:
+    - text: "Measure the throat diameter before and after the firing (planned in the test procedure); the change should match the fitted erosion."
+      src: [team_thesis]
+    - text: "Inspect the throat and any insert or material interface for uneven erosion, cracking or missing pieces."
+      src: [nasa_sp8115]
+  fixes:
+    - text: "Use a more erosion-resistant throat material or insert, and set the fitted erosion coefficient in the simulator for later predictions."
+      src: [nasa_sp8115, simulator]
+
+- id: throat_size
+  title: Throat not the designed size
+  faults: ['throat_scale']
+  modelled: true
+  signature: "Pressure higher (small throat) or lower (large throat) than predicted through the whole burn, with burn time nearly unchanged; for KNSB near 2 to 4 MPa thrust barely changes, so it shows mainly in pressure."
+  causes:
+    - text: "Throat area sets Kn with the burning area, so a machining error or a partly blocked throat shifts the whole pressure curve."
+      src: [team_thesis, simulator]
+    - text: "Graphite throat inserts can crack or be ejected, suddenly enlarging the throat."
+      src: [nasa_sp8115]
+  checks:
+    - text: "Measure the throat before and after firing; a mismatch before firing is a machining error, a change during firing is erosion or ejection."
+      src: [team_thesis]
+  fixes:
+    - text: "Re-machine or re-measure the throat and use the as-built diameter in the prediction."
+      src: [team_thesis, simulator]
+
+- id: nozzle_loss
+  title: Nozzle losing thrust
+  faults: ['nozzle_efficiency']
+  modelled: true
+  signature: "Thrust lower than predicted by a constant factor while chamber pressure matches."
+  causes:
+    - text: "Real nozzle flow loses thrust to friction, heat transfer at the throat, non-axial flow and particle lag; condensed products in KN-sugar exhaust add two-phase losses."
+      src: [nakka_corrections]
+    - text: "Divergence loss grows with the cone half-angle (about 1% at 12 degrees, 3% at 20 degrees)."
+      src: [nakka_corrections]
+  checks:
+    - text: "Check the divergence half-angle, the exit diameter and the throat entrance as built, and that the nozzle is on the motor axis (non-axial flow costs thrust)."
+      src: [nakka_corrections]
+  fixes:
+    - text: "Round the throat entrance to cut two-phase losses, keep the divergence half-angle modest, and use the measured efficiency in later predictions."
+      src: [nakka_corrections, simulator]
+
+- id: core_casting
+  title: Core or grain shape not as designed
+  faults: ['core_scale']
+  modelled: true
+  signature: "A different curve shape: a larger core gives more initial burning area and a shorter burn, a smaller core the opposite."
+  causes:
+    - text: "Grains demoulded too early can distort; full cure takes about a week."
+      src: [nakka_knsb]
+    - text: "Casting temperature outside about 120 to 130 C changes the slurry, and overheating discolours and degrades it."
+      src: [nakka_knsb]
+  checks:
+    - text: "Measure the core diameter and grain length of each grain before loading (planned pre-test measurements)."
+      src: [team_thesis]
+  fixes:
+    - text: "Demould after one to two days, check the mandrel size, and feed measured dimensions into the prediction."
+      src: [nakka_knsb, simulator]
+
+- id: inhibitor_breach
+  title: Inhibitor failed (an inhibited surface burned)
+  faults: ['inhibitor_failure']
+  modelled: true
+  signature: "Extra burning area from a surface that should not burn: higher pressure, shape change, shorter burn."
+  causes:
+    - text: "Breached paper inhibitor let segments burn on protected faces, raising burning area and pressure until the casing burst well below its design pressure (KDX-001)."
+      src: [nakka_kdx001]
+  checks:
+    - text: "Recover inhibitor remains and look for scorching on surfaces that should have been protected, or separation between inhibitor layers."
+      src: [nakka_kdx001]
+  fixes:
+    - text: "Use a more robust inhibitor method and seal its seams; treat any inhibitor breach as an overpressure risk."
+      src: [nakka_kdx001]
+
+- id: erosive_burning
+  title: Erosive burning in fast port flow
+  faults: ['erosive']
+  modelled: true
+  signature: "Extra thrust and pressure early in the burn from grains with a narrow port."
+  causes:
+    - text: "Fast gas flowing along the burning surface raises the burn rate, likely by turbulent heat transfer, usually above a threshold flow velocity."
+      src: [nakka_burnrate]
+    - text: "A small port-to-throat area ratio and long grains make it worse."
+      src: [nakka_burnrate, nakka_srm_tips]
+  checks:
+    - text: "Check the port-to-throat ratio at ignition: at least 2 for a grain of L/D about 6, more for longer grains; for sugar propellants keep the core at least 1.25 x the throat diameter and the grain length under 35 x the throat diameter."
+      src: [nakka_burnrate, nakka_srm_tips]
+  fixes:
+    - text: "Open the core or shorten the grain; if it is real, set the simulator's erosive coefficient from this firing."
+      src: [nakka_srm_tips, simulator]
+
+- id: voids_cracks_debond
+  title: Voids, cracks or grain-to-case debond
+  faults: []
+  modelled: false
+  signature: "Pressure and thrust rise above anything the fitted faults explain, often suddenly; can end in overpressure."
+  causes:
+    - text: "Grain fracture, a failed case bond and air pockets are common failure modes; each suddenly adds burning surface and pressure."
+      src: [wiki_srm]
+    - text: "Moisture at the grain-to-casting-tube interface can cause disbonding."
+      src: [nakka_knsb]
+    - text: "KNSB batches can come out with low density and large surface defects; grain rejection rates are high."
+      src: [olde_2019]
+  checks:
+    - text: "Tap-test fully cured grains for disbonds and check density against the ideal before firing; inspect recovered grain fragments."
+      src: [nakka_knsb]
+  fixes:
+    - text: "Cure under light pressure, keep grains dry, reject low-density grains; structural analysis of grains follows NASA SP-8073."
+      src: [nakka_knsb, olde_2019, nasa_sp8073]
+
+- id: delayed_face_ignition
+  title: Segment end faces igniting late
+  faults: []
+  modelled: false
+  signature: "A triangular or mountain-shaped pressure and thrust curve instead of the predicted shape; slow start."
+  causes:
+    - text: "Bare KNSB is slow to ignite; segment end faces lighting late have produced triangular curves."
+      src: [nakka_knsb]
+    - text: "A heavy coat of ignition primer delays ignition."
+      src: [nakka_knsb]
+  checks:
+    - text: "Compare the rise time with prediction and check the spacing between segments."
+      src: [nakka_knsb]
+  fixes:
+    - text: "Space segments by about 10 to 20% of the grain diameter and apply a thin primer coat to end faces and core."
+      src: [nakka_knsb]
+
+- id: chuffing
+  title: Unstable low-pressure start (chuffing)
+  faults: []
+  modelled: false
+  signature: "Oscillating or stop-start pressure at ignition; the measured peaks may not be steady-state values."
+  causes:
+    - text: "Low Kn and low chamber pressure designs can start unstably and may or may not settle."
+      src: [nakka_srm_tips]
+  checks:
+    - text: "Check the design Kn and look for oscillation in the first part of the pressure trace."
+      src: [nakka_srm_tips]
+  fixes:
+    - text: "Raise Kn (smaller throat or more initial burning area) within the pressure limit."
+      src: [nakka_srm_tips]
+
+- id: casing_liner_failure
+  title: Casing or liner failure
+  faults: []
+  modelled: false
+  signature: "Abrupt end of the burn with a pressure drop, usually after a pressure rise; hardware damage."
+  causes:
+    - text: "A casing can burst below its rated pressure if hot gas reaches the wall through a liner breach (KDX-001 traced it to an unsealed liner seam)."
+      src: [nakka_kdx001]
+    - text: "Seals on casings that are opened for loading can fail and let hot gas erode an escape path."
+      src: [wiki_srm]
+  checks:
+    - text: "Inspect the liner seams, O-rings and the inside wall for discolouration; check which closure failed first."
+      src: [nakka_kdx001]
+  fixes:
+    - text: "Seal liner seams, inspect O-rings each firing, and keep the designed weak link (bulkhead shear) below the casing burst pressure."
+      src: [nakka_kdx001]

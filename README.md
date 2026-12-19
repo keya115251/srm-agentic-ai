@@ -263,7 +263,11 @@ test/                Unit tests
       burn rate to a measured thrust (and pressure) curve and ranked, ties reported as not
       distinguishable. Synthetic benchmark (`scripts/diagnostic_benchmark.py`, 17 fake firings
       with tolerance, sensor lag and noise): 13/17 right with pressure, 7/17 thrust only.
-- [ ] RAG pipeline over propulsion failure-mode literature
+- [x] Failure-mode retrieval (`diagnostic_agent/advise.py`, knowledge base in
+      `diagnostic_agent/knowledge/`): 12 failure modes, each cause, post-firing check and fix
+      cited (Nakka, NASA SP-8115/8073, TU Delft KNSB thesis, the mech thesis). Selected from
+      the diagnosis's fitted faults, or by BM25 from the leftover misfit for failure modes the
+      simulator does not model. No LLM; optional wording on top later.
 - [ ] Telemetry-vs-prediction comparison logic
 - [ ] Orchestration (FastAPI + LangGraph) tying both agents together
 

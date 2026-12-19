@@ -24,5 +24,7 @@ sentence-transformers
 
 # Utilities
 pydantic
+pyyaml          # diagnostic_agent knowledge base
+shap            # surrogate/shap_explain.py
 python-dotenv
 pytest

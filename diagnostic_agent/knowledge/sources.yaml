@@ -1,0 +1,66 @@
+# Sources behind diagnostic_agent/knowledge/failure_modes.yaml. Every
+# statement in that file cites at least one of these by id. The entries are
+# paraphrased notes; nothing is copied from the sources. Add a source here
+# before citing it.
+nakka_knsb:
+  title: "Potassium Nitrate / Sorbitol propellant (KNSB)"
+  author: Richard Nakka
+  where: "Richard Nakka's Experimental Rocketry Web Site"
+  url: https://nakka-rocketry.net/sorb.html
+  used: "Burn Rate; Preparation and Mixing; Casting; Effects of Overheating; Curing under Pressure; Quality Control; Special Considerations"
+nakka_burnrate:
+  title: "Solid Propellant Burn Rate"
+  author: Richard Nakka
+  where: "Richard Nakka's Experimental Rocketry Web Site"
+  url: https://www.nakka-rocketry.net/burnrate.html
+  used: "What Influences Burning Rate; erosive burning"
+nakka_srm_tips:
+  title: "SRM (spreadsheet) tip sheet"
+  author: Richard Nakka
+  where: "Richard Nakka's Experimental Rocketry Web Site"
+  url: https://www.nakka-rocketry.net/soft/SRM_tip_sheet.pdf
+  used: "Tips 3, 4, 5"
+nakka_corrections:
+  title: "Solid Rocket Motor Theory: Corrections for Actual Rocket Motors"
+  author: Richard Nakka
+  where: "Richard Nakka's Experimental Rocketry Web Site"
+  url: https://nakka-rocketry.net/th_corr.html
+  used: "nozzle losses, divergence and discharge factors, start-up and tail-off"
+nakka_kdx001:
+  title: "Kappa-DX rocket motor Static Test KDX-001 Test Report"
+  author: Richard Nakka
+  year: 2000
+  where: "Richard Nakka's Experimental Rocketry Web Site"
+  url: https://www.nakka-rocketry.net/kdx001f.html
+  used: "whole report (casing burst after inhibitor breach)"
+nasa_sp8115:
+  title: "Solid Rocket Motor Nozzles (NASA SP-8115)"
+  author: R. A. Ellis, R. B. Keller Jr.
+  year: 1975
+  url: https://ntrs.nasa.gov/citations/19760013126
+  used: "abstract only (the full text is a scan not read here)"
+nasa_sp8073:
+  title: "Solid Propellant Grain Structural Integrity Analysis (NASA SP-8073)"
+  year: 1973
+  url: https://ntrs.nasa.gov/citations/19740011276
+  used: "abstract only; the reference for grain cracking and debond analysis"
+olde_2019:
+  title: "Potassium Nitrate Sorbitol Propellant: Experimental Investigation of Solid Propellant Characteristics"
+  author: Martin Olde
+  year: 2019
+  where: "MSc thesis, TU Delft"
+  url: https://repository.tudelft.nl/record/uuid:bd9fbf03-bf45-4bfe-aa27-39e1492de3e4
+  used: "abstract"
+wiki_srm:
+  title: "Solid-propellant rocket"
+  where: Wikipedia
+  url: https://en.wikipedia.org/wiki/Solid-propellant_rocket
+  used: "Design (failure modes)"
+team_thesis:
+  title: "Mech thesis part 1: SRM test stand (this project)"
+  where: "project files, srm_report/mech_thesis"
+  used: "literature review on reading pressure deviations; planned pre- and post-test measurements"
+simulator:
+  title: "This repository's simulator and fault models"
+  where: "simulator_bridge/, diagnostic_agent/faults.py"
+  used: "what each fault does to the simulated curve (signatures)"

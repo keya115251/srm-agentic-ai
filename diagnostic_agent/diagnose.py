@@ -35,6 +35,9 @@ CLI:
     python diagnostic_agent/diagnose.py --params-json design.json \\
         --measured-csv firing.csv [--out-dir out/diag]
 (the CSV has time and thrust columns, and pressure if logged; Pa.)
+Writes report.md (diagnosis, then causes, checks and fixes from the
+failure-mode knowledge base, diagnostic_agent/advise.py), diagnosis.json and
+diagnosis.png.
 """
 import argparse
 import csv
@@ -297,7 +300,14 @@ def main():
             {k: v for k, v in h.items() if k not in ('time', 'thrust', 'pressure')}
             for h in r['ranked']]}, f, indent=1, default=float)
     plot(r, meas, os.path.join(args.out_dir, 'diagnosis.png'))
-    print('\n'.join(r['text']))
+    from diagnostic_agent.advise import advice_md, advise
+    adv = advise(r, meas)
+    report = ('# Diagnosis\n\n' + '\n'.join(f"- {l}" for l in r['text'])
+              + '\n\n![diagnosis](diagnosis.png)\n\n## What could cause it, what to check, '
+                'how to fix it\n\n' + advice_md(adv))
+    with open(os.path.join(args.out_dir, 'report.md'), 'w') as f:
+        f.write(report)
+    print(report)
 
 
 if __name__ == '__main__':
