@@ -21,7 +21,23 @@ from urllib.parse import urlparse
 UI_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, UI_DIR)
 
-from common import find_openmotor  # noqa: E402
+ROOT = os.path.dirname(UI_DIR)
+
+
+def find_openmotor():
+    """motorlib from PYTHONPATH, else $OPENMOTOR_DIR, else an openMotor clone
+    next to this repository (same lookup as the Streamlit pages)."""
+    try:
+        import motorlib  # noqa: F401
+        return
+    except ImportError:
+        pass
+    for d in (os.environ.get('OPENMOTOR_DIR'), os.path.join(os.path.dirname(ROOT), 'openMotor')):
+        if d and os.path.isdir(os.path.join(d, 'motorlib')):
+            sys.path.insert(0, d)
+            os.environ['PYTHONPATH'] = os.pathsep.join([d] + [p for p in [os.environ.get('PYTHONPATH')] if p])
+            return
+
 
 find_openmotor()
 
