@@ -29,6 +29,9 @@ tools as their own processes and turns their output into what the page draws.
   stand CSV), run through `diagnostic_agent/diagnose.py`: fits over the measurement, every
   hypothesis tried, and the cited causes, checks and fixes.
 
+If Windows reports "the paging file is too small", set fewer workers before starting:
+`set SRM_TOOL_WORKERS=2` (cmd) or `$env:SRM_TOOL_WORKERS=2` (PowerShell).
+
 Rocket mode is still demo-only. Runs are shared with the Streamlit pages below.
 
 ## Other pages

@@ -31,6 +31,16 @@ for _p in (UI_DIR, ROOT):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+def workers(cap: int) -> int:
+    """Worker processes for a job: SRM_TOOL_WORKERS if set, else up to `cap`
+    and leaving two cores free. Each worker loads numpy, scipy and the
+    simulator, so too many run Windows out of page file."""
+    env = os.environ.get('SRM_TOOL_WORKERS')
+    if env:
+        return max(1, int(env))
+    return max(1, min(cap, (os.cpu_count() or 2) - 2))
+
+
 ERODE_ENV = 'erosive_k=0.5,erosive_g=700,throat_erosion=2e-11'
 
 
@@ -345,7 +355,7 @@ def start_match(req):
         f.write('time,thrust\n')
         for a, b in zip(req['target']['t'], req['target']['f']):
             f.write(f'{float(a):.5f},{float(b):.4f}\n')
-    workers = int(req.get('workers') or max(1, (os.cpu_count() or 2) - 1))
+    n_workers = int(req.get('workers') or workers(6))
     cmd = [sys.executable, '-u', os.path.join(ROOT, 'design_agent', 'match_curve.py'),
            '--target-csv', os.path.join(run_dir, 'target.csv'),
            '--save-json', os.path.join(run_dir, 'results.json'),
@@ -353,7 +363,7 @@ def start_match(req):
            '--refine-evals', str(int(req.get('refine_evals', 40))),
            '--stack-samples', str(int(req.get('stack_samples', 48))),
            '--mc-runs', str(int(req.get('mc_runs', 200))),
-           '--workers', str(workers),
+           '--workers', str(n_workers),
            '--explain', os.path.join(run_dir, 'explain'),
            '--propellant', *(req.get('props') or ['KNSB'])]
     if req.get('cls'):
@@ -390,7 +400,7 @@ def start_explain(req):
            '--results-json', results, '--pick', grain,
            '--target-csv', os.path.join(run_dir, 'target.csv'),
            '--evals', str(int(req.get('evals', 30))),
-           '--workers', str(max(1, (os.cpu_count() or 2) - 1)), '--out-dir', out]
+           '--workers', str(workers(4)), '--out-dir', out]
     if req.get('propellant'):
         cmd += ['--propellant', req['propellant']]
     return {'job': start_job('explain', cmd, os.path.join(out, 'log.txt'),
@@ -433,7 +443,7 @@ def start_diagnose(req):
     cmd = [sys.executable, '-u', os.path.join(ROOT, 'diagnostic_agent', 'diagnose.py'),
            '--params-json', os.path.join(out, 'design.json'),
            '--measured-csv', os.path.join(out, 'firing.csv'),
-           '--workers', str(max(1, (os.cpu_count() or 2) - 1)), '--out-dir', out]
+           '--workers', str(workers(4)), '--out-dir', out]
     return {'job': start_job('diagnose', cmd, os.path.join(out, 'log.txt'),
                              lambda: load_diagnosis(out),
                              env={'SRM_PROPELLANT': prop} if prop else None)}
