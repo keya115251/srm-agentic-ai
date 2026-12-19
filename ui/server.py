@@ -56,6 +56,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Type', ctype)
         self.send_header('Content-Length', str(len(data)))
         self.send_header('Cache-Control', 'no-store')
+        self.send_header('Access-Control-Allow-Origin', '*')
         self.end_headers()
         self.wfile.write(data)
 
@@ -64,7 +65,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if path in ('/', '/index.html', '/tool.html'):
                 with open(PAGE, 'rb') as f:
-                    return self._send(200, f.read(), 'text/html; charset=utf-8')
+                    page = f.read().replace(b'/*SERVED*/', b'window.SERVED = 1;', 1)
+                return self._send(200, page, 'text/html; charset=utf-8')
             if path == '/api/runs':
                 return self._send(200, api.list_runs())
             if path.startswith('/api/run/'):
@@ -74,6 +76,13 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(404, {'error': 'not found'})
         except Exception as e:
             return self._send(500, {'error': f'{type(e).__name__}: {e}'})
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.send_header('Access-Control-Allow-Origin', '*')
+        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+        self.end_headers()
 
     def do_POST(self):
         path = urlparse(self.path).path
