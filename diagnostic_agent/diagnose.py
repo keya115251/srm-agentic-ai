@@ -277,6 +277,29 @@ def plot(result: dict, measured: dict, path: str, top: int = 3):
     plt.close(fig)
 
 
+def save_curves(result: dict, measured: dict, out_dir: str, max_points: int = 500):
+    """curves.json for the interface: the measurement and each hypothesis's
+    simulated thrust and pressure, on the measurement's time base (each
+    hypothesis has its own ignition shift, as misfit() aligns them)."""
+    def thin(a):
+        a = np.asarray(a, float)
+        idx = np.unique(np.linspace(0, len(a) - 1, min(len(a), max_points)).astype(int))
+        return a[idx].tolist()
+    out = {'measured': {k: (None if measured.get(k) is None else thin(measured[k]))
+                        for k in ('time', 'thrust', 'pressure')},
+           'hypotheses': []}
+    for h in result['ranked']:
+        if not h.get('time'):
+            continue
+        shift = h['misfit']['shift']
+        out['hypotheses'].append({
+            'name': h['name'], 'time': thin(np.asarray(h['time'], float) - shift),
+            'thrust': thin(h['thrust']),
+            'pressure': thin(h['pressure']) if h.get('pressure') else None})
+    with open(os.path.join(out_dir, 'curves.json'), 'w') as f:
+        json.dump(out, f)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     ap.add_argument('--params-json', required=True, help='design as JSON text or a file path')
@@ -300,8 +323,11 @@ def main():
             {k: v for k, v in h.items() if k not in ('time', 'thrust', 'pressure')}
             for h in r['ranked']]}, f, indent=1, default=float)
     plot(r, meas, os.path.join(args.out_dir, 'diagnosis.png'))
+    save_curves(r, meas, args.out_dir)
     from diagnostic_agent.advise import advice_md, advise
     adv = advise(r, meas)
+    with open(os.path.join(args.out_dir, 'advice.json'), 'w') as f:
+        json.dump(adv, f, indent=1, default=float)
     report = ('# Diagnosis\n\n' + '\n'.join(f"- {l}" for l in r['text'])
               + '\n\n![diagnosis](diagnosis.png)\n\n## What could cause it, what to check, '
                 'how to fix it\n\n' + advice_md(adv))

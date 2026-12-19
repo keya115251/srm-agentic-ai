@@ -1,0 +1,168 @@
+{
+ "items": [
+  {
+   "entry": {
+    "id": "throat_erosion",
+    "title": "Nozzle throat eroding during the burn",
+    "faults": [
+     "throat_erosion"
+    ],
+    "modelled": true,
+    "signature": "Pressure falls steadily through the burn below prediction while thrust sags less; the throat is larger after the firing.",
+    "causes": [
+     {
+      "text": "A throat that widens during the burn lowers Kn, so pressure drops over time; a pressure deviation of this kind points to throat area change rather than burn rate.",
+      "src": [
+       "team_thesis",
+       "simulator"
+      ]
+     },
+     {
+      "text": "Nozzle liner materials can erode unevenly, worst at interfaces between materials, and graphite inserts can crack and be ejected.",
+      "src": [
+       "nasa_sp8115"
+      ]
+     }
+    ],
+    "checks": [
+     {
+      "text": "Measure the throat diameter before and after the firing (planned in the test procedure); the change should match the fitted erosion.",
+      "src": [
+       "team_thesis"
+      ]
+     },
+     {
+      "text": "Inspect the throat and any insert or material interface for uneven erosion, cracking or missing pieces.",
+      "src": [
+       "nasa_sp8115"
+      ]
+     }
+    ],
+    "fixes": [
+     {
+      "text": "Use a more erosion-resistant throat material or insert, and set the fitted erosion coefficient in the simulator for later predictions.",
+      "src": [
+       "nasa_sp8115",
+       "simulator"
+      ]
+     }
+    ]
+   },
+   "score": 1.0,
+   "why": "the diagnosis: burn rate + throat eroding during the burn",
+   "route": "fitted fault"
+  },
+  {
+   "entry": {
+    "id": "slow_propellant",
+    "title": "Propellant burns slower than the model",
+    "faults": [
+     "burn_rate<"
+    ],
+    "modelled": true,
+    "signature": "Lower pressure and thrust than predicted and a longer burn, with the curve shape unchanged.",
+    "causes": [
+     {
+      "text": "Moisture left in the sorbitol or the cast propellant lowers the burn rate coefficient a (the pressure exponent is unaffected).",
+      "src": [
+       "nakka_knsb"
+      ]
+     },
+     {
+      "text": "Coarse (granular) potassium nitrate burns slower at every pressure than finely ground, dried oxidizer.",
+      "src": [
+       "nakka_knsb",
+       "nakka_burnrate"
+      ]
+     },
+     {
+      "text": "Poor blending or impure ingredients (for example anti-caking agent in the KN) lower the burn rate; predicted pressure assumes dry, pure, well-blended ingredients and is an upper limit.",
+      "src": [
+       "nakka_srm_tips",
+       "nakka_knsb"
+      ]
+     },
+     {
+      "text": "Less oxidizer than the 65/35 formulation slows burning.",
+      "src": [
+       "nakka_knsb"
+      ]
+     }
+    ],
+    "checks": [
+     {
+      "text": "Weigh the grains before firing and compare density with the ideal 1.841 g/cc.",
+      "src": [
+       "nakka_knsb",
+       "team_thesis"
+      ]
+     },
+     {
+      "text": "Check the KN: discoloured propellant, or a saturated KN solution well above neutral pH, points to impurities.",
+      "src": [
+       "nakka_knsb"
+      ]
+     }
+    ],
+    "fixes": [
+     {
+      "text": "Dry the sorbitol (desiccator) and store cured grains below about 50% relative humidity.",
+      "src": [
+       "nakka_knsb"
+      ]
+     },
+     {
+      "text": "Grind and dry the oxidizer, mix thoroughly, and recalibrate the burn rate from this firing before predicting the next motor.",
+      "src": [
+       "nakka_knsb"
+      ]
+     }
+    ]
+   },
+   "score": 0.6,
+   "why": "the fitted burn rate is x0.966",
+   "route": "fitted fault"
+  }
+ ],
+ "sources": {
+  "nakka_burnrate": {
+   "title": "Solid Propellant Burn Rate",
+   "author": "Richard Nakka",
+   "where": "Richard Nakka's Experimental Rocketry Web Site",
+   "url": "https://www.nakka-rocketry.net/burnrate.html",
+   "used": "What Influences Burning Rate; erosive burning"
+  },
+  "nakka_knsb": {
+   "title": "Potassium Nitrate / Sorbitol propellant (KNSB)",
+   "author": "Richard Nakka",
+   "where": "Richard Nakka's Experimental Rocketry Web Site",
+   "url": "https://nakka-rocketry.net/sorb.html",
+   "used": "Burn Rate; Preparation and Mixing; Casting; Effects of Overheating; Curing under Pressure; Quality Control; Special Considerations"
+  },
+  "nakka_srm_tips": {
+   "title": "SRM (spreadsheet) tip sheet",
+   "author": "Richard Nakka",
+   "where": "Richard Nakka's Experimental Rocketry Web Site",
+   "url": "https://www.nakka-rocketry.net/soft/SRM_tip_sheet.pdf",
+   "used": "Tips 3, 4, 5"
+  },
+  "nasa_sp8115": {
+   "title": "Solid Rocket Motor Nozzles (NASA SP-8115)",
+   "author": "R. A. Ellis, R. B. Keller Jr.",
+   "year": 1975,
+   "url": "https://ntrs.nasa.gov/citations/19760013126",
+   "used": "abstract only (the full text is a scan not read here)"
+  },
+  "simulator": {
+   "title": "This repository's simulator and fault models",
+   "where": "simulator_bridge/, diagnostic_agent/faults.py",
+   "used": "what each fault does to the simulated curve (signatures)"
+  },
+  "team_thesis": {
+   "title": "Mech thesis part 1: SRM test stand (this project)",
+   "where": "project files, srm_report/mech_thesis",
+   "used": "literature review on reading pressure deviations; planned pre- and post-test measurements"
+  }
+ },
+ "residual": ""
+}

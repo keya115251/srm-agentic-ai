@@ -268,6 +268,9 @@ test/                Unit tests
       cited (Nakka, NASA SP-8115/8073, TU Delft KNSB thesis, the mech thesis). Selected from
       the diagnosis's fitted faults, or by BM25 from the leftover misfit for failure modes the
       simulator does not model. No LLM; optional wording on top later.
+- [x] Interface for both agents (`ui/app.py`, see `ui/README.md`): Match a curve
+      (propellants, buildable sizes, error band), Explain, Diagnose (stand CSV or synthetic
+      firing with a chosen fault, fits and cited advice) and Surrogate SHAP pages.
 - [ ] Telemetry-vs-prediction comparison logic
 - [ ] Orchestration (FastAPI + LangGraph) tying both agents together
 

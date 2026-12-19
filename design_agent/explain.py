@@ -64,7 +64,7 @@ from scipy.optimize import minimize
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from design_agent.curve_matching import burn_window, resample_to_grid, thrust_match
-from simulator_bridge.detailed import as_stack, grain_kind, simulate_detailed
+from simulator_bridge.detailed import as_stack, grain_kind, segment_labels, simulate_detailed
 from simulator_bridge.stack_motor import run_stack_sim
 
 warnings.filterwarnings('ignore', category=RuntimeWarning)
@@ -901,7 +901,29 @@ def explain_design(params: dict, target=None, results=None, pick=None, max_press
         with open(os.path.join(out_dir, 'facts.json'), 'w') as f:
             json.dump(_jsonable(facts), f, indent=1)
         plot(d, facts, target, os.path.join(out_dir, 'explain.png'))
+        save_curves(d, params, target, out_dir)
     return facts
+
+
+def save_curves(d: dict, params: dict, target, out_dir: str, max_points: int = 600):
+    """curves.json (the design's thrust, pressure, Kn and burning area per
+    segment over time) and target.csv beside the report, for the interface."""
+    t = np.asarray(d['time'], float)
+    idx = np.unique(np.linspace(0, len(t) - 1, min(len(t), max_points)).astype(int))
+    area = np.asarray(d['seg_area'], float)
+    out = {'time': t[idx].tolist(),
+           'thrust': np.asarray(d['thrust'], float)[idx].tolist(),
+           'pressure': np.asarray(d['pressure'], float)[idx].tolist(),
+           'kn': np.asarray(d['kn'], float)[idx].tolist(),
+           'segments': segment_labels(as_stack(params)),
+           'seg_area_cm2': (area[idx] * 1e4).T.tolist()}
+    with open(os.path.join(out_dir, 'curves.json'), 'w') as f:
+        json.dump(out, f)
+    if target is not None:
+        with open(os.path.join(out_dir, 'target.csv'), 'w') as f:
+            f.write('time,thrust\n')
+            for a, b in zip(*target):
+                f.write(f'{float(a):.5f},{float(b):.4f}\n')
 
 
 def _jsonable(x):

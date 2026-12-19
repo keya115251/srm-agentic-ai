@@ -14,10 +14,10 @@ APP = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'app.py')
 
 THEME = [
     '--theme.base', 'light',
-    '--theme.primaryColor', '#1f5f99',
+    '--theme.primaryColor', '#C2410C',
     '--theme.backgroundColor', '#ffffff',
     '--theme.secondaryBackgroundColor', '#f6f6f4',
-    '--theme.textColor', '#1d1d1b',
+    '--theme.textColor', '#1B1F24',
     '--theme.font', 'sans serif',
     '--browser.gatherUsageStats', 'false',
     '--client.toolbarMode', 'minimal',
